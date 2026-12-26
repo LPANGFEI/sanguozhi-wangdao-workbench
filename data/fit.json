@@ -1,6 +1,6 @@
 {
   "updated_at": "2026-12-27",
-  "note": "武将 ↔ 可学战法契合表。pinned=已确认推荐（置顶）；inferred=AI 读武将机制/面板与战法全文推断，未经实测，仅供参照。",
+  "note": "武将 ↔ 可学战法契合表。pinned=已确认推荐（置顶）；inferred=AI 读武将机制/面板与战法全文推断，未经实测，仅供参照；inferred 按 confidence 高→中→低排序（同档保持原序）。",
   "source_policy": "pinned > inferred",
   "generals": {
     "赵云": {
@@ -19,7 +19,9 @@
       "inferred": [
         { "tactic": "成竹在胸", "reason": "自带先登之志是55%主动核心，提升主动战法发动率直接增益", "confidence": "高" },
         { "tactic": "无坚不摧", "reason": "主动群2兵刃200%+减属性，配合主动输出定位", "confidence": "中" },
-        { "tactic": "百战之师", "reason": "被动全属性+34", "confidence": "中" }
+        { "tactic": "百战之师", "reason": "被动全属性+34", "confidence": "中" },
+        { "tactic": "追穷", "reason": "主动兵刃50%单体200%（不相邻240%打统率最低），与先登之志双主动补单点收割", "confidence": "中" },
+        { "tactic": "声东击西", "reason": "主动兵刃群2四段伤害，先登之志之外补AOE面", "confidence": "中" }
       ]
     },
     "甄氏": {
@@ -28,6 +30,7 @@
         { "tactic": "规谏", "reason": "指挥治疗+抵御，与玉肌花貌的护盾/治疗定位一致", "source": "已确认推荐" }
       ],
       "inferred": [
+        { "tactic": "美人计", "reason": "指挥类型100%发动：前3回合力竭60%（概率无法造成伤害），女性携带对男性每回合额外80%缴械", "confidence": "高" },
         { "tactic": "步步为营", "reason": "指挥移动后群体治疗受智力，补充奶量", "confidence": "中" },
         { "tactic": "百战之师", "reason": "全属性+34，智力抬高护盾/治疗倍率", "confidence": "中" },
         { "tactic": "扶危救困", "reason": "主动治疗+护盾，补充奶盾", "confidence": "中" }
@@ -40,16 +43,19 @@
       ],
       "inferred": [
         { "tactic": "驰援", "reason": "主动援护2人+统率45，承伤保队", "confidence": "高" },
+        { "tactic": "太平符兵", "reason": "盾优前阵防御坦（统率111.08+2.12）；部署黄巾力士继承100%兵力与属性，受伤反馈50%可由高统部署者承受", "confidence": "高" },
         { "tactic": "怒骂恫吓", "reason": "主动群伤+挑衅，补群嘲控制", "confidence": "中" },
-        { "tactic": "严法典刑", "reason": "指挥全体+武智22，辅助增益", "confidence": "中" }
+        { "tactic": "严法典刑", "reason": "指挥全体+武智22，辅助增益", "confidence": "中" },
+        { "tactic": "义愤", "reason": "与太平符兵配套：部署的支援部队（黄巾力士是否计支援部队待实测）被击杀时对随机敌军造成90%自适应伤害", "confidence": "中" }
       ]
     },
     "许褚": {
       "pinned": [],
       "inferred": [
+        { "tactic": "百战之师", "reason": "全属性+34，武力成长2.61全队最高", "confidence": "高" },
         { "tactic": "以牙还牙", "reason": "被动反击40%，前阵锁定挨打反伤", "confidence": "中" },
         { "tactic": "刚勇", "reason": "被动普攻溅射56%，配普攻体系", "confidence": "中" },
-        { "tactic": "百战之师", "reason": "全属性+34，武力成长2.61全队最高", "confidence": "高" }
+        { "tactic": "强袭", "reason": "主动兵刃45%单体180%射程4，配合裸衣鏖斗武力输出定位补单点", "confidence": "中" }
       ]
     },
     "徐晃": {
@@ -57,15 +63,19 @@
       "inferred": [
         { "tactic": "兵贵神速", "reason": "环绕+移动叠全属性，与长驱直入移动引擎同系", "confidence": "高" },
         { "tactic": "游击", "reason": "环绕+每移动3格兵刃回血，另一个移动触发源", "confidence": "中" },
-        { "tactic": "驱侵敌后", "reason": "每移动2格兵刃，补移动触发", "confidence": "中" }
+        { "tactic": "驱侵敌后", "reason": "每移动2格兵刃，补移动触发", "confidence": "中" },
+        { "tactic": "强袭", "reason": "主动兵刃45%单体180%射程4，补非移动触发的单点伤害", "confidence": "中" }
       ]
     },
     "李儒": {
       "pinned": [],
       "inferred": [
         { "tactic": "鸩攻", "reason": "施加中毒+敌已中毒再打70%谋略并续毒，毒系联动", "confidence": "高" },
+        { "tactic": "退避三舍", "reason": "缴械自身不影响主动谋略定位；前4回合24%规避保命，每回合首次规避后对射程2随机敌军造成100%谋略伤害（受智力）并叠+20智力", "confidence": "高" },
         { "tactic": "烈火计", "reason": "群体燃烧DOT，与中毒系双持续伤害", "confidence": "中" },
-        { "tactic": "挫其心志", "reason": "谋略+力竭，延续控制定位", "confidence": "中" }
+        { "tactic": "挫其心志", "reason": "谋略+力竭，延续控制定位", "confidence": "中" },
+        { "tactic": "乘敌不虞", "reason": "自带鸩帝焚城施加中毒，敌军带负面时60%震慑；主动45%谋略补控", "confidence": "中" },
+        { "tactic": "扰乱军心", "reason": "主动35%谋略群2 76%+士气-10可叠，补群伤与持续降士气", "confidence": "中" }
       ]
     },
     "主公": {
@@ -76,7 +86,8 @@
       "inferred": [
         { "tactic": "百战之师", "reason": "全属性+34，六维均高收益最大", "confidence": "高" },
         { "tactic": "无坚不摧", "reason": "主动群2兵刃200%+破属性，配合主动输出", "confidence": "中" },
-        { "tactic": "横扫千军", "reason": "主动全体兵刃172%，主将位爆发", "confidence": "中" }
+        { "tactic": "横扫千军", "reason": "主动全体兵刃172%，主将位爆发", "confidence": "中" },
+        { "tactic": "安抚军心", "reason": "治疗率72%受武力影响；清除友军单体负面+减伤14%，前阵半肉可兼净化位", "confidence": "中" }
       ]
     },
     "郭嘉": {
@@ -86,8 +97,11 @@
       ],
       "inferred": [
         { "tactic": "百战之师", "reason": "全属性+34，智力抬高十胜十败概率与治疗", "confidence": "高" },
+        { "tactic": "洞若观火", "reason": "后阵辅助位：主动驱散敌军增益，并为友方单体+50武力/智力/统率，配合围绕主将的辅助定位", "confidence": "中" },
         { "tactic": "步步为营", "reason": "指挥移动后治疗2人受智力", "confidence": "中" },
-        { "tactic": "规谏", "reason": "指挥治疗+抵御，保主将链", "confidence": "中" }
+        { "tactic": "规谏", "reason": "指挥治疗+抵御，保主将链", "confidence": "中" },
+        { "tactic": "退避三舍", "reason": "后阵辅助射程1近身：缴械自身无碍；前4回合24%规避保命，每回合首次规避后对射程2随机敌军造成100%谋略伤害（受智力）并叠+20智力", "confidence": "中" },
+        { "tactic": "心领神会", "reason": "主动50%提升自身全属性36点抬十胜十败（受智力）；支援部队全属性+12%与召唤流联动（支援部队定义待实测）", "confidence": "中" }
       ]
     },
     "周瑜": {
@@ -97,8 +111,10 @@
       ],
       "inferred": [
         { "tactic": "鸩攻", "reason": "施加中毒并续毒，主将可引爆中毒", "confidence": "高" },
+        { "tactic": "洞若观火", "reason": "主动战法可触发焚焰照云「释放主动战法后」引爆；清除敌军增益保DOT输出，+50智力抬升焚焰照云降智与引爆概率", "confidence": "中" },
         { "tactic": "激流", "reason": "谋略浸伤+降智统，配合敌智降低", "confidence": "中" },
-        { "tactic": "百战之师", "reason": "全属性+34，智力122全队最高", "confidence": "中" }
+        { "tactic": "百战之师", "reason": "全属性+34，智力122全队最高", "confidence": "中" },
+        { "tactic": "屈人之兵", "reason": "主动40%谋略144%+缴械1回合，可触发焚焰照云引爆并补控制", "confidence": "中" }
       ]
     },
     "孙坚": {
@@ -109,7 +125,9 @@
       "inferred": [
         { "tactic": "百战之师", "reason": "全属性+34，武统双高", "confidence": "中" },
         { "tactic": "无坚不摧", "reason": "主动群2兵刃200%+破属性", "confidence": "中" },
-        { "tactic": "以牙还牙", "reason": "被动反击40%，前阵近战反伤", "confidence": "中" }
+        { "tactic": "以牙还牙", "reason": "被动反击40%，前阵近战反伤", "confidence": "中" },
+        { "tactic": "安抚军心", "reason": "治疗率72%受武力影响；清除友军单体负面+减伤14%，武统双高前阵半肉可兼净化", "confidence": "中" },
+        { "tactic": "声东击西", "reason": "主动45%兵刃群2四段（前阵40%/后阵48%），前阵近战将补中远程群体伤害", "confidence": "中" }
       ]
     },
     "诸葛瑾": {
@@ -120,7 +138,9 @@
       "inferred": [
         { "tactic": "扶危救困", "reason": "主动治疗+护盾", "confidence": "中" },
         { "tactic": "严法典刑", "reason": "指挥全体+武智22", "confidence": "中" },
-        { "tactic": "百战之师", "reason": "全属性+34，智力抬高护盾值", "confidence": "中" }
+        { "tactic": "百战之师", "reason": "全属性+34，智力抬高护盾值", "confidence": "中" },
+        { "tactic": "洞若观火", "reason": "后阵辅助位：主动驱散敌军增益并为友方单体+50武力/智力/统率，与主动护盾辅助定位互补", "confidence": "中" },
+        { "tactic": "心领神会", "reason": "主动50%提升自身全属性36点，支援部队全属性+12%与召唤流联动（支援部队定义待实测）", "confidence": "中" }
       ]
     },
     "马腾": {
@@ -131,7 +151,8 @@
       "inferred": [
         { "tactic": "刚勇", "reason": "被动普攻横扫56%，配合追击普攻体系", "confidence": "中" },
         { "tactic": "百战之师", "reason": "全属性+34，武力/速度收益", "confidence": "中" },
-        { "tactic": "无坚不摧", "reason": "主动群2兵刃200%+破属性", "confidence": "中" }
+        { "tactic": "无坚不摧", "reason": "主动群2兵刃200%+破属性", "confidence": "中" },
+        { "tactic": "追穷", "reason": "主动兵刃打射程2统率最低；铁骑踏踏对已震慑目标减统率70（受武力），与追穷集火低统率互补", "confidence": "中" }
       ]
     },
     "徐庶": {
@@ -139,7 +160,9 @@
       "inferred": [
         { "tactic": "擒贼擒王", "reason": "追击谋略120%+打主将额外60%，同谋略追击", "confidence": "高" },
         { "tactic": "百战之师", "reason": "全属性+34，智力115次高", "confidence": "中" },
-        { "tactic": "一叶障目", "reason": "谋略群2+扰乱，谋略弓体系", "confidence": "中" }
+        { "tactic": "一叶障目", "reason": "谋略群2+扰乱，谋略弓体系", "confidence": "中" },
+        { "tactic": "虚张声势", "reason": "主动40%谋略116%+混乱1回合，谋略将补控制", "confidence": "中" },
+        { "tactic": "因势而谋", "reason": "主动50%谋略150%射程3单体高倍率；前阵易伤20%/后阵减伤20%附带功能", "confidence": "中" }
       ]
     },
     "孟获": {
@@ -147,7 +170,10 @@
       "inferred": [
         { "tactic": "百战之师", "reason": "被动全属性+34，武力/统率双收益并抬高自带「受武力影响」的叠发动率", "confidence": "高" },
         { "tactic": "以牙还牙", "reason": "被动受普攻反击40%兵刃，盾优前阵承伤反伤", "confidence": "中" },
-        { "tactic": "无坚不摧", "reason": "主动群2兵刃200%+破属性，自带为被动不占主动槽，补群伤", "confidence": "中" }
+        { "tactic": "无坚不摧", "reason": "主动群2兵刃200%+破属性，自带为被动不占主动槽，补群伤", "confidence": "中" },
+        { "tactic": "追穷", "reason": "武力130.84最高，主动兵刃50%单体200%（不相邻240%）补单点", "confidence": "中" },
+        { "tactic": "太平符兵", "reason": "武130.84/统122.52双高，前阵部署黄巾力士继承100%兵力与属性，受伤反馈50%由高属性部署者承受", "confidence": "中" },
+        { "tactic": "义愤", "reason": "与太平符兵配套：部署的支援部队（黄巾力士是否计支援部队待实测）被击杀时对随机敌军造成90%自适应伤害", "confidence": "中" }
       ]
     }
   }

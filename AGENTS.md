@@ -23,7 +23,8 @@
 - 攻略：只存总结、要点与来源链接，不存原文；区分 官方 / 玩家 / 二手 / 实机 可信度。
 - 术语单独 `glossary.json`（通用定义，不绑武将）；兵种单独 `troops.json`；新术语先补录或标待核，不脑补。
 - `lineup_notes.json`：配将思路条目（`categories` + `notes[{id, category, title, points, refs, verified}]`）；`refs` 用 `mechanics:<id>` / `guides:<id>` / `tactics:<名>`，`verified=false` 标「待实测」。
-- `fit.json` 判读 `pinned > inferred`：`pinned` 已确认推荐置顶（`source` 为「已确认推荐」），`inferred` 为 AI 推断带理由与置信度。
+- `fit.json` 判读 `pinned > inferred`：`pinned` 已确认推荐置顶（`source` 为「已确认推荐」），`inferred` 为 AI 推断带理由与置信度，按 `confidence` 高→中→低排序（同档保持原序）。
+- 配将契合只看卡能力与机制（1 级初始面板+成长、适性、定位标签、自带/战法全文、属性受益、功能定位、类型、体系联动、阵营/兵种齐心、战法结算序）；等级、铜币、战法槽解锁/当前装配、战法等级、当前兵种/御值上限、章节进度等外在进度不作判断与否决项（后续可补）。
 - 配将台为通用单页草稿（浏览器 localStorage key `sgz_lineup_draft_v1`）：无个人档；御值上限固定按 20 显示合计（不计分）；3 个战法槽全开；主公专长默认攻守自如可切换；阵型 6 格见 `mechanics.formation_grid`，主将默认后列。
 - 一键评价（不接 AI）100 分制：兵种适性 20 / 同兵种大类 20 / 阵营齐心 15 / 战法契合 30（6 槽×5：pinned 5、inferred 4、未标注中性 2.5、专属条件不满足 0、空槽 0）/ 主将与阵位 15（主将已设且在后列 8 + 阵位与定位匹配 7）；装备特技只提示不计分；提示词由内嵌数据本地拼装。
 - 数据文件改动保持原有格式与行尾，只改点名条目，尽量小 diff。
