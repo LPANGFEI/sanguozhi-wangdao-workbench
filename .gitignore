@@ -1,0 +1,17 @@
+# OS / editor
+.DS_Store
+Thumbs.db
+*.swp
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# 本地缓存 / 临时文件
+.cache/
+*.tmp
+*.log
+
+# 个人档（仅本地使用，不进公开仓库）
+data/personal.json

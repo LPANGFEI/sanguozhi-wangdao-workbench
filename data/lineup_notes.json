@@ -1,0 +1,180 @@
+{
+  "updated_at": "2026-12-27",
+  "note": "配将思路条目（手写分类笔记，配将台「配将思路」弹窗展示）。每条带 refs 来源引用：mechanics:<id> 引用 mechanics.json 规则、guides:<id> 引用 guides.json 攻略卡片、tactics:<战法名> 引用 tactics.json 战法宝典。verified=false 表示含二手攻略或推断口径，界面标「待实测」。新增条目请同步补充 refs，build.py 会校验引用存在。",
+  "categories": [
+    "选将",
+    "兵种与适性",
+    "阵营与齐心",
+    "主将与阵位",
+    "战法搭配",
+    "加点",
+    "装备特技",
+    "避坑"
+  ],
+  "notes": [
+    {
+      "id": "team-formula",
+      "category": "选将",
+      "title": "先定体系再选将：输出 + 承伤 + 辅助",
+      "points": [
+        "每队固定 3 人：常见分工是 1 输出 + 1 承伤 + 1 辅助（辅助 = 治疗 / 增益 / 控制 / 减益）。",
+        "先想清楚这队靠什么赢（兵刃爆发、谋略持续伤害、反击、召唤等），再选核心主将。",
+        "优先选自带战法能与所带战法联动、且三人能吃到同兵种或同阵营加成的组合。"
+      ],
+      "refs": ["mechanics:team_size", "mechanics:roles", "guides:tactic-intro"],
+      "verified": true
+    },
+    {
+      "id": "starter-lineups",
+      "category": "选将",
+      "title": "开荒期思路：低御 + 同兵种 + 同阵营",
+      "points": [
+        "官方开荒攻略以主公（攻守自如）+ 甄氏等低御武将为核心，凑同兵种或同阵营；前期御值上限低，优先低御拼图。",
+        "首日常见孙坚主公开荒队、赵云开荒队等，可作为思路参考；具体战法与武将以上线时你手上的库为准。"
+      ],
+      "refs": ["guides:open-lineups", "guides:open-day1"],
+      "verified": true
+    },
+    {
+      "id": "popular-lineups",
+      "category": "选将",
+      "title": "热门阵容流派参考（玩家整理，待实测）",
+      "points": [
+        "玩家整理的 S1 热门阵容覆盖主动流、反击流、追击流、指挥流、召唤流等体系，可当流派思路参考。",
+        "梯度榜与队伍克制表来自玩家整理，版本与氪度不同，结论仅参考。"
+      ],
+      "refs": ["guides:lineup-popular-1", "guides:lineup-popular-2", "guides:lineup-tier"],
+      "verified": false
+    },
+    {
+      "id": "same-troop",
+      "category": "兵种与适性",
+      "title": "三人同兵种大类吃满同兵种加成",
+      "points": [
+        "3 人携带同一兵种大类（枪 / 骑 / 盾 / 弓）即可激活同兵种属性加成；同大类不同分支混搭仍激活。",
+        "加成按各自兵种适性：优 +20% / 良 +10% / 凡 +5%。",
+        "优先让每人选适性「优」的大类；适性「无」不建议统领（实证口径不足）。"
+      ],
+      "refs": ["mechanics:same_troop_bonus", "mechanics:aptitude_def"],
+      "verified": true
+    },
+    {
+      "id": "counter-ring",
+      "category": "兵种与适性",
+      "title": "兵种克制环与器械",
+      "points": [
+        "克制环：盾克弓、弓克枪、枪克骑、骑克盾；所有兵种均克制器械。",
+        "配队时可在配将台「兵种克制」区填入假想敌方兵种，查看谁克制它、谁被它克制。"
+      ],
+      "refs": ["mechanics:counter"],
+      "verified": true
+    },
+    {
+      "id": "same-faction",
+      "category": "阵营与齐心",
+      "title": "同阵营齐心最多 +10%，主公可凑",
+      "points": [
+        "同阵营激活齐心科技，最多 10% 属性加成；三名非主公武将需同一阵营。",
+        "主公为万能金卡，享各国家加成并计入队伍阵营，可用来凑齐 3 人同阵营。",
+        "阵营凑不齐时优先保同兵种大类；两者能同时吃满最佳。"
+      ],
+      "refs": ["mechanics:same_faction_bonus"],
+      "verified": true
+    },
+    {
+      "id": "main-position",
+      "category": "主将与阵位",
+      "title": "主将放后列，前排给承伤与先手",
+      "points": [
+        "主将阵亡直接判负：主将默认放后列（后上 / 后中 / 后下），并尽量配保护或减伤。",
+        "前排（前上 / 前中 / 前下）放承伤、减伤、控制与需要首回合先手的近战；后排放松程输出 / 辅助 / 治疗。",
+        "行动顺序：首回合前排优先；双方都在前排时先比先攻，再比速度。"
+      ],
+      "refs": ["mechanics:leader_death", "mechanics:formation_grid", "mechanics:turn_order", "guides:battle-intro"],
+      "verified": true
+    },
+    {
+      "id": "tactic-priority",
+      "category": "战法搭配",
+      "title": "战法类型优先级与槽序",
+      "points": [
+        "类型优先级：被动 > 阵法 > 兵书 > 指挥 > 主动 > 追击。",
+        "同一武将同类型战法按战法栏从上到下（槽2 → 槽3）依次判定（二手攻略口径，待实测）；不同类型之间按类型优先级结算。",
+        "配将台按槽2、槽3记录战法顺序，一键评价会检查同类型槽序。"
+      ],
+      "refs": ["mechanics:tactic_priority", "mechanics:tactic_order"],
+      "verified": false
+    },
+    {
+      "id": "tactic-special",
+      "category": "战法搭配",
+      "title": "兵种专属战法要全军同兵种",
+      "points": [
+        "齐射之书仅弓兵可发动（需我军全体统弓），急袭之书仅骑兵可发动（需我军全体统骑）。",
+        "携带专属战法前先确认三人兵种大类一致，否则条件不满足无法发动。"
+      ],
+      "refs": ["tactics:齐射之书", "tactics:急袭之书"],
+      "verified": true
+    },
+    {
+      "id": "tactic-fit",
+      "category": "战法搭配",
+      "title": "按武将契合选战法，不只看品质",
+      "points": [
+        "契合表 fit.json：pinned 已确认推荐置顶，inferred 为 AI 推断（带理由与置信度，未实测，仅参考）。",
+        "优先选与武将自带战法、面板属性（武力→兵刃，智力→谋略/治疗）和定位呼应的战法。",
+        "没有契合标注的战法不扣分（中性分），建议点开战法库读 Lv10 全文自行判断。"
+      ],
+      "refs": ["mechanics:roles", "guides:tactic-intro"],
+      "verified": true
+    },
+    {
+      "id": "attr-points",
+      "category": "加点",
+      "title": "加点只加战斗四维",
+      "points": [
+        "每 10 级获得 10 点可分配属性点，可重置（满 50 级共 50 点为推断口径，待实测）。",
+        "输出加主属性（武力 / 智力），承伤加统率，速度影响行动顺序可按需补；政治 / 魅力只影响委任。",
+        "装备属性 / 特技是额外加成，不改变加点主方向。"
+      ],
+      "refs": ["mechanics:level_attr_points", "mechanics:attributes"],
+      "verified": false
+    },
+    {
+      "id": "equipment-special",
+      "category": "装备特技",
+      "title": "装备只记特技，先智仅资源地生效",
+      "points": [
+        "每名武将 3 个装备格：武器 / 甲胄 / 宝物；装备不绑武将，等级达标谁都可装。",
+        "特技「先智」仅对资源地守军生效：战斗前 2 回合自己获得 5.9 点智力（最大智力 +20）；适合吃智力的护盾 / 治疗 / 谋略武将，不影响 PvP 配将评分。"
+      ],
+      "refs": ["mechanics:equipment"],
+      "verified": true
+    },
+    {
+      "id": "level-growth",
+      "category": "避坑",
+      "title": "兵种阶梯与等级门槛",
+      "points": [
+        "兵种品质：凡 < 良（15 级 + 工坊 1 级）< 优（35 级 + 工坊 2 级）；实际可带等级还看武将该兵系适性。",
+        "战法槽：自带 1 个，5 级、20 级各解锁 1 个（最多 3 个）；配将台通用版 3 槽全开便于预配。",
+        "御值上限随政厅 1→8 级由 10 升到 17，学府【御将之道】升到 20；配将台统一按通用上限 20 显示御值合计。"
+      ],
+      "refs": ["mechanics:troop_unlock", "mechanics:tactic_slots", "mechanics:cost_cap"],
+      "verified": true
+    },
+    {
+      "id": "avoid-mistakes",
+      "category": "避坑",
+      "title": "新手上手常见误区",
+      "points": [
+        "不要只看品质 / 稀有度：战法看契合与体系联动，武将看机制与面板。",
+        "不要忽略主将阵亡判负：主将别放前排裸奔。",
+        "不要三人跨兵种大类混搭（吃不到同兵种加成），除非确认要舍弃该加成换更强联动。",
+        "同名战法同队重复携带的规则未经实证，配将台只做软提醒。"
+      ],
+      "refs": ["guides:battle-intro", "guides:growth-guide", "mechanics:same_troop_bonus"],
+      "verified": true
+    }
+  ]
+}

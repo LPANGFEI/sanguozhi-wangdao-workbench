@@ -1,0 +1,48 @@
+# AGENTS.md · 三国志王道天下 配将工作台
+
+供任何 AI 会话 / 工具使用的工作协议。本项目是《三国志·王道天下》通用配将图鉴工作台（公开仓库，不含个人账号数据）；数据正本在 `data/*.json`，口径以 `data/meta.json` 为准。
+
+## 会话开工协议
+
+1. 先读 `data/meta.json`（`data_convention` / `pending_user_screenshots`），配将、数据问答再读对应 data 文件，不靠记忆或脑拍。
+2. 数据源优先级：游戏内截图（唯一硬数据，`verified=true`）> TapTap 官方攻略 > 二手攻略（`verified=false`）；冲突以实机为准。缺数据直说，写入 `meta.pending_user_screenshots` 或向维护者要截图，不脑补数值。
+3. 改完 data 或模板，在项目目录运行 `python scripts/build.py`；校验失败先修，不提交带病状态。
+4. 回复用中文；只在项目目录内改动，范围只改点名项，不可逆操作先确认。
+
+## 命令
+
+- 构建 + 校验：`python scripts/build.py`（Python 3，无第三方依赖；只读公开通用数据，不读 `data/personal.json`；输出 `配将工作台.html` 并打印计数）
+- 本地预览：浏览器直接打开 `配将工作台.html`；改 UI 用临时截图核对，不落盘保存截图基线
+- 仓库无 npm / `verify` 入口；全局 pre-push 对本仓库不跑检查，Pages workflow 会在 CI 重跑 `python3 scripts/build.py`
+
+## 数据口径
+
+- 武将：1 级初始面板 + 成长（不看当前等级）；自带战法记 Lv1 与 Lv10 全文。主公专长 10 条：初始可选前 5 个、后 5 个按主线第 18/20 章解锁（`unlock` 字段），options 不存 `current` / `unlocked` 个人进度。
+- 战法：只记名品 / 上品，不记良品；不记归属、给谁学、等级；Lv1 / Lv10 全文。
+- 装备：不绑武将，只记特技不记属性（`equipment.specials`）；配装只给谁带什么特技。
+- 攻略：只存总结、要点与来源链接，不存原文；区分 官方 / 玩家 / 二手 / 实机 可信度。
+- 术语单独 `glossary.json`（通用定义，不绑武将）；兵种单独 `troops.json`；新术语先补录或标待核，不脑补。
+- `lineup_notes.json`：配将思路条目（`categories` + `notes[{id, category, title, points, refs, verified}]`）；`refs` 用 `mechanics:<id>` / `guides:<id>` / `tactics:<名>`，`verified=false` 标「待实测」。
+- `fit.json` 判读 `pinned > inferred`：`pinned` 已确认推荐置顶（`source` 为「已确认推荐」），`inferred` 为 AI 推断带理由与置信度。
+- 配将台为通用单页草稿（浏览器 localStorage key `sgz_lineup_draft_v1`）：无个人档；御值上限固定按 20 显示合计（不计分）；3 个战法槽全开；主公专长默认攻守自如可切换；阵型 6 格见 `mechanics.formation_grid`，主将默认后列。
+- 一键评价（不接 AI）100 分制：兵种适性 20 / 同兵种大类 20 / 阵营齐心 15 / 战法契合 30（6 槽×5：pinned 5、inferred 4、未标注中性 2.5、专属条件不满足 0、空槽 0）/ 主将与阵位 15（主将已设且在后列 8 + 阵位与定位匹配 7）；装备特技只提示不计分；提示词由内嵌数据本地拼装。
+- 数据文件改动保持原有格式与行尾，只改点名条目，尽量小 diff。
+- 不内嵌游戏图片（头像 / 战法 / 兵种用文字牌），构建不读取图片目录。
+
+## 文件地图
+
+- `data/meta.json`：口径、待确认、来源与作废项
+- `data/generals.json` / `tactics.json` / `troops.json` / `equipment.json` / `glossary.json` / `mechanics.json` / `guides.json` / `fit.json` / `lineup_notes.json`：公开通用库
+- `data/personal.json`（可选，本地）：个人档，已 gitignore；不参与构建、不进公开仓库
+- `src/workbench.template.html`：工作台模板（单文件内嵌 CSS / JS，数据占位符 `/*__EMBED_DATA__*/`）
+- `scripts/build.py`：构建 + 校验（fit 引用、guides id 与字段 / https 链接、lineup_notes schema 与 refs、equipment.specials）
+- `配将工作台.html`：构建产物（入库，双击即开）
+- `.github/workflows/pages.yml`：push `main` 部署 GitHub Pages
+
+## 提交与部署
+
+- 单人仓库：直接提交 `main`、不走 PR；一个批次一个 commit；暂存只加本批路径（禁止 `git add -A` / `git add .`，暂存后 `git diff --cached --stat` 复核）。
+- 提交与推送需维护者一次明确授权；未授权时只改文件不提交。
+- push `main` 自动触发 `.github/workflows/pages.yml`：`python3 scripts/build.py` → `配将工作台.html` 复制为 `_site/index.html` → 部署 Pages；推送后核查 run 与线上页。
+- 线上地址：<https://lpangfei.github.io/sanguozhi-wangdao-workbench/> 。仓库公开、不含个人数据（`data/personal.json` 已 gitignore）。
+- 不碰其他项目；不往 data 写未核实数值。

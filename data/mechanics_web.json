@@ -1,0 +1,155 @@
+{
+  "updated_at": "2026-12-26",
+  "note": "从官方渠道（TapTap《三国志：王道天下》官方账号文章 / 官网）整理的机制来源与摘要；仅存来源链接、摘要与对应机制 id，不存原文全文。",
+  "site_check": {
+    "name": "《三国志：王道天下》官网",
+    "url": "https://game.bilibili.com/sgz/",
+    "checked_at": "2026-12-26",
+    "finding": "官网为宣传落地页（游戏特色、下载、公测福利），未找到公开的文字机制说明；机制内容取自 TapTap 官方账号（《三国志：王道天下》运营）发布的攻略与说明文章。"
+  },
+  "articles": [
+    {
+      "id": "tt-battle-mechanics",
+      "title": "【备战公测系列】之战斗机制全解析：从沙盘规则到兵种配队",
+      "publisher": "TapTap · 三国志：王道天下（认证账号）",
+      "url": "https://www.taptap.cn/moment/883377240715300009",
+      "date": "2026-12-19",
+      "fetched_at": "2026-12-26",
+      "note": "文首注明：此内容来源于玩家投稿，不代表官方立场",
+      "summary": "六边形沙盘 24 格/双方各 6 格；移动至攻击范围且可攻击时通常停止移动并攻击；首回合前排优先，双方均前排时先比先攻再比速度；士气每行军 1 格 -1，低于 100 后每点伤害 -0.7%（最多 -70%）；每升 10 级及每进阶 1 次各得 10 点属性点；兵种进阶 15 级 + 工坊 1 级转紫、35 级 + 工坊 2 级转橙；同兵种 凡 5%/良 10%/优 20%；伤害分兵刃/谋略/真实，部分战法可召唤单位。",
+      "mechanic_ids": [
+        "morale",
+        "damage_types",
+        "turn_order",
+        "move_rule",
+        "troop_unlock",
+        "aptitude_def",
+        "level_attr_points"
+      ]
+    },
+    {
+      "id": "tt-basics",
+      "title": "【备战公测系列】之游戏基础玩法一览",
+      "publisher": "TapTap · 三国志：王道天下（认证账号）",
+      "url": "https://www.taptap.cn/moment/883100663423175802",
+      "date": "2026-12-18",
+      "fetched_at": "2026-12-26",
+      "note": "文首注明：此内容来源于玩家投稿，不代表官方立场；文中“专长第 20 章解锁全部”与主公养成指南“第 22 章”口径不一致，机制条目未写章节号",
+      "summary": "主线/支线、主城与政厅；武将四定位（输出/承伤/治疗/辅助）；战法六类优先级与站位；将御值政厅 10→17、学府 18~20；40 级前经验无损继承；48 小时初临（免战、缩短重伤恢复、快速占地/放弃、遗忘战法、移除兵力全额返还）；战事预测三场推演；领地超上限自动转道路；主线 6 章开掘队；开垦（1→5、2→6，5/6 级最多 30 块）、贼兵/异族/乱军大营、扫荡、游历、开发（15 体力/1 小时/无兵损）；营寨（主线 13 章+安营扎寨）、坞堡（主城 8 级，限 1 座，+20 令箭上限等）；胡饼 36 级前可用、赛季清除。",
+      "mechanic_ids": [
+        "exp_inherit",
+        "early_protection",
+        "battle_predict",
+        "territory_road",
+        "dig_team",
+        "land_reclaim",
+        "sweep",
+        "develop",
+        "bandits",
+        "explore",
+        "camp",
+        "fort",
+        "stamina",
+        "lord_growth",
+        "lord_mentor"
+      ]
+    },
+    {
+      "id": "tt-open-core",
+      "title": "从落州到打地，开荒核心玩法一文速览！",
+      "publisher": "TapTap · 三国志：王道天下官方速递",
+      "url": "https://www.taptap.cn/moment/867084315891075570",
+      "date": "2026-11-04",
+      "fetched_at": "2026-12-26",
+      "note": "终极测试期官方速递",
+      "summary": "48 小时新手保护期与资源积累期；体力上限 180、占地等每次 15、攻占和移动都耗体力；胡饼 +50 体力、35 级后不可使用；义募兵每日 5 点刷新 10000、上限 50000；急救营只存在落地后 3 天内、每次恢复上限 5000；战事预测不耗体力/兵力/次数；开掘队主线 6 章解锁、铺 4 级及以下地不战斗不耗体力；武将 20 级开第三战法槽。",
+      "mechanic_ids": [
+        "stamina",
+        "yimubing",
+        "first_aid",
+        "battle_predict",
+        "dig_team"
+      ]
+    },
+    {
+      "id": "tt-lord-guide",
+      "title": "【备战公测系列】之主公养成与战略指南",
+      "publisher": "TapTap · 三国志：王道天下（认证账号）",
+      "url": "https://www.taptap.cn/moment/884535337659925028",
+      "date": "2026-12-22",
+      "fetched_at": "2026-12-26",
+      "note": "文首注明：此内容来源于玩家投稿，不代表官方立场",
+      "summary": "主公 3 御/5 御两档专长；府邸与名将交流提升勇智义仁礼严信七维品格；进阶消耗天命（出游事件获得）；专长可随时切换且无消耗，但切换会重置已学战法（新手期结束后仅返还 80% 升级铜币）；师承需亲密度 10 级，继承属性/将御值/阵营/进阶数/缘分/兵种适性/自带战法，未拥有该武将仅继承 80% 属性；战略交锋/用智/治军/战备，首次切换无冷却、此后间隔 7 天，使用主动技能或冷却中无法切换。",
+      "mechanic_ids": [
+        "lord_growth",
+        "lord_mentor",
+        "lord_strategy"
+      ]
+    },
+    {
+      "id": "tt-day2",
+      "title": "【备战公测系列】之第二天必做清单",
+      "publisher": "TapTap · 三国志：王道天下（认证账号）",
+      "url": "https://www.taptap.cn/moment/885355139802597287",
+      "date": "2026-12-25",
+      "fetched_at": "2026-12-26",
+      "note": "正文为图卡；经验继承的交换与体力规则取自已归档的图卡要点（见 guides.json day2-newbie）",
+      "summary": "第二天仍处于 48 小时新手保护期；武将继承（等级经验交换、体力取较低一方，新手期内免费）等要点与官方 DAY2 图卡一致。",
+      "mechanic_ids": [
+        "exp_inherit"
+      ]
+    },
+    {
+      "id": "tt-mech-intro",
+      "title": "新手攻略之战斗机制入门指南",
+      "publisher": "TapTap · 三国志：王道天下官方速递",
+      "url": "https://www.taptap.cn/moment/866042062162626345?group_id=1160601",
+      "date": "2026-11-02",
+      "fetched_at": "2026-12-26",
+      "summary": "将御值、配将原理、站位射程、兵种克制、战法状态与实战阵容；新上阵武将默认站前排，主将与低统率武将不要放前排。",
+      "mechanic_ids": [
+        "cost_init",
+        "cost_cap",
+        "cost_over",
+        "leader_death",
+        "board",
+        "counter",
+        "troop_traits",
+        "move_rule"
+      ]
+    },
+    {
+      "id": "tt-growth",
+      "title": "新手攻略之武将&战法养成指南",
+      "publisher": "TapTap · 三国志：王道天下官方速递",
+      "url": "https://www.taptap.cn/moment/866406009734696524",
+      "date": "2026-11-02",
+      "fetched_at": "2026-12-26",
+      "summary": "武将/兵种/战法三套品质体系；六属性与输出/防御/辅助定位；战法六类型与槽位解锁；铜币优先升级主力战法。",
+      "mechanic_ids": [
+        "tactic_slots",
+        "tactic_types",
+        "quality_tiers",
+        "attributes",
+        "roles"
+      ]
+    },
+    {
+      "id": "tt-tactic-intro",
+      "title": "【备战公测系列】之武将战法介绍：从分类定位到配队逻辑",
+      "publisher": "TapTap · 三国志：王道天下（认证账号）",
+      "url": "https://www.taptap.cn/moment/883376724014794643?group_id=1160601",
+      "date": "2026-12-18",
+      "fetched_at": "2026-12-26",
+      "summary": "武将面板、兵种克制、战法类型与优先级（被动>阵法>兵书>指挥>主动>追击）、行动顺序（首回合前排>先攻>速度）、配队流程。",
+      "mechanic_ids": [
+        "turn_order",
+        "tactic_priority",
+        "tactic_slots",
+        "tactic_types",
+        "same_troop_bonus",
+        "same_faction_bonus"
+      ]
+    }
+  ]
+}

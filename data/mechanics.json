@@ -1,0 +1,850 @@
+{
+  "updated_at": "2026-12-26",
+  "game": "三国志：王道天下",
+  "launch": "2026-12-24 公测",
+  "rules": [
+    {
+      "id": "team_size",
+      "rule": "一队3人",
+      "value": 3,
+      "verified": true,
+      "source": "官方战斗机制入门指南",
+      "category": "编队",
+      "title": "一队 3 人",
+      "brief": "每支队伍固定 3 名武将上阵。",
+      "source_links": [
+        {
+          "text": "官方战斗机制入门指南",
+          "url": "https://www.taptap.cn/moment/866042062162626345?group_id=1160601"
+        }
+      ]
+    },
+    {
+      "id": "cost_init",
+      "rule": "将御值初始上限",
+      "value": 10,
+      "verified": true,
+      "source": "官方战斗机制入门指南（另一篇官方稿《从落州到打地》写 12；两篇口径不一致，待实机确认）",
+      "category": "编队",
+      "title": "将御值初始上限",
+      "brief": "将御值上限的初始值（官方入门指南口径；另一篇官方稿写 12，未实机确认）。",
+      "source_links": [
+        {
+          "text": "官方战斗机制入门指南",
+          "url": "https://www.taptap.cn/moment/866042062162626345?group_id=1160601"
+        }
+      ]
+    },
+    {
+      "id": "cost_cap",
+      "rule": "将御值上限范围：政厅1→8级 10→17；学府【御将之道】18→20；最高20",
+      "value": "10-20",
+      "verified": true,
+      "source": "官方战斗机制入门指南",
+      "category": "编队",
+      "title": "将御值上限范围",
+      "brief": "政厅 1→8 级 10→17；学府【御将之道】18→20；最高 20。",
+      "source_links": [
+        {
+          "text": "官方战斗机制入门指南",
+          "url": "https://www.taptap.cn/moment/866042062162626345?group_id=1160601"
+        }
+      ]
+    },
+    {
+      "id": "cost_over",
+      "rule": "编队将御值超出上限无法上阵",
+      "value": true,
+      "verified": true,
+      "source": "官方战斗机制入门指南",
+      "category": "编队",
+      "title": "超出上限无法上阵",
+      "brief": "编队将御值超出上限时，无法上阵。",
+      "source_links": [
+        {
+          "text": "官方战斗机制入门指南",
+          "url": "https://www.taptap.cn/moment/866042062162626345?group_id=1160601"
+        }
+      ]
+    },
+    {
+      "id": "leader_death",
+      "rule": "主将阵亡直接判负",
+      "value": true,
+      "verified": true,
+      "source": "官方战斗机制入门指南",
+      "category": "编队",
+      "title": "主将阵亡判负",
+      "brief": "主将阵亡直接判负。",
+      "source_links": [
+        {
+          "text": "官方战斗机制入门指南",
+          "url": "https://www.taptap.cn/moment/866042062162626345?group_id=1160601"
+        }
+      ]
+    },
+    {
+      "id": "board",
+      "rule": "六边形沙盘，双方各6格，全场24格；我方右侧1-3号前排，左侧4-6号后排",
+      "value": "6v6 hex",
+      "verified": true,
+      "source": "官方战斗机制入门指南",
+      "category": "编队",
+      "title": "六边形沙盘",
+      "brief": "双方各 6 格，全场 24 格；我方右侧 1-3 号前排，左侧 4-6 号后排。",
+      "source_links": [
+        {
+          "text": "官方战斗机制入门指南",
+          "url": "https://www.taptap.cn/moment/866042062162626345?group_id=1160601"
+        }
+      ]
+    },
+    {
+      "id": "formation_grid",
+      "rule": "阵型界面=6格六边形，前后两列各3格：右列为前（前上/前中/前下），左列为后（后上/后中/后下）；上中下三行平齐交错排列",
+      "value": {
+        "columns": 2,
+        "rows": 3,
+        "layout": [
+          [
+            "后上",
+            "前上"
+          ],
+          [
+            "后中",
+            "前中"
+          ],
+          [
+            "后下",
+            "前下"
+          ]
+        ],
+        "front": [
+          "前上",
+          "前中",
+          "前下"
+        ],
+        "back": [
+          "后上",
+          "后中",
+          "后下"
+        ]
+      },
+      "verified": true,
+      "source": "游戏内阵型界面截图（2026-12-26）",
+      "category": "编队",
+      "title": "阵型 6 格",
+      "brief": "前后两列各 3 格：右列前上/前中/前下，左列后上/后中/后下。"
+    },
+    {
+      "id": "turn_order",
+      "rule": "行动顺序：首回合前排优先；双方均在前排时先比较先攻状态，再比较速度",
+      "value": "front > first-strike > speed",
+      "verified": true,
+      "source": "TapTap 备战公测武将战法介绍；TapTap 官方账号·备战公测战斗机制全解析",
+      "category": "战斗",
+      "title": "行动顺序",
+      "brief": "首回合前排优先；双方均在前排时先比先攻，再比速度。",
+      "source_links": [
+        {
+          "text": "TapTap 备战公测武将战法介绍",
+          "url": "https://www.taptap.cn/moment/883376724014794643?group_id=1160601"
+        },
+        {
+          "text": "TapTap 官方账号·备战公测战斗机制全解析",
+          "url": "https://www.taptap.cn/moment/883377240715300009"
+        }
+      ]
+    },
+    {
+      "id": "move_rule",
+      "rule": "射程内无目标会主动移动；移动 N=每回合最多 N 格；移动到攻击范围且可以攻击时通常停止移动并立即攻击，受移动类战法影响时除外",
+      "value": true,
+      "verified": true,
+      "source": "官方战斗机制入门指南；TapTap 官方账号·备战公测战斗机制全解析",
+      "category": "战斗",
+      "title": "自动移动",
+      "brief": "射程内无目标会主动移动；接敌即停并攻击；移动 N=每回合最多 N 格。",
+      "source_links": [
+        {
+          "text": "官方战斗机制入门指南",
+          "url": "https://www.taptap.cn/moment/866042062162626345?group_id=1160601"
+        },
+        {
+          "text": "TapTap 官方账号·备战公测战斗机制全解析",
+          "url": "https://www.taptap.cn/moment/883377240715300009"
+        }
+      ]
+    },
+    {
+      "id": "counter",
+      "rule": "兵种克制：盾克弓、弓克枪、枪克骑、骑克盾；器械被所有兵种克制",
+      "value": {
+        "盾": "弓",
+        "弓": "枪",
+        "枪": "骑",
+        "骑": "盾",
+        "器械": "all"
+      },
+      "verified": true,
+      "source": "官方战斗机制入门指南；游戏内说明截图（2026-12-26）",
+      "category": "兵种",
+      "title": "兵种克制",
+      "brief": "盾克弓、弓克枪、枪克骑、骑克盾；器械被所有兵种克制。",
+      "source_links": [
+        {
+          "text": "官方战斗机制入门指南",
+          "url": "https://www.taptap.cn/moment/866042062162626345?group_id=1160601"
+        }
+      ]
+    },
+    {
+      "id": "troop_traits",
+      "rule": "兵种特点：盾=前排承伤/移动低/射程短；弓=远程输出/射程高/移动慢；枪=均衡近战/移动中/射程短；骑=高机动/移动高/射程短",
+      "value": true,
+      "verified": true,
+      "source": "官方战斗机制入门指南",
+      "category": "兵种",
+      "title": "兵种特点",
+      "brief": "盾=前排承伤/移动低/射程短；弓=远程输出/射程高/移动慢；枪=均衡近战；骑=高机动。",
+      "source_links": [
+        {
+          "text": "官方战斗机制入门指南",
+          "url": "https://www.taptap.cn/moment/866042062162626345?group_id=1160601"
+        }
+      ]
+    },
+    {
+      "id": "troop_unlock",
+      "rule": "兵种进阶：15级 + 工坊1级可转中级（紫/良）；35级 + 工坊2级可转高级（橙/优）",
+      "value": true,
+      "verified": true,
+      "source": "官方战斗机制入门指南；TapTap 官方账号·备战公测战斗机制全解析",
+      "category": "兵种",
+      "title": "兵种进阶",
+      "brief": "15 级 + 工坊 1 级转中级（紫/良）；35 级 + 工坊 2 级转高级（橙/优）。",
+      "source_links": [
+        {
+          "text": "官方战斗机制入门指南",
+          "url": "https://www.taptap.cn/moment/866042062162626345?group_id=1160601"
+        },
+        {
+          "text": "TapTap 官方账号·备战公测战斗机制全解析",
+          "url": "https://www.taptap.cn/moment/883377240715300009"
+        }
+      ]
+    },
+    {
+      "id": "same_troop_bonus",
+      "rule": "3人携带同一兵种大类（骑/盾/枪/弓）即可激活同兵种属性加成——同大类不同分支混搭仍激活；按兵种适性等级 凡5% / 良10% / 优20%。",
+      "value": {
+        "凡": 5,
+        "良": 10,
+        "优": 20
+      },
+      "verified": true,
+      "source": "游戏内说明截图（2026-12-26）；TapTap 备战公测武将战法介绍",
+      "category": "兵种",
+      "title": "同兵种属性加成",
+      "brief": "3 人同兵种大类即激活（不同分支混搭仍激活），按适性 凡 5% / 良 10% / 优 20%。",
+      "source_links": [
+        {
+          "text": "TapTap 备战公测武将战法介绍",
+          "url": "https://www.taptap.cn/moment/883376724014794643?group_id=1160601"
+        }
+      ]
+    },
+    {
+      "id": "aptitude_def",
+      "rule": "兵种适性代表武将可统领的对应兵系兵种的最高等级；越高级的兵种拥有越强力的属性；实际可选兵种等级还取决于武将等级与工坊等级",
+      "value": true,
+      "verified": true,
+      "source": "TapTap 官方账号·备战公测战斗机制全解析",
+      "category": "兵种",
+      "title": "兵种适性",
+      "brief": "代表武将可统领的对应兵系兵种的最高等级；可用兵种等级取决于适性、武将等级与工坊等级。",
+      "source_links": [
+        {
+          "text": "TapTap 官方账号·备战公测战斗机制全解析",
+          "url": "https://www.taptap.cn/moment/883377240715300009"
+        }
+      ]
+    },
+    {
+      "id": "same_faction_bonus",
+      "rule": "同阵营激活齐心科技，最多10%属性加成；主公为万能金卡可享各国家加成并计入队伍阵营。",
+      "value": 10,
+      "verified": true,
+      "source": "TapTap 备战公测武将战法介绍 / 九游平民阵容",
+      "category": "编队",
+      "title": "同阵营齐心科技",
+      "brief": "同阵营激活齐心科技，最多 10% 属性加成；主公可享各国家加成并计入队伍阵营。",
+      "source_links": [
+        {
+          "text": "TapTap 备战公测武将战法介绍",
+          "url": "https://www.taptap.cn/moment/883376724014794643?group_id=1160601"
+        },
+        {
+          "text": "九游平民阵容",
+          "url": "https://www.9game.cn/news/12282163.html"
+        }
+      ]
+    },
+    {
+      "id": "tactic_priority",
+      "rule": "战法类型发动优先级：被动 > 阵法 > 兵书 > 指挥 > 主动 > 追击",
+      "value": [
+        "被动",
+        "阵法",
+        "兵书",
+        "指挥",
+        "主动",
+        "追击"
+      ],
+      "verified": true,
+      "source": "TapTap 备战公测武将战法介绍",
+      "category": "战法",
+      "title": "战法发动优先级",
+      "brief": "被动 > 阵法 > 兵书 > 指挥 > 主动 > 追击。",
+      "source_links": [
+        {
+          "text": "TapTap 备战公测武将战法介绍",
+          "url": "https://www.taptap.cn/moment/883376724014794643?group_id=1160601"
+        }
+      ]
+    },
+    {
+      "id": "tactic_order",
+      "rule": "战法结算顺序：先按类型优先级（被动>阵法>兵书>指挥>主动>追击）；同一武将同类型战法按战法栏从上到下依次判定（攻略明确举例主动战法：知己知彼放在虚实彼己前，先抽属性再打谋略伤害）；不同类型间按类型优先级结算（未找到槽位可改变类型优先级的说法）",
+      "value": "type priority > same-type top-down",
+      "verified": false,
+      "source": "九游/极光/豌豆荚攻略（2026-12-14/18/19，二手）；TapTap 备战公测系列仅确认类型优先级；同类型槽序待实机确认",
+      "category": "战法",
+      "title": "战法结算顺序",
+      "brief": "先按类型优先级；同一武将同类型按战法栏从上到下判定。",
+      "source_links": [
+        {
+          "text": "九游",
+          "url": "https://www.9game.cn/news/12295633.html"
+        },
+        {
+          "text": "豌豆荚",
+          "url": "https://www.wandoujia.com/apps/8440218/13144809819043816667.html"
+        },
+        {
+          "text": "TapTap 备战公测系列",
+          "url": "https://www.taptap.cn/moment/883376724014794643?group_id=1160601"
+        }
+      ]
+    },
+    {
+      "id": "tactic_slots",
+      "rule": "武将自带1战法，5级和20级各解锁1个额外战法槽（最多3个）",
+      "value": [
+        5,
+        20
+      ],
+      "verified": true,
+      "source": "官方武将&战法养成指南",
+      "category": "战法",
+      "title": "战法槽解锁",
+      "brief": "自带 1 战法，5 级和 20 级各解锁 1 个额外战法槽（最多 3 个）。",
+      "source_links": [
+        {
+          "text": "官方武将&战法养成指南",
+          "url": "https://www.taptap.cn/moment/866406009734696524"
+        }
+      ]
+    },
+    {
+      "id": "tactic_types",
+      "rule": "战法六类型：主动、被动、指挥、追击、阵法、兵书",
+      "value": true,
+      "verified": true,
+      "source": "官方武将&战法养成指南",
+      "category": "战法",
+      "title": "战法六类型",
+      "brief": "主动、被动、指挥、追击、阵法、兵书。",
+      "source_links": [
+        {
+          "text": "官方武将&战法养成指南",
+          "url": "https://www.taptap.cn/moment/866406009734696524"
+        }
+      ]
+    },
+    {
+      "id": "quality_tiers",
+      "rule": "品质：武将 名将(最强)/上将/良将；兵种适性 优/良/凡；战法 名品/上品/良品",
+      "value": true,
+      "verified": true,
+      "source": "官方武将&战法养成指南",
+      "category": "养成",
+      "title": "品质分级",
+      "brief": "武将 名将/上将/良将；兵种适性 优/良/凡；战法 名品/上品/良品。",
+      "source_links": [
+        {
+          "text": "官方武将&战法养成指南",
+          "url": "https://www.taptap.cn/moment/866406009734696524"
+        }
+      ]
+    },
+    {
+      "id": "attributes",
+      "rule": "属性作用：武力→兵刃输出；智力→谋略输出与谋略防御；统率→兵刃防御+少量谋略防御；速度→行动顺序；政治/魅力→委任",
+      "value": true,
+      "verified": true,
+      "source": "官方武将&战法养成指南",
+      "category": "养成",
+      "title": "属性作用",
+      "brief": "武力→兵刃输出；智力→谋略输出与谋略防御；统率→兵刃防御+少量谋略防御；速度→行动顺序；政治/魅力→委任。",
+      "source_links": [
+        {
+          "text": "官方武将&战法养成指南",
+          "url": "https://www.taptap.cn/moment/866406009734696524"
+        }
+      ]
+    },
+    {
+      "id": "roles",
+      "rule": "基础配将：1输出 + 1承伤 + 1辅助；辅助=治疗/增益/控制/减益",
+      "value": true,
+      "verified": true,
+      "source": "官方武将&战法养成指南",
+      "category": "养成",
+      "title": "基础配将",
+      "brief": "1 输出 + 1 承伤 + 1 辅助；辅助=治疗/增益/控制/减益。",
+      "source_links": [
+        {
+          "text": "官方武将&战法养成指南",
+          "url": "https://www.taptap.cn/moment/866406009734696524"
+        }
+      ]
+    },
+    {
+      "id": "exp_inherit",
+      "rule": "武将40级前经验可无损继承；继承会交换双方的等级与经验，体力变为较低一方",
+      "value": true,
+      "verified": true,
+      "source": "TapTap 官方账号·备战公测游戏基础玩法一览；TapTap 官方账号·DAY2 新手指南",
+      "category": "养成",
+      "title": "经验继承",
+      "brief": "40 级前经验可无损继承；继承交换双方等级经验，体力取较低一方。",
+      "source_links": [
+        {
+          "text": "TapTap 官方账号·备战公测游戏基础玩法一览",
+          "url": "https://www.taptap.cn/moment/883100663423175802"
+        },
+        {
+          "text": "TapTap 官方账号·DAY2 新手指南",
+          "url": "https://www.taptap.cn/moment/885355139802597287"
+        }
+      ]
+    },
+    {
+      "id": "tactic_level",
+      "rule": "战法可升级：Lv1→Lv10，升级消耗铜币；名品（橙）战法裸衣鏖斗 Lv1 界面显示升级 2400 铜币、一键满级 399900 铜币；上品（紫）/良品（蓝）是否不同待实测",
+      "value": "Lv1-Lv10",
+      "verified": false,
+      "source": "游戏内截图（裸衣鏖斗 Lv1 升级界面）；官方武将&战法养成指南（品质分级）",
+      "category": "战法",
+      "title": "战法升级",
+      "brief": "战法可升级 Lv1→Lv10，升级消耗铜币；名品一键满级 399900，上品/良品数值待实测。",
+      "source_links": [
+        {
+          "text": "官方武将&战法养成指南",
+          "url": "https://www.taptap.cn/moment/866406009734696524"
+        }
+      ]
+    },
+    {
+      "id": "level_troop_cap",
+      "rule": "每提升1级，武将领兵上限+100",
+      "value": 100,
+      "verified": true,
+      "source": "游戏内说明截图（2026-12-26）",
+      "category": "养成",
+      "title": "每级领兵 +100",
+      "brief": "每提升 1 级，武将领兵上限 +100。"
+    },
+    {
+      "id": "level_attr_points",
+      "rule": "每升10级获得10点可分配属性点（可重置）；每进阶1次额外获得10点属性点；可自由分配至对应属性",
+      "value": 10,
+      "verified": true,
+      "source": "TapTap 官方账号·备战公测战斗机制全解析",
+      "category": "养成",
+      "title": "每 10 级属性点",
+      "brief": "每升 10 级获得 10 点属性点，每进阶 1 次额外获得 10 点（可重置）。",
+      "source_links": [
+        {
+          "text": "TapTap 官方账号·备战公测战斗机制全解析",
+          "url": "https://www.taptap.cn/moment/883377240715300009"
+        }
+      ]
+    },
+    {
+      "id": "level_exp_cap",
+      "rule": "武将45级后，仅玩家部队之间交战时可获得武将经验",
+      "value": 45,
+      "verified": true,
+      "source": "游戏内说明截图（2026-12-26）",
+      "category": "养成",
+      "title": "45 级后经验来源",
+      "brief": "武将 45 级后，仅玩家部队之间交战时可获得武将经验。"
+    },
+    {
+      "id": "level_cap",
+      "rule": "武将满级50级；面板给的是1级初始值，属性按成长值推算（口径：初始 + 成长×(等级-1)）",
+      "value": 50,
+      "verified": false,
+      "source": "公式为推断口径待验",
+      "category": "养成",
+      "title": "武将满级 50",
+      "brief": "满级 50 级；面板为 1 级初始值，按 初始 + 成长×(等级-1) 推算。"
+    },
+    {
+      "id": "equipment",
+      "rule": "武将可上装备（3 个槽位：武器、甲胄、宝物；不绑武将，等级达到要求谁都可装），装备提供属性加成与特技",
+      "value": 3,
+      "verified": true,
+      "source": "游戏内截图",
+      "category": "装备",
+      "title": "装备与特技",
+      "brief": "3 槽位（武器/甲胄/宝物），不绑武将；提供属性加成与特技。"
+    },
+    {
+      "id": "morale",
+      "rule": "部队每行军1格，士气下降1点；士气低于100后，每降低1点士气，对敌人造成的伤害降低0.7%，最多降低70%。建议出征前先将部队调动至营寨、行军大营或就近城池，减少士气损耗",
+      "value": true,
+      "verified": true,
+      "source": "TapTap 官方账号·备战公测战斗机制全解析",
+      "category": "战斗",
+      "title": "士气",
+      "brief": "每行军 1 格士气 -1；低于 100 后每点伤害 -0.7%，最多 -70%。",
+      "source_links": [
+        {
+          "text": "TapTap 官方账号·备战公测战斗机制全解析",
+          "url": "https://www.taptap.cn/moment/883377240715300009"
+        }
+      ]
+    },
+    {
+      "id": "damage_types",
+      "rule": "游戏中的伤害分为兵刃、谋略和真实伤害，不同伤害类型受到的属性与减伤效果各不相同；部分战法还可召唤单位，为队伍提供治疗、控制或额外伤害",
+      "value": true,
+      "verified": true,
+      "source": "TapTap 官方账号·备战公测战斗机制全解析",
+      "category": "战斗",
+      "title": "伤害类型",
+      "brief": "伤害分兵刃 / 谋略 / 真实伤害，受对应属性与减伤影响；部分战法可召唤单位。",
+      "source_links": [
+        {
+          "text": "TapTap 官方账号·备战公测战斗机制全解析",
+          "url": "https://www.taptap.cn/moment/883377240715300009"
+        }
+      ]
+    },
+    {
+      "id": "stamina",
+      "rule": "体力上限180，随时间恢复；攻占、移动、扫荡均消耗体力（占地等操作每次15点）；胡饼可恢复50点体力，仅可在队伍36级前使用（35级后不可用），赛季结束后清除",
+      "value": true,
+      "verified": true,
+      "source": "TapTap 官方账号·开荒核心玩法速览；TapTap 官方账号·备战公测游戏基础玩法一览",
+      "category": "地图",
+      "title": "体力",
+      "brief": "上限 180；占地/扫荡每次 15；胡饼 +50，36 级前可用。",
+      "source_links": [
+        {
+          "text": "TapTap 官方账号·开荒核心玩法速览",
+          "url": "https://www.taptap.cn/moment/867084315891075570"
+        },
+        {
+          "text": "TapTap 官方账号·备战公测游戏基础玩法一览",
+          "url": "https://www.taptap.cn/moment/883100663423175802"
+        }
+      ]
+    },
+    {
+      "id": "first_aid",
+      "rule": "伤兵营只存在落地后的3天内（含新手期48小时结束后一天内）；战后重伤兵可归队，每次恢复上限为5000兵力",
+      "value": true,
+      "verified": true,
+      "source": "TapTap 官方账号·开荒核心玩法速览",
+      "category": "地图",
+      "title": "急救营",
+      "brief": "落地 3 天内有效；战后重伤兵可归队，每次上限 5000。",
+      "source_links": [
+        {
+          "text": "TapTap 官方账号·开荒核心玩法速览",
+          "url": "https://www.taptap.cn/moment/867084315891075570"
+        }
+      ]
+    },
+    {
+      "id": "yimubing",
+      "rule": "每天5点固定刷新10000义募兵，上限50000；每日商贾可用粮食购买义募额度；不消耗木材、铁矿、粮食，战后优先用来补兵",
+      "value": true,
+      "verified": true,
+      "source": "TapTap 官方账号·开荒核心玩法速览",
+      "category": "地图",
+      "title": "义募兵",
+      "brief": "每日 5 点刷 10000，上限 50000；免费备用兵力，不耗木铁粮。",
+      "source_links": [
+        {
+          "text": "TapTap 官方账号·开荒核心玩法速览",
+          "url": "https://www.taptap.cn/moment/867084315891075570"
+        }
+      ]
+    },
+    {
+      "id": "battle_predict",
+      "rule": "攻占土地前可使用战事预测模拟完整战斗，查看守军两队兵种、武将、战法、战损与胜负；不消耗体力、兵力、出征次数，可反复模拟；确认连续胜利、战损稳定偏低后再占领",
+      "value": true,
+      "verified": true,
+      "source": "TapTap 官方账号·开荒核心玩法速览；TapTap 官方账号·备战公测游戏基础玩法一览",
+      "category": "地图",
+      "title": "战事预测",
+      "brief": "不耗体力/兵力/次数；可见守军兵种、战法、战损与胜负，胜率高再打。",
+      "source_links": [
+        {
+          "text": "TapTap 官方账号·开荒核心玩法速览",
+          "url": "https://www.taptap.cn/moment/867084315891075570"
+        },
+        {
+          "text": "TapTap 官方账号·备战公测游戏基础玩法一览",
+          "url": "https://www.taptap.cn/moment/883100663423175802"
+        }
+      ]
+    },
+    {
+      "id": "early_protection",
+      "rule": "进入赛季后获得48小时【初临】新手保护状态：享有免战、缩短重伤恢复时间、快速占领与放弃土地、遗忘战法、移除兵力全额返还等便利",
+      "value": 48,
+      "verified": true,
+      "source": "TapTap 官方账号·备战公测游戏基础玩法一览",
+      "category": "地图",
+      "title": "初临保护",
+      "brief": "48 小时新手保护：免战、快速占地、遗忘战法、移除兵力全额返还等。",
+      "source_links": [
+        {
+          "text": "TapTap 官方账号·备战公测游戏基础玩法一览",
+          "url": "https://www.taptap.cn/moment/883100663423175802"
+        }
+      ]
+    },
+    {
+      "id": "territory_road",
+      "rule": "领地是势力扩张的基础；领地超过上限时，超出部分会自动转化为道路，无需担心占领问题",
+      "value": true,
+      "verified": true,
+      "source": "TapTap 官方账号·备战公测游戏基础玩法一览",
+      "category": "地图",
+      "title": "领地与道路",
+      "brief": "领地超上限自动转道路。",
+      "source_links": [
+        {
+          "text": "TapTap 官方账号·备战公测游戏基础玩法一览",
+          "url": "https://www.taptap.cn/moment/883100663423175802"
+        }
+      ]
+    },
+    {
+      "id": "dig_team",
+      "rule": "完成主线第6章后可在学府研究【开掘队】；自带【开路】指令，铺4级及以下土地不用战斗、不耗体力，自动占地铺路；可用于屯田、同盟丰产地采集、攻城拆城防，不占用主力体力；不能参与战斗或打高级地守军",
+      "value": true,
+      "verified": true,
+      "source": "TapTap 官方账号·开荒核心玩法速览；TapTap 官方账号·备战公测游戏基础玩法一览",
+      "category": "地图",
+      "title": "开掘队",
+      "brief": "主线 6 章解锁；铺 4 级及以下地不战斗不耗体力，可屯田/采集/拆城防。",
+      "source_links": [
+        {
+          "text": "TapTap 官方账号·开荒核心玩法速览",
+          "url": "https://www.taptap.cn/moment/867084315891075570"
+        },
+        {
+          "text": "TapTap 官方账号·备战公测游戏基础玩法一览",
+          "url": "https://www.taptap.cn/moment/883100663423175802"
+        }
+      ]
+    },
+    {
+      "id": "land_reclaim",
+      "rule": "低级地开垦可跃升为高级地：1级地→5级地，2级地→6级地，以此类推；开垦守军通常弱于同等级常规守军；5、6级地最多可开垦30块，同时提升势力值",
+      "value": true,
+      "verified": true,
+      "source": "TapTap 官方账号·备战公测游戏基础玩法一览",
+      "category": "地图",
+      "title": "开垦",
+      "brief": "低级地可开垦跃升高级（1→5、2→6）；5/6 级地最多 30 块。",
+      "source_links": [
+        {
+          "text": "TapTap 官方账号·备战公测游戏基础玩法一览",
+          "url": "https://www.taptap.cn/moment/883100663423175802"
+        }
+      ]
+    },
+    {
+      "id": "sweep",
+      "rule": "扫荡是提升二队、三队等级的重要方式；同盟成员已攻占的土地可以扫荡；扫荡会消耗体力，土地等级越高获得的武将经验越多",
+      "value": true,
+      "verified": true,
+      "source": "TapTap 官方账号·备战公测游戏基础玩法一览",
+      "category": "地图",
+      "title": "扫荡",
+      "brief": "可扫荡同盟成员土地；消耗体力，地越高级经验越多。",
+      "source_links": [
+        {
+          "text": "TapTap 官方账号·备战公测游戏基础玩法一览",
+          "url": "https://www.taptap.cn/moment/883100663423175802"
+        }
+      ]
+    },
+    {
+      "id": "develop",
+      "rule": "占领大型资源地后，可派遣非工程队的正式队伍进行开发；每次开发消耗15点体力，持续1小时，期间不会产生兵力损耗；开发可获得武将经验并提升势力值；资源建筑迁移至大型资源地10格范围内可提升对应资源产量",
+      "value": true,
+      "verified": true,
+      "source": "TapTap 官方账号·备战公测游戏基础玩法一览",
+      "category": "地图",
+      "title": "开发",
+      "brief": "大型资源地开发：15 体力 / 1 小时，无兵损；10 格内建筑增产。",
+      "source_links": [
+        {
+          "text": "TapTap 官方账号·备战公测游戏基础玩法一览",
+          "url": "https://www.taptap.cn/moment/883100663423175802"
+        }
+      ]
+    },
+    {
+      "id": "bandits",
+      "rule": "地图野怪分三类：贼兵产出预备兵与各类资源；异族入侵产出铜币（可用于升级战法）；乱军大营产出资源箱与各类材料，需要同盟集结攻打；贼寇与异族定时刷新，乱军大营每天可领取的奖励有上限",
+      "value": true,
+      "verified": true,
+      "source": "TapTap 官方账号·备战公测游戏基础玩法一览",
+      "category": "地图",
+      "title": "贼兵与野怪",
+      "brief": "贼兵=预备兵/资源；异族=铜币；乱军大营=资源箱/材料（需同盟集结）。",
+      "source_links": [
+        {
+          "text": "TapTap 官方账号·备战公测游戏基础玩法一览",
+          "url": "https://www.taptap.cn/moment/883100663423175802"
+        }
+      ]
+    },
+    {
+      "id": "explore",
+      "rule": "可派遣斥候进行地图探索，阶段性探索完成后带回道具资源奖励；提升探索等级可获得预备兵、引荐信等资源，探索特殊地标还有机会获得奇珍宝物；门市积累人望后还能提升资源产量",
+      "value": true,
+      "verified": true,
+      "source": "TapTap 官方账号·备战公测游戏基础玩法一览",
+      "category": "地图",
+      "title": "游历",
+      "brief": "派斥候探索地图，阶段完成得道具资源；特殊地标出奇珍。",
+      "source_links": [
+        {
+          "text": "TapTap 官方账号·备战公测游戏基础玩法一览",
+          "url": "https://www.taptap.cn/moment/883100663423175802"
+        }
+      ]
+    },
+    {
+      "id": "camp",
+      "rule": "完成主线第13章并升级【安营扎寨】技法后解锁营寨；营寨主要用于部队驻守与快速调度，建造需要占用地块并消耗资源",
+      "value": true,
+      "verified": true,
+      "source": "TapTap 官方账号·备战公测游戏基础玩法一览",
+      "category": "地图",
+      "title": "营寨",
+      "brief": "主线 13 章 + 安营扎寨技法解锁；驻守与快速调度据点。",
+      "source_links": [
+        {
+          "text": "TapTap 官方账号·备战公测游戏基础玩法一览",
+          "url": "https://www.taptap.cn/moment/883100663423175802"
+        }
+      ]
+    },
+    {
+      "id": "fort",
+      "rule": "主城升至8级后解锁坞堡，每位主公限建1座；可提升20点令箭上限、增加可编制部队数量、提升全体部队行军速度；支持转移与重建，并可继承原有等级",
+      "value": true,
+      "verified": true,
+      "source": "TapTap 官方账号·备战公测游戏基础玩法一览",
+      "category": "地图",
+      "title": "坞堡",
+      "brief": "主城 8 级解锁，限 1 座；+20 令箭上限、增编队、提行军速度。",
+      "source_links": [
+        {
+          "text": "TapTap 官方账号·备战公测游戏基础玩法一览",
+          "url": "https://www.taptap.cn/moment/883100663423175802"
+        }
+      ]
+    },
+    {
+      "id": "lord_growth",
+      "rule": "主公专长仅3御、5御两档；可在府邸与名将交流提升勇、智、义、仁、礼、严、信七维品格，获得永久属性加成；进阶消耗【天命】（通过出游触发事件获得）；专长可随时切换且无消耗，但切换专长会重置主公已学战法（新手期结束后重置仅返还80%升级铜币）",
+      "value": true,
+      "verified": true,
+      "source": "TapTap 官方账号·备战公测主公养成与战略指南；TapTap 官方账号·备战公测游戏基础玩法一览",
+      "category": "养成",
+      "title": "主公培养",
+      "brief": "专长 3/5 御两档；府邸交流提七维品格；进阶耗天命；切换专长会重置已学战法。",
+      "source_links": [
+        {
+          "text": "TapTap 官方账号·备战公测主公养成与战略指南",
+          "url": "https://www.taptap.cn/moment/884535337659925028"
+        },
+        {
+          "text": "TapTap 官方账号·备战公测游戏基础玩法一览",
+          "url": "https://www.taptap.cn/moment/883100663423175802"
+        }
+      ]
+    },
+    {
+      "id": "lord_mentor",
+      "rule": "主公可向已结识且亲密度达到10级的武将拜师，继承其属性、将御值、阵营、进阶数、缘分、兵种适性和自带战法；若尚未获得该武将，拜师后只能继承其80%的属性；在府邸向已结识的名将赠礼可提升亲密度",
+      "value": 10,
+      "verified": true,
+      "source": "TapTap 官方账号·备战公测主公养成与战略指南；TapTap 官方账号·备战公测游戏基础玩法一览",
+      "category": "养成",
+      "title": "师承（拜师）",
+      "brief": "亲密度 10 级可拜师，继承属性/御值/阵营/进阶/缘分/适性/自带战法；未拥有仅 80% 属性。",
+      "source_links": [
+        {
+          "text": "TapTap 官方账号·备战公测主公养成与战略指南",
+          "url": "https://www.taptap.cn/moment/884535337659925028"
+        },
+        {
+          "text": "TapTap 官方账号·备战公测游戏基础玩法一览",
+          "url": "https://www.taptap.cn/moment/883100663423175802"
+        }
+      ]
+    },
+    {
+      "id": "lord_strategy",
+      "rule": "每位主公可选择一种战略：交锋（正面作战）、用智（谋略奇袭）、治军（恢复体力、补充兵员，开荒推荐）、战备（后勤与资源积累，开荒推荐）；首次切换无冷却，此后每次切换需间隔7天；已使用主动技能或技能冷却中时无法切换战略",
+      "value": [
+        "交锋",
+        "用智",
+        "治军",
+        "战备"
+      ],
+      "verified": true,
+      "source": "TapTap 官方账号·备战公测主公养成与战略指南",
+      "category": "养成",
+      "title": "主公战略",
+      "brief": "交锋/用智/治军/战备；首次切换无冷却，此后每次间隔 7 天。",
+      "source_links": [
+        {
+          "text": "TapTap 官方账号·备战公测主公养成与战略指南",
+          "url": "https://www.taptap.cn/moment/884535337659925028"
+        }
+      ]
+    }
+  ],
+  "see_also": {
+    "glossary": "glossary.json（通用术语表）",
+    "troops": "troops.json（兵种表）",
+    "equipment": "equipment.json（装备/武器表）"
+  }
+}

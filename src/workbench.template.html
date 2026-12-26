@@ -1,0 +1,2974 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>配将工作台 · 三国志王道天下</title>
+<style>
+  * { box-sizing: border-box; }
+  * { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--muted) 38%, transparent) transparent; }
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--muted) 38%, transparent); border-radius: var(--r-pill); }
+  ::-webkit-scrollbar-thumb:hover { background: color-mix(in srgb, var(--muted) 58%, transparent); }
+  ::-webkit-scrollbar-corner { background: transparent; }
+  html, body { margin: 0; padding: 0; }
+  :root {
+    --ink: #102b36;
+    --ink2: #3c5661;
+    --muted: #6c8794;
+    --accent-d: #0e6c68;
+    --card-brd: rgba(255,255,255,.72);
+    --glass-hi: inset 0 1px 0 rgba(255,255,255,.92), inset 0 -1px 0 rgba(255,255,255,.26);
+    --bg-page:
+      radial-gradient(circle at 8% 6%, rgba(96,188,204,.52), transparent 40%),
+      radial-gradient(circle at 94% 4%, rgba(246,164,146,.44), transparent 36%),
+      radial-gradient(circle at 78% 90%, rgba(150,192,236,.52), transparent 46%),
+      radial-gradient(circle at 20% 88%, rgba(186,164,232,.34), transparent 42%),
+      linear-gradient(150deg, #eef4f6, #e3eaef);
+    --bg-top: rgba(240,245,247,.74);
+    /* 语义色相 10 墨色：名牌 / 图牌用 --gi-*；徽章淡底与细边由 color-mix 从同一 --tc 派生 */
+    --gi-red: #be3f2e; --gi-rose: #af4364; --gi-copper: #a75d34; --gi-gold: #9b701a; --gi-green: #308b62;
+    --gi-teal: #218780; --gi-blue: #326699; --gi-indigo: #404e96; --gi-violet: #6c4399; --gi-gray: #5c7a8e;
+    /* 通用色（rgb 通道，供 rgba(var(--x), a) 使用） */
+    --rgb-white: 255,255,255;
+    --rgb-accent: 27,138,133;
+    --rgb-ink: 40,78,96;
+    --rgb-line: 120,150,165;
+    --rgb-warm: 246,178,160;
+    --rgb-warn: 230,150,60;
+    --rgb-err: 217,83,63;
+    --rgb-ok: 29,127,101;
+    --rgb-info: 90,120,140;
+    /* 字号 5 档（图牌大字属图形尺寸，不在此列）与行高 2 档 */
+    --fs-xs: 11.5px; --fs-sm: 12.5px; --fs-md: 13.5px; --fs-lg: 16px; --fs-xl: 20px;
+    --lh: 1.6; --lh-tight: 1.3;
+    /* 阴影 5 档：小件 / 图牌头像 / 面板 / hover / 浮层 */
+    --sh-xs: 0 2px 8px rgba(var(--rgb-ink),.06);
+    --sh-sm: 0 4px 12px rgba(var(--rgb-ink),.18);
+    --shadow: 0 10px 28px rgba(var(--rgb-ink),.12);
+    --shadow-lg: 0 14px 32px rgba(var(--rgb-ink),.18);
+    --shadow-pop: 0 6px 16px rgba(var(--rgb-ink),.22);
+    --shadow-ring: 0 6px 16px rgba(var(--rgb-ink),.22), 0 0 0 2px rgba(var(--rgb-white),.85);
+    --t-hover: transform .15s ease, box-shadow .15s ease;
+    --focus-ring: 2px solid rgba(var(--rgb-accent),.55);
+    --r-xs: 8px; --r-sm: 10px; --r-md: 12px; --r-lg: 14px; --r-xl: 16px; --r-pill: 999px;
+    --z-top: 50; --z-modal: 100; --z-tip: 120;
+    /* 状态墨色（校验结果 / 提示条） */
+    --ink-ok: #145a47; --ink-warn: #8a4f0d; --ink-err: #a2301f; --ink-info: #37515f;
+  }
+  body {
+    color: var(--ink);
+    font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", system-ui, sans-serif;
+    font-size: var(--fs-md);
+    line-height: var(--lh);
+    background: var(--bg-page);
+    background-attachment: fixed;
+    min-height: 100vh;
+  }
+  .glass {
+    background: linear-gradient(140deg, rgba(var(--rgb-white),.60), rgba(var(--rgb-white),.32) 55%, rgba(var(--rgb-white),.46));
+    backdrop-filter: blur(22px) saturate(1.45);
+    -webkit-backdrop-filter: blur(22px) saturate(1.45);
+    border: 1px solid var(--card-brd);
+    border-radius: var(--r-xl);
+    box-shadow: var(--shadow), var(--glass-hi);
+  }
+  .hidden { display: none !important; }
+
+  /* header */
+  .top { position: sticky; top: 0; z-index: var(--z-top); background: var(--bg-top); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); border-bottom: 1px solid rgba(var(--rgb-white),.72); }
+  .top-in { max-width: 1240px; margin: 0 auto; padding: 10px 18px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .brand-title { font-size: var(--fs-xl); font-weight: 800; letter-spacing: 1px; line-height: var(--lh-tight); }
+  .brand-sub { font-size: var(--fs-xs); color: var(--muted); }
+  .nav { display: flex; gap: 6px; flex-wrap: nowrap; overflow-x: auto; margin-left: auto; scrollbar-width: none; }
+  .nav::-webkit-scrollbar { display: none; }
+  .nav button { border: 1px solid transparent; background: transparent; padding: 7px 13px; border-radius: var(--r-pill); font-size: var(--fs-md); color: var(--ink2); cursor: pointer; white-space: nowrap; font-family: inherit; }
+  .nav button:hover { background: rgba(var(--rgb-white),.65); }
+  .nav button.active { background: rgba(var(--rgb-accent),.14); border-color: rgba(var(--rgb-accent),.35); color: var(--accent-d); font-weight: 700; }
+
+  main { max-width: 1240px; margin: 0 auto; padding: 18px; }
+  .view { display: none; }
+  .view.active { display: block; }
+  .panel { padding: 16px 18px; margin-bottom: 16px; }
+  .panel h2 { margin: 0 0 10px; font-size: var(--fs-xl); font-weight: 800; line-height: var(--lh-tight); }
+  .sub { font-size: var(--fs-sm); font-weight: 400; color: var(--muted); }
+
+  /* 语义色相：名牌 / 图牌 / 徽章共用 10 墨色，每色相仅 1 个 --tc 映射 */
+  .f-shu, .ef-zeng, .gc-prot, .gl-c-prot, .mm-c-grow, .gd-c-yangcheng, .c-gong { --tc: var(--gi-green); }
+  .f-wei, .apt-liang, .q-良, .gc-mech, .gl-c-mech, .gd-c-tongmeng { --tc: var(--gi-blue); }
+  .f-wu, .apt-wu, .gc-dot, .gl-c-dot, .mm-c-battle, .gd-c-zhandou, .c-qi { --tc: var(--gi-red); }
+  .f-qun, .ef-bing, .gc-troop, .gl-c-troop, .mm-c-map, .gd-c-bikeng, .c-dun { --tc: var(--gi-copper); }
+  .f-king, .chip.amber, .gc-type, .gl-c-type, .q-ming, .q-优, .tav-ming { --tc: var(--gi-gold); }
+  .f-other, .ef-hun, .apt-fan, .q-凡, .mm-c-equip { --tc: var(--gi-gray); }
+  .chip.teal, .ef-mou, .apt-you, .gc-attr, .gl-c-attr, .mm-c-team, .gd-c-kaihuang { --tc: var(--gi-teal); }
+  .ef-zhi, .ef-kong, .gc-ctrl, .gl-c-ctrl, .gd-c-peijiang { --tc: var(--gi-rose); }
+  .c-qiang, .mm-c-troop, .gd-c-bingzhong { --tc: var(--gi-indigo); }
+  .ef-zhao, .gc-off, .gl-c-off, .q-shang, .tav-shang, .mm-c-tactic, .gd-c-zhanfa { --tc: var(--gi-violet); }
+
+  /* 徽章 / 品质 / 适性胶囊：一套基础样式，彩色变体由 --tc 派生淡底与细边 */
+  .chip, .qchip, .apt-badge { display: inline-flex; align-items: center; gap: 3px; padding: 1px 8px; border-radius: var(--r-pill); font-size: var(--fs-xs); font-weight: 400; border: 1px solid rgba(var(--rgb-line),.28); white-space: nowrap; vertical-align: middle; }
+  .chip { background: rgba(var(--rgb-white),.72); color: var(--ink2); }
+  .chip.teal, .chip.amber, .chip.f-shu, .chip.f-wei, .chip.f-wu, .chip.f-qun, .chip.f-king, .chip.f-other,
+  .chip.ef-bing, .chip.ef-mou, .chip.ef-zeng, .chip.ef-zhi, .chip.ef-zhao, .chip.ef-hun, .chip.ef-kong,
+  .chip.apt-you, .chip.apt-liang, .chip.apt-fan, .chip.apt-wu,
+  .chip.gc-attr, .chip.gc-troop, .chip.gc-mech, .chip.gc-off, .chip.gc-prot, .chip.gc-ctrl, .chip.gc-dot, .chip.gc-type,
+  .qchip, .apt-badge {
+    background: color-mix(in srgb, var(--tc) 15%, transparent);
+    color: var(--tc);
+    border-color: color-mix(in srgb, var(--tc) 38%, transparent);
+  }
+
+  /* team view */
+  .members-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 16px; align-items: stretch; }
+
+  .gcard { padding: 14px; height: 100%; }
+  .ghead { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .gname-wrap { flex: 1; min-width: 0; }
+  .gname { font-size: var(--fs-lg); font-weight: 800; line-height: var(--lh-tight); }
+  .gmeta { font-size: var(--fs-xs); color: var(--muted); }
+  .avatar { flex: none; border-radius: var(--r-md); display: flex; align-items: center; justify-content: center; font-weight: 800; overflow: hidden; }
+  .avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+  .frow { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 8px; }
+  .fl { display: inline-flex; align-items: center; gap: 6px; font-size: var(--fs-sm); color: var(--ink2); }
+  .fl.grow { flex: 1; min-width: 0; }
+  .fl.grow select { flex: 1; min-width: 0; }
+  input.num { width: 64px; padding: 4px 6px; border-radius: var(--r-sm); border: 1px solid rgba(var(--rgb-line),.4); background: rgba(var(--rgb-white),.8); font-family: inherit; font-size: var(--fs-md); color: var(--ink); }
+  input.inp { padding: 5px 9px; border-radius: var(--r-sm); border: 1px solid rgba(var(--rgb-line),.4); background: rgba(var(--rgb-white),.8); font-family: inherit; font-size: var(--fs-md); color: var(--ink); width: 160px; }
+  select { padding: 5px 8px; border-radius: var(--r-sm); border: 1px solid rgba(var(--rgb-line),.4); background: rgba(var(--rgb-white),.82); font-family: inherit; font-size: var(--fs-sm); color: var(--ink); max-width: 100%; }
+  .apt-line { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+  .slots { display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px; }
+  .slot { display: flex; align-items: center; gap: 8px; }
+  .slot-tag { flex: none; width: 34px; font-size: var(--fs-xs); color: var(--muted); text-align: right; }
+  .slot-body { flex: 1; min-width: 0; font-size: var(--fs-md); }
+  .slot-body select { width: 100%; }
+  .btn-mini { border: 1px solid rgba(var(--rgb-accent),.35); background: rgba(var(--rgb-white),.7); color: var(--accent-d); font-size: var(--fs-xs); padding: 2px 8px; border-radius: var(--r-pill); cursor: pointer; font-family: inherit; white-space: nowrap; }
+  .btn-mini:hover { background: rgba(var(--rgb-accent),.14); }
+  .btn-mini.on { background: rgba(var(--rgb-accent),.2); font-weight: 700; }
+  .btn-mini:disabled { opacity: .42; cursor: not-allowed; }
+  .btn-mini.amber { border-color: rgba(var(--rgb-warn),.4); color: var(--ink-warn); }
+
+  /* checks */
+  .checks { list-style: none; margin: 0; padding: 0; }
+  .ck { display: flex; gap: 8px; padding: 6px 9px; margin-bottom: 5px; border-radius: var(--r-sm); font-size: var(--fs-md); line-height: var(--lh); }
+  .ck .ck-icon { flex: none; font-weight: 700; }
+  .ck.ok { background: rgba(var(--rgb-ok),.10); color: var(--ink-ok); }
+  .ck.warn { background: rgba(var(--rgb-warn),.15); color: var(--ink-warn); }
+  .ck.err { background: rgba(var(--rgb-err),.13); color: var(--ink-err); }
+  .ck.info { background: rgba(var(--rgb-info),.12); color: var(--ink-info); }
+  .ck-note { font-size: var(--fs-xs); opacity: .78; margin-top: 2px; }
+  .enemy-row { margin-bottom: 10px; }
+  .ctline { padding: 4px 9px; border-radius: var(--r-xs); margin-bottom: 4px; font-size: var(--fs-sm); }
+  .ctline.ok { background: rgba(var(--rgb-ok),.10); color: var(--ink-ok); }
+  .ctline.warn { background: rgba(var(--rgb-warn),.15); color: var(--ink-warn); }
+  .ctline.info { background: rgba(var(--rgb-info),.10); color: var(--ink-info); }
+
+  /* generals view */
+  .gmini .avatar { flex: none; box-shadow: var(--sh-sm); }
+  .gmini .tmini-side { gap: 4px; }
+  .gmini .tmini-name { font-size: var(--fs-lg); font-weight: 800; }
+  .gmini .tmini-meta { font-size: var(--fs-sm); }
+  .gmini .apt-badges { margin-bottom: 0; gap: 4px; }
+  .gmini-innate { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+  .gmini-innate b { font-size: var(--fs-md); font-weight: 700; color: var(--ink); }
+  .gdetail { padding: 2px 2px 4px; }
+  .tmini-top { display: flex; gap: 10px; align-items: flex-start; }
+  .tmini-side { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+  .tmini-name { font-size: var(--fs-lg); font-weight: 800; line-height: var(--lh-tight); }
+  .tmini-chips { display: flex; gap: 4px; flex-wrap: wrap; }
+  .tmini-sum { font-size: var(--fs-sm); color: var(--ink2); line-height: var(--lh); }
+  .tmini-meta { font-size: var(--fs-xs); color: var(--muted); }
+  .tmini-img { width: 96px; border-radius: var(--r-sm); flex: none; display: block; box-shadow: var(--sh-sm); }
+  .tdm-hero, .trm-hero, .ctrm-hero { padding: 12px 14px; border-radius: var(--r-xl); background: linear-gradient(135deg, rgba(var(--rgb-accent),.10), rgba(var(--rgb-white),.42) 55%, rgba(var(--rgb-warm),.12)); border: 1px solid rgba(var(--rgb-white),.92); }
+  .tdm-hero, .trm-hero { display: flex; gap: 14px; align-items: center; margin-bottom: 12px; }
+  .ctrm-hero { padding: 12px 12px 10px; margin-bottom: 10px; border-radius: var(--r-lg); }
+  .tav { flex: none; border-radius: var(--r-md); display: flex; align-items: center; justify-content: center; font-weight: 800; writing-mode: vertical-rl; letter-spacing: 1px; line-height: 1.15; font-size: var(--fs, 28px); }
+  .tdm-hero .tav { border-radius: var(--r-lg); box-shadow: var(--shadow-ring); }
+  .tdm-side { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 5px; }
+  .tdm-title { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .tdm-title b { font-size: var(--fs-xl); font-weight: 800; line-height: var(--lh-tight); margin-right: 2px; }
+  .tdm-meta { font-size: var(--fs-sm); color: var(--muted); }
+  .tdm-sum { font-size: var(--fs-md); color: var(--ink2); line-height: var(--lh); }
+  .tmod-side { flex: 1; min-width: 0; }
+  .tmod-head .avatar { flex: none; box-shadow: var(--shadow-pop); }
+  .gmod-head { margin-bottom: 12px; }
+  .gmod-head .tmod-side { display: flex; flex-direction: column; align-items: flex-start; gap: 5px; }
+  .gmod-head .tmod-side > * { margin: 0; }
+  .gmod-head .tmeta { font-size: var(--fs-sm); }
+  .apt-badges { display: flex; gap: 4px; flex-wrap: wrap; margin-bottom: 8px; }
+  .apt-note { font-size: var(--fs-sm); color: var(--ink2); margin-bottom: 6px; }
+  details.tac { margin-top: 6px; }
+  details.tac summary { cursor: pointer; font-size: var(--fs-sm); font-weight: 700; color: var(--accent-d); padding: 3px 0; }
+  .tac-meta { font-size: var(--fs-sm); color: var(--muted); margin-bottom: 4px; }
+  .lvtext { font-size: var(--fs-sm); color: var(--ink2); padding: 3px 0; line-height: var(--lh); }
+  .lvtext b { color: var(--ink); margin-right: 4px; }
+  .gskill-wrap { margin-top: 6px; }
+  .gskill-wrap .tr-skill b { margin-right: 4px; }
+  .wnotes { margin-top: 8px; font-size: var(--fs-sm); color: var(--ink2); line-height: var(--lh); }
+  .lord-opt { padding: 6px 9px; border: 1px solid rgba(var(--rgb-white),.85); background: rgba(var(--rgb-white),.5); border-radius: var(--r-sm); margin-bottom: 6px; font-size: var(--fs-sm); }
+  .lord-opt.cur { background: rgba(var(--rgb-accent),.10); border-color: rgba(var(--rgb-accent),.3); }
+
+  /* toolbars & grids */
+  .toolbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
+  .search { flex: 1; min-width: 180px; padding: 7px 11px; border-radius: var(--r-md); border: 1px solid rgba(var(--rgb-line),.4); background: rgba(var(--rgb-white),.82); font-family: inherit; font-size: var(--fs-md); color: var(--ink); }
+  .fchip { border: 1px solid rgba(var(--rgb-white),.85); background: rgba(var(--rgb-white),.55); padding: 5px 11px; border-radius: var(--r-pill); cursor: pointer; font-family: inherit; font-size: var(--fs-sm); color: var(--ink2); }
+  .fchip.active { background: rgba(var(--rgb-accent),.16); border-color: rgba(var(--rgb-accent),.4); color: var(--accent-d); font-weight: 700; }
+  .tac-controls { display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; }
+  .tac-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .search-wrap { position: relative; flex: 1; min-width: 220px; display: flex; }
+  .search-wrap .search { flex: 1; width: 100%; padding-left: 32px; }
+  .search-ico { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); font-size: var(--fs-md); opacity: .55; pointer-events: none; }
+  .seg { display: inline-flex; align-items: center; gap: 2px; background: rgba(var(--rgb-white),.55); border: 1px solid rgba(var(--rgb-white),.9); border-radius: var(--r-pill); padding: 3px 3px 3px 2px; box-shadow: var(--sh-xs); max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+  .seg::-webkit-scrollbar { display: none; }
+  .seg-label { font-size: var(--fs-xs); color: var(--muted); padding: 0 7px 0 10px; white-space: nowrap; }
+  .seg button { border: none; background: transparent; padding: 4px 11px; border-radius: var(--r-pill); font-family: inherit; font-size: var(--fs-sm); color: var(--ink2); cursor: pointer; white-space: nowrap; }
+  .seg button:hover { background: rgba(var(--rgb-accent),.10); }
+  .seg button.active { background: rgba(var(--rgb-accent),.18); color: var(--accent-d); font-weight: 700; }
+  .tac-count { font-size: var(--fs-sm); color: var(--muted); white-space: nowrap; }
+  .tac-clear { border: none; background: transparent; color: rgb(var(--rgb-err)); font-size: var(--fs-sm); cursor: pointer; padding: 4px 6px; font-family: inherit; white-space: nowrap; }
+  .fmore-btn { display: inline-flex; align-items: center; gap: 5px; border: 1px solid rgba(var(--rgb-accent),.35); background: rgba(var(--rgb-white),.6); color: var(--accent-d); font-size: var(--fs-sm); font-weight: 700; padding: 5px 13px; border-radius: var(--r-pill); cursor: pointer; font-family: inherit; box-shadow: var(--sh-xs); }
+  .fmore-btn:hover, .fmore-btn.open { background: rgba(var(--rgb-accent),.12); }
+  .fmore-caret { font-size: var(--fs-xs); opacity: .75; }
+  .fmore-badge { display: inline-flex; align-items: center; justify-content: center; min-width: 16px; height: 16px; padding: 0 4px; border-radius: var(--r-pill); background: rgb(var(--rgb-accent)); color: rgb(var(--rgb-white)); font-size: var(--fs-xs); font-weight: 700; }
+  .factive-chip { border: 1px solid rgba(var(--rgb-accent),.35); background: rgba(var(--rgb-accent),.12); color: var(--accent-d); font-size: var(--fs-sm); padding: 3px 10px; border-radius: var(--r-pill); cursor: pointer; font-family: inherit; }
+  .factive-chip:hover { background: rgba(var(--rgb-err),.1); border-color: rgba(var(--rgb-err),.35); color: var(--ink-err); }
+  .fmore-panel { margin-top: 2px; padding: 11px 14px 13px; background: rgba(var(--rgb-white),.42); border: 1px solid rgba(var(--rgb-white),.9); border-radius: var(--r-lg); box-shadow: var(--sh-xs); display: flex; flex-direction: column; gap: 9px; }
+  .fmore-hd { display: flex; align-items: center; gap: 8px; }
+  .fmore-hd b { font-size: var(--fs-sm); color: var(--ink2); }
+  .fmore-hd .tac-clear { margin-left: auto; }
+  .fmore-grid { display: flex; flex-wrap: wrap; gap: 8px 10px; }
+  .trsec { margin-bottom: 16px; }
+  .trsec:last-child { margin-bottom: 0; }
+  .trsec-h { display: flex; align-items: baseline; gap: 8px; margin: 0 0 8px; padding-bottom: 5px; border-bottom: 1px solid rgba(var(--rgb-line),.28); }
+  .trsec-h b { font-size: var(--fs-lg); font-weight: 800; }
+  .trmini .tmini-img { width: 96px; height: 96px; object-fit: cover; object-position: center; }
+  .trc-ph { width: 96px; height: 96px; border-radius: var(--r-md); flex: none; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 25px; line-height: 1.1; white-space: nowrap; }
+  .trc-ph.ph-long { font-size: 20px; }
+  .tr-radar-svg { width: 280px; max-width: 100%; height: auto; display: block; }
+  .trm-hero .trmod-img { width: 108px; height: 108px; border-radius: var(--r-lg); box-shadow: var(--shadow-ring); }
+  .trm-hero .trmod-ph { width: 108px; height: 108px; border-radius: var(--r-lg); font-size: 30px; }
+  .trm-hero .trmod-ph.ph-long { font-size: 24px; }
+  .trm-title { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .trm-title .trmod-name { margin-right: 0; }
+  .trm-desc { font-size: var(--fs-sm); color: var(--ink2); line-height: var(--lh); margin-top: 4px; }
+  .trm-attr-grid { display: grid; grid-template-columns: 310px 1fr; gap: 12px; align-items: stretch; }
+  .trm-radar-card { display: flex; align-items: center; justify-content: center; background: linear-gradient(160deg, rgba(var(--rgb-accent),.10), rgba(var(--rgb-white),.55)); border: 1px solid rgba(var(--rgb-white),.95); border-radius: var(--r-lg); padding: 6px 4px; box-shadow: inset 0 1px 0 rgba(var(--rgb-white),.75), var(--sh-xs); }
+  .trm-bars { display: flex; flex-direction: column; justify-content: center; gap: 10px; padding: 6px 4px; }
+  .trb-row { display: flex; align-items: center; gap: 8px; }
+  .trb-k { flex: none; width: 82px; font-size: var(--fs-sm); color: var(--muted); white-space: nowrap; }
+  .trb-k b { font-size: var(--fs-md); color: var(--ink); }
+  .trb-bar { flex: 1; height: 8px; border-radius: var(--r-pill); background: rgba(var(--rgb-line),.18); overflow: hidden; }
+  .trb-bar i { display: block; height: 100%; border-radius: var(--r-pill); background: linear-gradient(90deg, rgba(var(--rgb-accent),.78), rgb(var(--rgb-accent))); }
+  .trb-v { flex: none; width: 34px; text-align: right; font-size: var(--fs-md); font-weight: 800; color: var(--ink); }
+  .trm-note { font-size: var(--fs-xs); color: var(--muted); line-height: var(--lh); margin: 6px 0 2px; }
+  .trm-hero .avatar { flex: none; border-radius: var(--r-lg); box-shadow: var(--shadow-ring); }
+  .gm-bars { gap: 9px; }
+  .gm-bitem { display: flex; flex-direction: column; }
+  .gm-radar { width: 300px; }
+  .gm-bars .trb-k { width: 44px; }
+  .gm-bars .trb-k b { font-size: var(--fs-md); }
+  .gm-bars .trb-v { width: 46px; }
+  .gm-bsub { font-size: var(--fs-xs); color: var(--muted); margin: 2px 0 0 52px; line-height: var(--lh-tight); }
+  .gm-max-note { margin-top: 8px; }
+  .trhelp-btn { margin-left: auto; display: inline-flex; align-items: center; gap: 4px; border: 1px solid rgba(var(--rgb-accent),.38); background: rgba(var(--rgb-white),.68); color: var(--accent-d); font-size: var(--fs-sm); font-weight: 700; padding: 6px 13px; border-radius: var(--r-pill); cursor: pointer; font-family: inherit; white-space: nowrap; box-shadow: var(--sh-xs); }
+  .trhelp-btn:hover { background: rgba(var(--rgb-accent),.12); }
+  .ctr-flow { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: center; padding: 2px 0 8px; }
+  .ctr-node { padding: 5px 12px; border-radius: var(--r-sm); font-size: var(--fs-md); font-weight: 800; color: var(--ink); background: rgba(var(--rgb-white),.86); border: 1px solid rgba(var(--rgb-accent),.28); box-shadow: var(--sh-xs); }
+  .ctr-arrow { font-size: var(--fs-xs); color: var(--accent-d); font-weight: 700; white-space: nowrap; }
+  .ctr-sub { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; align-items: center; font-size: var(--fs-xs); color: var(--muted); }
+  .ctr-extra-inline { color: var(--ink-warn); background: rgba(var(--rgb-warn),.12); border: 1px solid rgba(var(--rgb-warn),.26); border-radius: var(--r-pill); padding: 2px 10px; font-size: var(--fs-xs); }
+  .trhelp-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; align-items: start; }
+  .trhelp-card { font-size: var(--fs-sm); color: var(--ink2); line-height: var(--lh); }
+  .trhelp-card > b { display: block; font-size: var(--fs-md); color: var(--ink); margin-bottom: 4px; }
+  .trhelp-list { margin: 0; padding-left: 18px; }
+  .trhelp-list li { margin: 2px 0; }
+  .trhelp-list li::marker { color: rgb(var(--rgb-accent)); }
+  .trhelp-list b { color: var(--ink); font-weight: 700; }
+  .mm-points { margin: 0; padding-left: 18px; }
+  .mm-points li { margin: 3px 0; }
+  .mm-points li::marker { color: rgb(var(--rgb-accent)); }
+  .trmod-img { width: 116px; height: 116px; border-radius: var(--r-md); object-fit: cover; object-position: center; flex: none; display: block; box-shadow: var(--shadow-pop); }
+  .trmod-ph { width: 116px; height: 116px; border-radius: var(--r-md); flex: none; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 44px; }
+  .trmod-side { flex: 1; min-width: 0; }
+  .trmod-name { font-size: var(--fs-xl); font-weight: 800; margin-right: 4px; }
+  .trsec-t { display: flex; align-items: center; gap: 6px; font-size: var(--fs-md); font-weight: 700; color: var(--ink2); margin: 12px 0 6px; }
+  .trsec-t::before { content: ''; width: 3px; height: 13px; border-radius: 2px; background: rgb(var(--rgb-accent)); display: inline-block; }
+  .tr-skills { display: flex; flex-direction: column; gap: 6px; }
+  .tr-skill { font-size: var(--fs-sm); color: var(--ink2); line-height: var(--lh); }
+  .tr-skill b { color: var(--ink); }
+  .tmeta { font-size: var(--fs-xs); color: var(--muted); margin-bottom: 4px; }
+  .tapp { font-size: var(--fs-sm); color: var(--ink-warn); background: rgba(var(--rgb-warn),.12); border-radius: var(--r-pill); padding: 3px 10px; margin-bottom: 5px; }
+  .achip b { color: var(--ink); }
+
+  /* glossary */
+  .glcard-head { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .glcard-name { font-size: var(--fs-lg); font-weight: 800; line-height: var(--lh-tight); }
+  .glcard-def { font-size: var(--fs-sm); color: var(--ink2); line-height: var(--lh); flex: 1; }
+  .glcard-more { margin-left: auto; color: var(--accent-d); font-weight: 700; white-space: nowrap; flex: none; }
+  .glcard .tmini-top { flex: 1; min-height: 0; align-items: stretch; }
+  .gl-tile { flex: none; width: 96px; height: 96px; border-radius: var(--r-md); display: flex; align-items: center; justify-content: center; font-weight: 800; writing-mode: vertical-rl; letter-spacing: 1px; line-height: 1.1; }
+  .gl-tile b { font-size: 26px; font-weight: 800; }
+  .gl-tile.long b { font-size: 17px; letter-spacing: 0; }
+  .gl-tile-lg { width: 96px; height: 96px; border-radius: var(--r-xl); box-shadow: var(--shadow-ring); }
+  .gl-tile-lg b { font-size: 25px; letter-spacing: 2px; }
+  .gl-tile-lg.long b { font-size: 17px; letter-spacing: 1px; }
+  .glrel-head { display: flex; align-items: center; gap: 6px; margin-bottom: 7px; }
+  .glrel-k { font-size: var(--fs-sm); font-weight: 700; color: var(--ink2); }
+  .glrel-cnt { font-size: var(--fs-xs); line-height: 18px; padding: 0 7px; border-radius: var(--r-pill); background: rgba(var(--rgb-line),.14); color: var(--muted); }
+  .glrel-toggle { margin-left: auto; border: none; background: transparent; padding: 2px 6px; border-radius: var(--r-xs); color: var(--accent-d); font-size: var(--fs-sm); font-weight: 700; cursor: pointer; font-family: inherit; }
+  .glrel-toggle:hover { background: rgba(var(--rgb-accent),.10); }
+  .glrel-chips { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .glrel-chip { display: inline-flex; align-items: center; height: 26px; padding: 0 10px; line-height: 1; }
+  .glrel-chip:hover { background: rgba(var(--rgb-accent),.12); border-color: rgba(var(--rgb-accent),.35); color: var(--accent-d); }
+  .glrel-group:not(.open) .glrel-extra { display: none; }
+
+  /* mechanics */
+  .mmini .tmini-side { gap: 5px; }
+  .mm-name-row { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+  .mm-name { font-size: var(--fs-lg); font-weight: 800; line-height: var(--lh-tight); }
+  .mm-foot { display: flex; align-items: center; gap: 6px; margin-top: auto; padding-top: 6px; border-top: 1px dashed rgba(var(--rgb-line),.28); font-size: var(--fs-xs); line-height: var(--lh-tight); color: var(--muted); }
+  .mm-foot-src { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mm-tile { flex: none; width: 96px; height: 96px; border-radius: var(--r-md); display: flex; align-items: center; justify-content: center; }
+  .mm-tile b { font-size: 26px; line-height: 1.1; font-weight: 800; letter-spacing: 1px; }
+  .mm-tile-lg { width: 108px; height: 108px; border-radius: var(--r-xl); box-shadow: var(--shadow-ring); }
+  .mm-tile-lg b { font-size: 32px; letter-spacing: 2px; }
+  .mm-link { color: var(--accent-d); font-weight: 600; text-decoration: none; border-bottom: 1px dashed rgba(var(--rgb-accent),.55); }
+  .mm-link:hover { color: rgb(var(--rgb-accent)); border-bottom-style: solid; }
+  .mm-link::after { content: ' ↗'; font-size: .86em; font-weight: 400; }
+  .mm-vm { display: flex; flex-direction: column; gap: 9px; }
+  .mm-vm .trb-k { width: 76px; }
+  .mm-vm .trb-v { width: 48px; }
+  .mm-form-wrap { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .mm-form { flex: 1; min-width: 240px; max-width: 360px; display: flex; flex-direction: column; gap: 5px; }
+  .mm-form-hd { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; font-size: var(--fs-xs); color: var(--muted); text-align: center; }
+  .mm-form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .mm-cell { padding: 6px 0; text-align: center; border-radius: var(--r-sm); font-size: var(--fs-md); font-weight: 700; color: var(--ink2); background: rgba(var(--rgb-line),.12); border: 1px solid rgba(var(--rgb-line),.26); }
+  .mm-cell.front { color: var(--accent-d); background: rgba(var(--rgb-accent),.13); border-color: rgba(var(--rgb-accent),.32); }
+  .mm-form-note { font-size: var(--fs-xs); color: var(--muted); line-height: var(--lh); }
+  /* team formation */
+  .tf-wrap { display: flex; align-items: flex-start; gap: 16px; flex-wrap: wrap; }
+  .tf-board { flex: 1; min-width: 240px; max-width: 460px; display: flex; flex-direction: column; gap: 6px; }
+  .tf-hd { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; font-size: var(--fs-xs); color: var(--muted); text-align: center; }
+  .tf-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .tf-cell { display: flex; align-items: center; gap: 6px; padding: 5px 8px; border-radius: var(--r-sm); font-size: var(--fs-sm); color: var(--ink2); background: rgba(var(--rgb-line),.10); border: 1px solid rgba(var(--rgb-line),.26); }
+  .tf-cell.front { background: rgba(var(--rgb-accent),.10); border-color: rgba(var(--rgb-accent),.28); }
+  .tf-cell.main { border-color: rgba(var(--rgb-warn),.6); box-shadow: inset 0 0 0 1px rgba(var(--rgb-warn),.35); }
+  .tf-slot { flex: none; width: 30px; font-size: var(--fs-xs); color: var(--muted); }
+  .tf-cell select { flex: 1; min-width: 0; max-width: none; }
+  .tf-note { flex: 1; min-width: 220px; font-size: var(--fs-sm); color: var(--muted); line-height: var(--lh); }
+  .tf-note b { color: var(--ink2); }
+  /* guides */
+  .gd-card .mm-name-row { display: block; }
+  .gd-card .mm-name { display: inline; }
+  .gd-card .gd-tail { white-space: nowrap; }
+  .gd-card .gd-tail .chip { margin-left: 4px; vertical-align: 2px; }
+  .gd-card .tmini-side { gap: 5px; }
+  .gd-card .tmini-sum { flex: 1; }
+  .gd-pts { margin: 0; padding-left: 18px; font-size: var(--fs-sm); color: var(--ink2); line-height: var(--lh); }
+  .gd-pts li { margin: 3px 0; }
+  .gd-pts li::marker { color: rgb(var(--rgb-accent)); }
+  .gd-tagrow { display: flex; gap: 5px; flex-wrap: wrap; }
+  /* equipment */
+  .plain { margin: 4px 0 0; padding-left: 18px; font-size: var(--fs-sm); color: var(--ink2); line-height: var(--lh); }
+
+  /* team draft tools / pickers / evaluation */
+  .team-tools { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .tbtn { display: inline-flex; align-items: center; gap: 4px; border: 1px solid rgba(var(--rgb-accent),.45); background: rgba(var(--rgb-accent),.14); color: var(--accent-d); font-size: var(--fs-md); font-weight: 700; padding: 7px 14px; border-radius: var(--r-lg); cursor: pointer; font-family: inherit; box-shadow: var(--sh-xs); white-space: nowrap; }
+  .tbtn:hover { background: rgba(var(--rgb-accent),.22); }
+  .tbtn.ghost { border-color: rgba(var(--rgb-line),.45); background: rgba(var(--rgb-white),.6); color: var(--ink2); font-weight: 400; }
+  .gcard-empty { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 10px; border: 1px dashed rgba(var(--rgb-line),.45); box-shadow: none; background: rgba(var(--rgb-white),.34); }
+  .gcard-actions { gap: 6px; margin-bottom: 4px; }
+  .pickbtn { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; width: 100%; text-align: left; border: 1px solid rgba(var(--rgb-line),.35); background: rgba(var(--rgb-white),.72); color: var(--ink); border-radius: var(--r-sm); padding: 4px 8px; font-family: inherit; font-size: var(--fs-sm); cursor: pointer; }
+  .pickbtn:hover { border-color: rgba(var(--rgb-accent),.45); background: rgba(var(--rgb-white),.92); }
+  .pickbtn .ph { color: var(--muted); }
+  .eq-slots { padding-top: 8px; border-top: 1px dashed rgba(var(--rgb-line),.3); }
+  .pk-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .pk-item { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: var(--r-md); background: rgba(var(--rgb-white),.62); border: 1px solid rgba(var(--rgb-white),.92); cursor: pointer; text-align: left; font-family: inherit; font-size: var(--fs-sm); color: var(--ink); width: 100%; box-shadow: var(--sh-xs); }
+  .pk-item:hover { border-color: rgba(var(--rgb-accent),.45); }
+  .pk-item.cur { border-color: rgba(var(--rgb-accent),.6); background: rgba(var(--rgb-accent),.12); }
+  .pk-item.pk-fit { background: rgba(var(--rgb-accent),.10); }
+  .pk-item .pk-n { font-weight: 700; font-size: var(--fs-md); }
+  .pk-item .pk-d { font-size: var(--fs-xs); color: var(--muted); line-height: var(--lh-tight); }
+  .pk-item .pk-go { margin-left: auto; color: var(--accent-d); font-weight: 700; white-space: nowrap; }
+  .pk-sec-t { font-size: var(--fs-sm); font-weight: 700; color: var(--ink2); margin: 12px 0 6px; }
+  .ev-total { display: flex; align-items: center; gap: 14px; margin-bottom: 12px; flex-wrap: wrap; }
+  .ev-score { font-size: 40px; font-weight: 800; line-height: 1; color: var(--accent-d); white-space: nowrap; }
+  .ev-score small { font-size: var(--fs-md); color: var(--muted); font-weight: 400; }
+  .ev-parts { flex: 1; min-width: 220px; display: flex; flex-direction: column; gap: 7px; }
+  .ev-parts .trb-k { width: 96px; }
+  .ev-list { margin: 0; padding-left: 18px; font-size: var(--fs-sm); color: var(--ink2); line-height: var(--lh); }
+  .ev-list li { margin: 3px 0; }
+  .ev-list li::marker { color: rgb(var(--rgb-accent)); }
+  .ev-prompt { width: 100%; min-height: 170px; max-height: 300px; font-family: inherit; font-size: var(--fs-xs); line-height: var(--lh); border: 1px solid rgba(var(--rgb-line),.35); border-radius: var(--r-md); padding: 8px 10px; background: rgba(var(--rgb-white),.8); color: var(--ink); resize: vertical; }
+  .ln-refs { margin-top: 5px; font-size: var(--fs-xs); color: var(--muted); line-height: var(--lh); }
+  @media (max-width: 600px) { .pk-grid { grid-template-columns: minmax(0, 1fr); } }
+
+  .term { border-bottom: 1px dashed rgba(var(--rgb-accent),.6); cursor: help; }
+  .term-tip { position: fixed; z-index: var(--z-tip); max-width: 300px; padding: 9px 12px; border-radius: var(--r-md); background: rgba(var(--rgb-white),.95); border: 1px solid rgba(var(--rgb-white),.92); box-shadow: var(--shadow-pop); font-size: var(--fs-sm); line-height: var(--lh); color: var(--ink); pointer-events: none; backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+  .term-tip b { display: block; font-size: var(--fs-md); margin-bottom: 2px; }
+  .modal-mask { position: fixed; inset: 0; background: color-mix(in srgb, var(--ink) 36%, transparent); backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center; z-index: var(--z-modal); padding: 20px; }
+  .modal { position: relative; max-width: 480px; width: 100%; padding: 20px 22px; background: rgba(var(--rgb-white),.92); }
+  .modal.wide { max-width: 700px; max-height: 86vh; overflow-y: auto; }
+  .modal.wide.tdm-modal { padding-top: 34px; }
+  .modal.wide.tr-modal { max-width: 720px; padding: 34px 24px 22px; }
+  .modal.wide.gm-modal { max-width: 720px; padding: 34px 24px 22px; }
+  .modal-x { position: absolute; top: 10px; right: 12px; border: none; background: transparent; font-size: var(--fs-lg); cursor: pointer; color: var(--muted); }
+
+  /* unified card skin: 各面板图鉴卡片统一网格（列数随屏宽 3/2/1）、内边距与圆角；高度按各面板内容自然撑开 */
+  .gmgrid, .tmgrid, .trgrid, .glgrid, .mgrid, .gdgrid, .eqgrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; align-items: stretch; }
+  .gmini, .tmini, .trmini, .mmini, .gd-card, .glcard, .eqcard {
+    padding: 13px 14px; border-radius: var(--r-xl);
+    display: flex; flex-direction: column; gap: 7px;
+    cursor: pointer; transition: var(--t-hover);
+  }
+  .gmini:hover, .tmini:hover, .trmini:hover, .mmini:hover, .gd-card:hover, .glcard:hover, .eqcard:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-lg), var(--glass-hi);
+  }
+  .gmini:focus-visible, .tmini:focus-visible, .trmini:focus-visible, .mmini:focus-visible, .gd-card:focus-visible, .glcard:focus-visible, .eqcard:focus-visible { outline: var(--focus-ring); outline-offset: 2px; }
+  .gmini .tmini-top, .tmini .tmini-top, .trmini .tmini-top, .mmini .tmini-top { flex: none; }
+
+  /* 内嵌小卡共享皮肤：说明卡 / 技能 / 关联组 / 属性条 / 阵型 / 备注 */
+  .trhelp-card, .tr-skill, .glrel-group, .mm-vm, .mm-form-wrap, .wnotes {
+    padding: 10px 12px;
+    border-radius: var(--r-md);
+    background: rgba(var(--rgb-white),.64);
+    border: 1px solid rgba(var(--rgb-white),.94);
+    box-shadow: var(--sh-xs);
+  }
+
+  /* 名牌「素字款」：近白半透磨砂假底 + 虚线白边 + 语义墨色大字（--tc 由各面板语义类给出） */
+  .avatar, .tav, .trc-ph, .trmod-ph, .gl-tile, .mm-tile {
+    position: relative;
+    background: rgba(var(--rgb-white),.34);
+    border: 1px dashed rgba(var(--rgb-white),.95);
+    color: var(--tc, var(--ink));
+    backdrop-filter: blur(8px) saturate(1.2);
+    -webkit-backdrop-filter: blur(8px) saturate(1.2);
+    box-shadow: inset 0 1px 0 rgba(var(--rgb-white),.7), var(--sh-xs);
+  }
+  .avatar.has-img { background: transparent; border: none; }
+
+  @media (max-width: 1100px) {
+    .gmgrid, .tmgrid, .trgrid, .glgrid, .mgrid, .gdgrid, .eqgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 960px) {
+    .members-grid { grid-template-columns: 1fr; }
+    .top-in { padding: 8px 12px; gap: 8px; }
+    .brand-sub { display: none; }
+    .nav { margin-left: 0; width: 100%; order: 3; }
+    main { padding: 12px; }
+  }
+  @media (max-width: 600px) {
+    .gmgrid, .tmgrid, .trgrid, .glgrid, .mgrid, .gdgrid, .eqgrid { grid-template-columns: minmax(0, 1fr); }
+    .tmini-img { width: 64px; }
+    .tmini .tav { width: 64px !important; height: 64px !important; font-size: calc(var(--fs, 28px) * .67); }
+    .tdm-hero { padding: 10px; gap: 10px; }
+    .tdm-hero .tav { width: 76px !important; height: 76px !important; font-size: calc(var(--fs, 28px) * .79); }
+    .tdm-title b { font-size: calc(var(--fs-xl) * .85); }
+    .mm-tile { width: 64px; height: 64px; border-radius: var(--r-md); }
+    .mm-tile b { font-size: 20px; }
+    .gl-tile { width: 64px; height: 64px; border-radius: var(--r-md); }
+    .gl-tile b { font-size: 20px; }
+    .gl-tile.long b { font-size: 13px; }
+    .gl-tile-lg { width: 76px; height: 76px; border-radius: var(--r-lg); }
+    .gl-tile-lg b { font-size: 20px; }
+    .gl-tile-lg.long b { font-size: 14px; letter-spacing: 0; }
+    .trm-hero .mm-tile-lg { width: 76px; height: 76px; border-radius: var(--r-lg); }
+    .trm-hero .mm-tile-lg b { font-size: 24px; }
+    .trmini .tmini-img { width: 64px; height: 64px; }
+    .trc-ph { width: 64px; height: 64px; font-size: 18px; }
+    .trc-ph.ph-long { font-size: 14px; }
+    .trm-attr-grid { grid-template-columns: 1fr; }
+    .trm-hero { padding: 10px; gap: 10px; }
+    .trm-hero .trmod-img, .trm-hero .trmod-ph { width: 76px; height: 76px; }
+    .trm-hero .trmod-ph { font-size: 20px; }
+    .trm-hero .trmod-ph.ph-long { font-size: 16px; }
+    .trm-hero .avatar { width: 76px !important; height: 76px !important; font-size: 30px !important; }
+    .trhelp-grid { grid-template-columns: 1fr; }
+    .tf-slot { width: auto; }
+    .tf-cell { flex-wrap: wrap; }
+    .tf-cell select { flex-basis: 100%; }
+    .modal.wide.tr-modal { padding: 34px 16px 18px; }
+    .modal.wide.gm-modal { padding: 32px 16px 18px; }
+    .gmini .avatar { width: 64px !important; height: 64px !important; font-size: 26px !important; }
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="top-in">
+    <div class="brand">
+      <div class="brand-title">配将工作台</div>
+      <div class="brand-sub">三国志·王道天下 · 通用版</div>
+    </div>
+    <nav class="nav" id="nav">
+      <button data-view="team" onclick="location.hash='team'">配将台</button>
+      <button data-view="generals" onclick="location.hash='generals'">武将</button>
+      <button data-view="tactics" onclick="location.hash='tactics'">战法</button>
+      <button data-view="troops" onclick="location.hash='troops'">兵种</button>
+      <button data-view="equipment" onclick="location.hash='equipment'">装备</button>
+      <button data-view="glossary" onclick="location.hash='glossary'">术语</button>
+      <button data-view="mechanics" onclick="location.hash='mechanics'">机制</button>
+      <button data-view="guides" onclick="location.hash='guides'">攻略</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section id="view-team" class="view"></section>
+  <section id="view-generals" class="view"></section>
+  <section id="view-tactics" class="view"></section>
+  <section id="view-troops" class="view"></section>
+  <section id="view-glossary" class="view"></section>
+  <section id="view-mechanics" class="view"></section>
+  <section id="view-guides" class="view"></section>
+  <section id="view-equipment" class="view"></section>
+</main>
+
+<div id="modal" class="modal-mask hidden" onclick="if (event.target === this) closeModal()">
+  <div class="modal glass" id="modalBox">
+    <button class="modal-x" onclick="closeModal()">✕</button>
+    <div id="modalBody"></div>
+  </div>
+</div>
+<div id="termTip" class="term-tip hidden"></div>
+
+<script>window.__DATA__ = /*__EMBED_DATA__*/;</script>
+<script>
+'use strict';
+const D = window.__DATA__;
+const GENS = D.generals, TACS = D.tactics, TROOPS = D.troops, GLOSS = D.glossary, MECH = D.mechanics, GUIDES_DATA = D.guides || {}, GUIDES = GUIDES_DATA.guides || [], EQUIP = D.equipment, FIT = D.fit, NOTES_DATA = D.lineup_notes || {}, NOTES = NOTES_DATA.notes || [], NOTE_CATS = NOTES_DATA.categories || [], IMAGES = D.images || {};
+const GMAP = {}, TMAP = {}, TRMAP = {}, GLMAP = {}, MMAP = {}, GDMAP = {};
+GENS.forEach(function (g) { GMAP[g.name] = g; });
+TACS.forEach(function (t) { TMAP[t.name] = t; });
+TROOPS.forEach(function (t) { TRMAP[t.name] = t; });
+GLOSS.forEach(function (t) { GLMAP[t.term] = t; });
+MECH.forEach(function (r) { MMAP[r.id] = r; });
+GUIDES.forEach(function (g) { GDMAP[g.id] = g; });
+
+const CATS = ['枪', '骑', '盾', '弓'];
+const CAT_LABEL = { '枪': '枪兵', '骑': '骑兵', '盾': '盾兵', '弓': '弓兵' };
+const COUNTER = { '盾': '弓', '弓': '枪', '枪': '骑', '骑': '盾' };
+const COUNTERED_BY = { '弓': '盾', '枪': '弓', '骑': '枪', '盾': '骑' };
+const APT_BONUS = { '优': 20, '良': 10, '凡': 5 };
+const LORD_APT_MAP = { '迂回侧击': '良', '天命之人': '良' };
+const FACT_CLASS = { '蜀': 'f-shu', '魏': 'f-wei', '吴': 'f-wu', '群': 'f-qun', '万能': 'f-king' };
+const QCLASS = { '名品': 'q-ming', '上品': 'q-shang', '良品': 'q-liang' };
+const EFFECTS = ['兵刃', '谋略', '增益', '治疗', '召唤', '混合', '控制'];
+const EFF_CLS = { '兵刃': 'ef-bing', '谋略': 'ef-mou', '增益': 'ef-zeng', '治疗': 'ef-zhi', '召唤': 'ef-zhao', '混合': 'ef-hun', '控制': 'ef-kong' };
+function effCls(e) { return EFF_CLS[e] || ''; }
+const DRAFT_KEY = 'sgz_lineup_draft_v1';
+const COST_CAP = 20;
+const VIEWS = ['team', 'generals', 'tactics', 'troops', 'glossary', 'mechanics', 'guides', 'equipment'];
+const TAC_SORTED = TACS.slice().sort(function (a, b) {
+  var qr = { '名品': 0, '上品': 1, '良品': 2 };
+  var tr = { '主动': 0, '被动': 1, '指挥': 2, '追击': 3, '兵书': 4, '阵法': 5 };
+  var d = (qr[a.quality] || 9) - (qr[b.quality] || 9);
+  if (d) return d;
+  d = (tr[a.type] || 9) - (tr[b.type] || 9);
+  if (d) return d;
+  return a.name < b.name ? -1 : (a.name > b.name ? 1 : 0);
+});
+const FORM_GRID = (function () {
+  for (var i = 0; i < MECH.length; i++) {
+    if (MECH[i].id === 'formation_grid' && MECH[i].value && MECH[i].value.layout) return MECH[i].value;
+  }
+  return { columns: 2, rows: 3, layout: [['后上', '前上'], ['后中', '前中'], ['后下', '前下']], front: ['前上', '前中', '前下'], back: ['后上', '后中', '后下'] };
+})();
+function formSlotList() {
+  var out = [];
+  (FORM_GRID.layout || []).forEach(function (row) { row.forEach(function (c) { out.push(c); }); });
+  return out;
+}
+function clone(o) { return JSON.parse(JSON.stringify(o)); }
+
+/* ---------- draft state ---------- */
+function lordSpecOptions() {
+  var lord = GMAP['主公'];
+  return (lord && lord.innate && lord.innate.options) || [];
+}
+function lordSpecNames() { return lordSpecOptions().map(function (o) { return o.name; }); }
+function lordSpecOption(name) {
+  var opts = lordSpecOptions();
+  for (var i = 0; i < opts.length; i++) if (opts[i].name === name) return opts[i];
+  return null;
+}
+function specialMap() {
+  var m = {};
+  specialList().forEach(function (s) { if (s && s.name) m[s.name] = s; });
+  return m;
+}
+function makeMember(name) {
+  return { name: name, troop: '', tactics: ['', ''], specials: ['', '', ''] };
+}
+function emptyDraft() {
+  var f = {};
+  formSlotList().forEach(function (c) { f[c] = null; });
+  return { slots: [null, null, null], main: null, lord_specialty: '攻守自如', formation: f };
+}
+function sanitizeDraft(d) {
+  var out = emptyDraft();
+  if (!d || typeof d !== 'object') return out;
+  if (typeof d.lord_specialty === 'string' && lordSpecNames().indexOf(d.lord_specialty) >= 0) out.lord_specialty = d.lord_specialty;
+  var used = {};
+  var sp = specialMap();
+  (Array.isArray(d.slots) ? d.slots.slice(0, 3) : []).forEach(function (m, i) {
+    if (!m || !m.name || !GMAP[m.name] || used[m.name]) return;
+    used[m.name] = true;
+    var o = makeMember(m.name);
+    o.troop = TRMAP[m.troop] ? m.troop : '';
+    o.tactics = [TMAP[m.tactics && m.tactics[0]] ? m.tactics[0] : '', TMAP[m.tactics && m.tactics[1]] ? m.tactics[1] : ''];
+    o.specials = [0, 1, 2].map(function (k) { var s = m.specials && m.specials[k]; return (s && sp[s]) ? s : ''; });
+    out.slots[i] = o;
+  });
+  out.main = (d.main && used[d.main]) ? d.main : (out.slots[0] ? out.slots[0].name : null);
+  formSlotList().forEach(function (c) {
+    var n = d.formation && d.formation[c];
+    if (n && used[n]) {
+      var dup = formSlotList().some(function (cc) { return cc !== c && out.formation[cc] === n; });
+      if (!dup) out.formation[c] = n;
+    }
+  });
+  return out;
+}
+function loadDraft() {
+  try {
+    var s = localStorage.getItem(DRAFT_KEY);
+    if (s) return sanitizeDraft(JSON.parse(s));
+  } catch (e) {}
+  return emptyDraft();
+}
+let draft = loadDraft();
+let enemySel = ['未知', '未知', '未知'];
+let pickerState = null;
+let lncat = '全部';
+let gq = { s: '', faction: '全部', cost: '全部', tag: '全部', apt: '全部', itype: '全部', ieff: '全部' };
+let genMoreOpen = false;
+let tq = { s: '', type: '全部', quality: '全部', effect: '全部' };
+let trq = { s: '', cat: '全部', quality: '全部' };
+let glq = { s: '', cat: '全部' };
+let mq = { s: '', cat: '全部', status: '全部' };
+let gdq = { s: '', cat: '全部', tier: '全部' };
+let eqq = { s: '' };
+
+function saveDraft() {
+  try { localStorage.setItem(DRAFT_KEY, JSON.stringify(draft)); } catch (e) {}
+}
+function draftNames() {
+  return draft.slots.filter(Boolean).map(function (m) { return m.name; });
+}
+function memberOf(name) {
+  for (var i = 0; i < 3; i++) if (draft.slots[i] && draft.slots[i].name === name) return draft.slots[i];
+  return null;
+}
+function slotIndex(name) {
+  for (var i = 0; i < 3; i++) if (draft.slots[i] && draft.slots[i].name === name) return i;
+  return -1;
+}
+function formMemberCell(name) {
+  var out = '';
+  formSlotList().forEach(function (c) { if (draft.formation[c] === name) out = c; });
+  return out;
+}
+function formSwapNameObj(form, from, to) {
+  Object.keys(form).forEach(function (k) { if (form[k] === from) form[k] = to; });
+}
+
+function esc(s) {
+  return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+const TERM_NAMES = GLOSS.map(function (t) { return t.term; }).sort(function (a, b) { return b.length - a.length; });
+const TERM_RE = TERM_NAMES.length ? new RegExp(TERM_NAMES.map(function (t) { return t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }).join('|'), 'g') : null;
+function linkTerms(s) {
+  var out = esc(s);
+  if (!TERM_RE) return out;
+  TERM_RE.lastIndex = 0;
+  return out.replace(TERM_RE, function (m) { return '<span class="term" data-t="' + m + '">' + m + '</span>'; });
+}
+
+const MODAL_CLASSES = ['wide', 'tr-modal', 'tdm-modal', 'gm-modal'];
+let modalStack = [];
+function modalOpenHtml(html, classes) {
+  var mask = document.getElementById('modal');
+  var box = document.getElementById('modalBox');
+  var body = document.getElementById('modalBody');
+  if (!mask.classList.contains('hidden')) {
+    modalStack.push({
+      html: body.innerHTML,
+      cls: MODAL_CLASSES.filter(function (c) { return box.classList.contains(c); }),
+      scroll: box.scrollTop
+    });
+  }
+  body.innerHTML = html;
+  box.classList.remove.apply(box.classList, MODAL_CLASSES);
+  if (classes && classes.length) box.classList.add.apply(box.classList, classes);
+  box.scrollTop = 0;
+  mask.classList.remove('hidden');
+}
+function refreshModal(html) {
+  var body = document.getElementById('modalBody');
+  if (body) body.innerHTML = html;
+}
+function closeModal() {
+  var mask = document.getElementById('modal');
+  var box = document.getElementById('modalBox');
+  var body = document.getElementById('modalBody');
+  if (modalStack.length) {
+    var prev = modalStack.pop();
+    body.innerHTML = prev.html;
+    box.classList.remove.apply(box.classList, MODAL_CLASSES);
+    if (prev.cls.length) box.classList.add.apply(box.classList, prev.cls);
+    box.scrollTop = prev.scroll || 0;
+    return;
+  }
+  mask.classList.add('hidden');
+  box.classList.remove.apply(box.classList, MODAL_CLASSES);
+  box.scrollTop = 0;
+}
+
+function factionShort(f) {
+  f = f || '';
+  return f.indexOf('万能') === 0 ? '万能' : f;
+}
+function avatar(name, size) {
+  var g = GMAP[name];
+  var fac = g ? factionShort(g.faction) : '';
+  var cls = FACT_CLASS[fac] || 'f-other';
+  var img = IMAGES[name];
+  var st = 'width:' + size + 'px;height:' + size + 'px;';
+  if (img) return '<div class="avatar has-img" style="' + st + '"><img src="' + img + '" alt="' + esc(name) + '"></div>';
+  var txt = name;
+  var ratio = txt.length >= 3 ? 0.27 : txt.length === 2 ? 0.36 : 0.42;
+  return '<div class="avatar ' + cls + '" style="' + st + 'font-size:' + Math.round(size * ratio) + 'px">' + esc(txt) + '</div>';
+}
+function aptCls(a) {
+  return a === '优' ? 'apt-you' : a === '良' ? 'apt-liang' : a === '凡' ? 'apt-fan' : 'apt-wu';
+}
+function rateText(r) {
+  if (r == null) return '—';
+  if (r >= 1) return '常驻';
+  return Math.round(r * 100) + '%';
+}
+function ckIcon(k) {
+  return k === 'ok' ? '✓' : k === 'warn' ? '⚠' : k === 'err' ? '✕' : 'ℹ';
+}
+function troopCat(name) {
+  var t = TRMAP[name];
+  return t ? t.category : null;
+}
+function aptOf(name, cat) {
+  if (name === '主公') {
+    if (cat === '器械') return '凡';
+    return LORD_APT_MAP[draft.lord_specialty] || '优';
+  }
+  var g = GMAP[name];
+  return (g.aptitude && g.aptitude[cat]) || '无';
+}
+function innateNameOf(name) {
+  if (name === '主公') return '专长·' + draft.lord_specialty;
+  return GMAP[name].innate ? GMAP[name].innate.name : '—';
+}
+function innateTypeOf(name) {
+  if (name === '主公') {
+    var o = lordSpecOption(draft.lord_specialty);
+    return o ? (o.type || '专长') : '专长';
+  }
+  return (GMAP[name].innate && GMAP[name].innate.type) || '';
+}
+function innateEffectText(name) {
+  if (name === '主公') {
+    var o = lordSpecOption(draft.lord_specialty);
+    return { name: o ? o.name : draft.lord_specialty, type: o ? (o.type || '') : '', effect: o ? (o.effect || '') : '' };
+  }
+  var inn = (GMAP[name] && GMAP[name].innate) || {};
+  return { name: inn.name || '—', type: inn.type || '', effect: inn.effect_lv10 || inn.effect_lv1 || '' };
+}
+
+/* ---------- actions ---------- */
+function setMain(name) {
+  if (!memberOf(name)) return;
+  draft.main = name;
+  saveDraft(); renderTeam();
+}
+function setLordSpecialty(val) {
+  if (lordSpecNames().indexOf(val) < 0) return;
+  draft.lord_specialty = val;
+  saveDraft(); renderTeam(); renderGenerals();
+}
+function clearSlot(idx) {
+  var m = draft.slots[idx];
+  if (!m) return;
+  formSwapNameObj(draft.formation, m.name, null);
+  draft.slots[idx] = null;
+  if (draft.main === m.name) draft.main = draftNames()[0] || null;
+  saveDraft(); renderTeam();
+}
+function clearDraft() {
+  if (!confirm('清空当前配将草稿？浏览器里保存的草稿会被清空。')) return;
+  draft = emptyDraft();
+  saveDraft(); renderTeam();
+}
+function setFormationCell(cell, val) {
+  var names = draftNames();
+  if (val && names.indexOf(val) < 0) return;
+  var f = draft.formation;
+  formSlotList().forEach(function (c) { if (!(c in f)) f[c] = null; });
+  var cur = f[cell] || '';
+  if (!val) { f[cell] = null; saveDraft(); renderTeam(); return; }
+  if (cur === val) return;
+  formSlotList().forEach(function (c) {
+    if (c !== cell && f[c] === val) f[c] = cur || null;
+  });
+  f[cell] = val;
+  saveDraft(); renderTeam();
+}
+function setEnemy(idx, val) { enemySel[idx] = val; renderTeam(); }
+
+/* ---------- pickers ---------- */
+function openGeneralPicker(slotIdx) {
+  pickerState = { kind: 'general', slot: slotIdx, q: '' };
+  modalOpenHtml(pickerBodyHtml(), ['wide', 'tr-modal']);
+}
+function openTroopPicker(slotIdx) {
+  pickerState = { kind: 'troop', slot: slotIdx, q: '', cat: '全部' };
+  modalOpenHtml(pickerBodyHtml(), ['wide', 'tr-modal']);
+}
+function openTacticPicker(slotIdx, tidx) {
+  pickerState = { kind: 'tactic', slot: slotIdx, tidx: tidx, q: '', type: '全部', quality: '全部' };
+  modalOpenHtml(pickerBodyHtml(), ['wide', 'tr-modal']);
+}
+function openSpecialPicker(slotIdx, sidx) {
+  pickerState = { kind: 'special', slot: slotIdx, sidx: sidx, q: '' };
+  modalOpenHtml(pickerBodyHtml(), ['wide', 'tr-modal']);
+}
+function pickGeneral(name) {
+  if (!GMAP[name] || !pickerState) return;
+  var si = pickerState.slot;
+  var other = slotIndex(name);
+  var prev = draft.slots[si] ? draft.slots[si].name : null;
+  if (other >= 0 && other !== si) {
+    var tmp = draft.slots[si];
+    draft.slots[si] = draft.slots[other];
+    draft.slots[other] = tmp;
+  } else if (prev !== name) {
+    if (prev) formSwapNameObj(draft.formation, prev, null);
+    draft.slots[si] = makeMember(name);
+    if (prev && draft.main === prev) draft.main = name;
+    if (!draft.main) draft.main = name;
+  }
+  if (draft.main && slotIndex(draft.main) < 0) draft.main = draftNames()[0] || null;
+  closeModal(); saveDraft(); renderTeam();
+}
+function pickTroop(name) {
+  if (!pickerState || !TRMAP[name]) return;
+  var m = draft.slots[pickerState.slot];
+  if (!m) return;
+  m.troop = name;
+  closeModal(); saveDraft(); renderTeam();
+}
+function pickTactic(name) {
+  if (!pickerState) return;
+  var m = draft.slots[pickerState.slot];
+  if (!m) return;
+  var k = pickerState.tidx;
+  if (!name) { m.tactics[k] = ''; closeModal(); saveDraft(); renderTeam(); return; }
+  if (!TMAP[name]) return;
+  var otherK = 1 - k;
+  if (m.tactics[otherK] === name) m.tactics[otherK] = m.tactics[k] || '';
+  m.tactics[k] = name;
+  closeModal(); saveDraft(); renderTeam();
+}
+function pickSpecial(name) {
+  if (!pickerState) return;
+  var m = draft.slots[pickerState.slot];
+  if (!m) return;
+  if (name && !specialMap()[name]) return;
+  m.specials[pickerState.sidx] = name || '';
+  closeModal(); saveDraft(); renderTeam();
+}
+function pickerTitle() {
+  var k = pickerState.kind;
+  var m = draft.slots[pickerState.slot];
+  if (k === 'general') return '选择武将（将位 ' + (pickerState.slot + 1) + '）';
+  if (k === 'troop') return '选择兵种' + (m ? '（' + m.name + '）' : '');
+  if (k === 'tactic') return '选择战法 · 槽' + (pickerState.tidx + 2) + (m ? '（' + m.name + '）' : '');
+  if (k === 'special') return '选择装备特技 · ' + ['武器', '甲胄', '宝物'][pickerState.sidx] + (m ? '（' + m.name + '）' : '');
+  return '';
+}
+function pkPlaceholder(k) {
+  if (k === 'general') return '搜武将名 / 国家 / 标签 / 自带战法…';
+  if (k === 'troop') return '搜兵种名 / 标签 / 技能…';
+  if (k === 'tactic') return '搜战法名 / 摘要 / 效果…';
+  if (k === 'special') return '搜特技名 / 效果…';
+  return '';
+}
+function pkSeg(label, key, values, labelFn) {
+  return '<div class="seg"><span class="seg-label">' + label + '</span>' +
+    ['全部'].concat(values).map(function (x) {
+      return '<button class="' + (pickerState[key] === x ? 'active' : '') + '" onclick="setPickerFilter(\'' + key + '\',\'' + x + '\')">' + (labelFn ? labelFn(x) : x) + '</button>';
+    }).join('') + '</div>';
+}
+function pickerBodyHtml() {
+  if (!pickerState) return '';
+  var k = pickerState.kind;
+  var html = '<div class="gdetail"><div class="trm-title" style="margin-bottom:8px"><span class="trmod-name" style="font-size:var(--fs-xl)">' + esc(pickerTitle()) + '</span></div>';
+  html += '<div class="tac-controls" style="margin-bottom:8px"><div class="tac-row"><div class="search-wrap"><span class="search-ico">🔍</span><input class="search" type="search" placeholder="' + esc(pkPlaceholder(k)) + '" value="' + esc(pickerState.q || '') + '" oninput="setPickerQ(this.value)"></div></div>';
+  if (k === 'troop') html += '<div class="tac-row">' + pkSeg('大类', 'cat', CATS, function (x) { return x === '全部' ? x : CAT_LABEL[x]; }) + '</div>';
+  if (k === 'tactic') html += '<div class="tac-row">' + pkSeg('类型', 'type', ['主动', '被动', '指挥', '追击', '兵书', '阵法']) + pkSeg('品质', 'quality', ['名品', '上品']) + '</div>';
+  html += '</div><div id="pkList">' + pickerListHtml() + '</div></div>';
+  return html;
+}
+function setPickerQ(v) {
+  if (!pickerState) return;
+  pickerState.q = v;
+  var el = document.getElementById('pkList');
+  if (el) el.innerHTML = pickerListHtml();
+}
+function setPickerFilter(k, v) {
+  if (!pickerState) return;
+  pickerState[k] = v;
+  refreshModal(pickerBodyHtml());
+}
+function pickerListHtml() {
+  if (!pickerState) return '';
+  if (pickerState.kind === 'general') return pkGeneralList();
+  if (pickerState.kind === 'troop') return pkTroopList();
+  if (pickerState.kind === 'tactic') return pkTacticList();
+  if (pickerState.kind === 'special') return pkSpecialList();
+  return '';
+}
+function pkGeneralList() {
+  var s = (pickerState.q || '').trim().toLowerCase();
+  var cur = draft.slots[pickerState.slot] ? draft.slots[pickerState.slot].name : '';
+  var list = GEN_SORTED.filter(function (g) {
+    if (!s) return true;
+    var fac = factionShort(g.faction);
+    return [g.name, fac, (g.tags || []).join(' '), innateNameOf(g.name)].join(' ').toLowerCase().indexOf(s) >= 0;
+  });
+  if (!list.length) return '<div class="sub">没有匹配的武将</div>';
+  return '<div class="pk-grid">' + list.map(function (g) {
+    var inTeam = draftNames().indexOf(g.name) >= 0;
+    var aptTxt = CATS.map(function (c) { return c + aptOf(g.name, c); }).join(' ');
+    return '<button class="pk-item' + (g.name === cur ? ' cur' : '') + '" onclick="pickGeneral(\'' + esc(g.name) + '\')">' + avatar(g.name, 34) +
+      '<span><span class="pk-n">' + esc(g.name) + '</span> <span class="chip ' + (FACT_CLASS[factionShort(g.faction)] || '') + '">' + esc(factionShort(g.faction)) + '</span> <span class="chip">' + g.cost + '御</span>' +
+      '<br><span class="pk-d">' + aptTxt + ((g.tags || []).length ? ' · ' + esc((g.tags || []).join('/')) : '') + '</span></span>' +
+      '<span class="pk-go">' + (g.name === cur ? '当前' : inTeam ? '已在队' : '选用') + '</span></button>';
+  }).join('') + '</div>';
+}
+function pkTroopList() {
+  var m = draft.slots[pickerState.slot];
+  var s = (pickerState.q || '').trim().toLowerCase();
+  var qi = { '优': 0, '良': 1, '凡': 2, '无': 3 };
+  var qo = { '优': 0, '良': 1, '凡': 2 };
+  var list = TROOPS.filter(function (t) {
+    if (pickerState.cat !== '全部' && t.category !== pickerState.cat) return false;
+    if (!s) return true;
+    var sk = (t.skills || []).map(function (x) { return x.name + ' ' + x.effect; }).join(' ');
+    return [t.name, t.quality, t.tag || '', t.desc || '', sk].join(' ').toLowerCase().indexOf(s) >= 0;
+  }).slice();
+  list.sort(function (a, b) {
+    var aa = m ? (qi[aptOf(m.name, a.category)] != null ? qi[aptOf(m.name, a.category)] : 9) : 0;
+    var ba = m ? (qi[aptOf(m.name, b.category)] != null ? qi[aptOf(m.name, b.category)] : 9) : 0;
+    if (aa !== ba) return aa - ba;
+    var d = (qo[a.quality] || 9) - (qo[b.quality] || 9);
+    if (d) return d;
+    var ca = CATS.indexOf(a.category), cb = CATS.indexOf(b.category);
+    return ca - cb;
+  });
+  if (!list.length) return '<div class="sub">没有匹配的兵种</div>';
+  return '<div class="pk-grid">' + list.map(function (t) {
+    var a = t.attr || {};
+    var cur = m && m.troop === t.name;
+    var apt = m ? aptOf(m.name, t.category) : '';
+    return '<button class="pk-item' + (cur ? ' cur' : '') + '" onclick="pickTroop(\'' + esc(t.name) + '\')">' +
+      '<span><span class="pk-n">' + esc(t.name) + '</span> <span class="qchip q-' + esc(t.quality) + '">' + esc(t.quality) + '</span> <span class="chip teal">' + esc(t.category) + '</span>' + (apt ? ' <span class="apt-badge ' + aptCls(apt) + '">适性' + apt + '</span>' : '') +
+      '<br><span class="pk-d">攻 ' + (a['攻'] != null ? a['攻'] : '—') + ' 防 ' + (a['防'] != null ? a['防'] : '—') + ' 机 ' + (a['机'] != null ? a['机'] : '—') + ' 距 ' + (a['距'] != null ? a['距'] : '—') + (t.tag ? ' · ' + esc(t.tag) : '') + '</span></span>' +
+      '<span class="pk-go">' + (cur ? '当前' : '选用') + '</span></button>';
+  }).join('') + '</div>';
+}
+function pkTacticList() {
+  var m = draft.slots[pickerState.slot];
+  var tIdx = pickerState.tidx;
+  var s = (pickerState.q || '').trim().toLowerCase();
+  var cur = m ? (m.tactics[tIdx] || '') : '';
+  var fit = m ? fitOf(m.name) : { pinned: [], inferred: [] };
+  var used = m ? m.tactics.filter(function (t, i) { return i !== tIdx && t; }) : [];
+  var out = '<div style="margin-bottom:8px"><button class="fchip" onclick="pickTactic(\'\')">— 清空该槽 —</button></div>';
+  if (m && fit.pinned && fit.pinned.length) {
+    out += '<div class="pk-sec-t">契合推荐 · 已确认</div><div class="pk-grid">' + fit.pinned.map(function (it) {
+      var t = TMAP[it.tactic] || {};
+      return '<button class="pk-item pk-fit' + (cur === it.tactic ? ' cur' : '') + '" onclick="pickTactic(\'' + esc(it.tactic) + '\')">' +
+        '<span><span class="pk-n">' + esc(it.tactic) + '</span> <span class="chip amber">已确认</span> <span class="chip teal">' + esc(t.type || '') + '</span> <span class="chip ' + effCls(t.effect) + '">' + esc(t.effect || '') + '</span>' +
+        '<br><span class="pk-d">' + esc(it.reason || '') + '</span></span><span class="pk-go">' + (cur === it.tactic ? '当前' : used.indexOf(it.tactic) >= 0 ? '在另一槽' : '选用') + '</span></button>';
+    }).join('') + '</div>';
+  }
+  if (m && fit.inferred && fit.inferred.length) {
+    out += '<div class="pk-sec-t">契合参考 · AI 推断（未实测）</div><div class="pk-grid">' + fit.inferred.map(function (it) {
+      var t = TMAP[it.tactic] || {};
+      return '<button class="pk-item' + (cur === it.tactic ? ' cur' : '') + '" onclick="pickTactic(\'' + esc(it.tactic) + '\')">' +
+        '<span><span class="pk-n">' + esc(it.tactic) + '</span> <span class="chip teal">AI推断' + (it.confidence ? '·' + esc(it.confidence) : '') + '</span> <span class="chip teal">' + esc(t.type || '') + '</span> <span class="chip ' + effCls(t.effect) + '">' + esc(t.effect || '') + '</span>' +
+        '<br><span class="pk-d">' + esc(it.reason || '') + '</span></span><span class="pk-go">' + (cur === it.tactic ? '当前' : used.indexOf(it.tactic) >= 0 ? '在另一槽' : '选用') + '</span></button>';
+    }).join('') + '</div>';
+  }
+  var list = TACS.filter(function (t) {
+    if (pickerState.type !== '全部' && t.type !== pickerState.type) return false;
+    if (pickerState.quality !== '全部' && t.quality !== pickerState.quality) return false;
+    if (!s) return true;
+    return [t.name, t.summary || '', t.effect || ''].join(' ').toLowerCase().indexOf(s) >= 0;
+  }).slice().sort(function (a, b) { return PY_COLL ? PY_COLL.compare(a.name, b.name) : 0; });
+  out += '<div class="pk-sec-t">全部战法（' + TACS.length + ' 本' + (m ? ' · 未在契合表标注的按中性分' : '') + '）</div>';
+  if (!list.length) out += '<div class="sub">没有匹配的战法</div>';
+  else out += '<div class="pk-grid">' + list.map(function (t) {
+    var req = tacticReqCat(t);
+    return '<button class="pk-item' + (cur === t.name ? ' cur' : '') + '" onclick="pickTactic(\'' + esc(t.name) + '\')">' +
+      '<span><span class="pk-n">' + esc(t.name) + '</span> <span class="qchip q-' + esc(t.quality) + '">' + esc(t.quality) + '</span> <span class="chip teal">' + esc(t.type || '') + '</span> <span class="chip ' + effCls(t.effect) + '">' + esc(t.effect || '') + '</span>' + (req ? ' <span class="chip amber">仅全' + CAT_LABEL[req] + '可发动</span>' : '') +
+      '<br><span class="pk-d">' + esc(t.summary || '') + '</span></span><span class="pk-go">' + (cur === t.name ? '当前' : used.indexOf(t.name) >= 0 ? '在另一槽' : '选用') + '</span></button>';
+  }).join('') + '</div>';
+  return out;
+}
+function pkSpecialList() {
+  var m = draft.slots[pickerState.slot];
+  var s = (pickerState.q || '').trim().toLowerCase();
+  var cur = m ? (m.specials[pickerState.sidx] || '') : '';
+  var list = specialList().filter(function (x) {
+    if (!s) return true;
+    return [x.name, x.effect || '', x.max || '', x.scope || '', x.note || ''].join(' ').toLowerCase().indexOf(s) >= 0;
+  });
+  var out = '<div class="pk-sec-t">装备特技（' + specialList().length + ' 个）</div><div class="pk-grid">';
+  out += '<button class="pk-item' + (!cur ? ' cur' : '') + '" onclick="pickSpecial(\'\')"><span><span class="pk-n">— 不携带特技 —</span></span><span class="pk-go">' + (!cur ? '当前' : '选用') + '</span></button>';
+  out += list.map(function (sp) {
+    return '<button class="pk-item' + (cur === sp.name ? ' cur' : '') + '" onclick="pickSpecial(\'' + esc(sp.name) + '\')"><span><span class="pk-n">' + esc(sp.name) + '</span><br><span class="pk-d">' + esc(sp.effect || '') + (sp.max ? '（上限 ' + esc(sp.max) + '）' : '') + '</span></span><span class="pk-go">' + (cur === sp.name ? '当前' : '选用') + '</span></button>';
+  }).join('') + '</div>';
+  out += '<div class="sub" style="margin-top:8px">装备特技不参与一键评价打分；生效范围以各特技说明为准（仅对资源地守军生效的属 PvE 打地特技）。可查看「配将思路 · 装备特技」。</div>';
+  return out;
+}
+
+/* ---------- validation ---------- */
+function validateDraft() {
+  var slots = draft.slots;
+  var members = draftNames();
+  var checks = [];
+  function add(kind, text, note) { checks.push({ kind: kind, text: text, note: note || '' }); }
+  var cost = members.reduce(function (s, n) { return s + (GMAP[n] ? GMAP[n].cost : 0); }, 0);
+  add('info', '御值合计 ' + cost + ' / ' + COST_CAP + '（通用上限 ' + COST_CAP + '，不计分）',
+    '御值上限随政厅 / 学府进度 10→20；通用版统一按 20 显示合计，进度较低时请自行核对');
+
+  slots.forEach(function (m, i) {
+    if (!m) add('warn', '第 ' + (i + 1) + ' 将位未选（点空位卡片「选择武将」）');
+  });
+  if (members.length < 3) add('info', '选满 3 人后可做完整校验与一键评价');
+
+  if (draft.main && memberOf(draft.main)) add('info', '主将：' + draft.main + ' · 主将阵亡直接判负');
+  else if (members.length) add('warn', '未设主将（主将阵亡直接判负，需设 1 名主将）');
+
+  if (members.length) {
+    var placed = [];
+    formSlotList().forEach(function (c) {
+      var n = draft.formation[c];
+      if (n && members.indexOf(n) >= 0 && placed.indexOf(n) < 0) placed.push(n);
+    });
+    var unplaced = members.filter(function (n) { return placed.indexOf(n) < 0; });
+    if (unplaced.length) add('warn', '阵型：' + unplaced.join('、') + ' 未入阵（已排 ' + placed.length + ' / ' + members.length + ' 人）', '在下方「阵型 6 格」下拉摆位；主将阵亡直接判负，主将默认后列');
+    else add('ok', '阵型 6 格：' + members.length + ' 人已入阵' + (draft.main ? '（主将 ' + draft.main + '）' : ''));
+  }
+
+  var allTroop = slots.every(function (m) { return !!(m && m.troop); });
+  var cats = slots.map(function (m) { return m && m.troop ? troopCat(m.troop) : null; });
+  if (!allTroop) {
+    slots.forEach(function (m) { if (m && !m.troop) add('warn', m.name + '：未选兵种'); });
+    if (members.length) add('info', '三人兵种齐全后判断同兵种大类加成');
+  } else if (cats[0] === cats[1] && cats[1] === cats[2]) {
+    var parts = slots.map(function (m) {
+      var apt = aptOf(m.name, cats[0]);
+      if (apt === '无') return m.name + ' ' + cats[0] + '（无）';
+      return m.name + ' ' + cats[0] + apt + ' → +' + APT_BONUS[apt] + '%';
+    });
+    add('ok', '同兵种 3 ' + cats[0] + '（大类相同）：' + parts.join('、'),
+      '口径：按兵种大类（枪/骑/盾/弓）判定，同大类不同分支混搭仍激活；加成档位 凡5% / 良10% / 优20%');
+  } else {
+    add('info', '兵种大类不一致（' + slots.map(function (m) { return m.name + ' ' + troopCat(m.troop); }).join('、') + '）：未吃到同兵种加成（需三人同大类）');
+  }
+  slots.forEach(function (m) {
+    if (m && m.troop && aptOf(m.name, troopCat(m.troop)) === '无') add('warn', m.name + '：' + troopCat(m.troop) + ' 适性「无」（能否统领未经证实，请留意）');
+  });
+
+  if (members.length) {
+    var fact = members.filter(function (n) { return n !== '主公'; }).map(function (n) { return GMAP[n].faction; });
+    var uniq = fact.filter(function (v, i, a) { return a.indexOf(v) === i; });
+    if (uniq.length <= 1 && members.length === 3) {
+      var hasLord = members.indexOf('主公') >= 0;
+      add('ok', '同阵营齐心可激活（最多 +10%' + (hasLord ? '，主公万能可凑' : '') + '）',
+        '规则原文「同阵营激活齐心科技，最多10%属性加成」：为上限值，非必然 +10%');
+    } else if (uniq.length > 1) {
+      add('info', '阵营不统一（' + uniq.join('/') + '）：齐心科技不激活（需同阵营，主公可凑任意阵营）');
+    }
+  }
+
+  add('info', '战法槽 3 / 3（5 级、20 级解锁；通用版全开，便于预配）');
+
+  var seen = {};
+  slots.forEach(function (m) {
+    if (!m) return;
+    m.tactics.forEach(function (tn) {
+      if (!tn) return;
+      (seen[tn] = seen[tn] || []).push(m.name);
+      var t = TMAP[tn];
+      if (!t) return;
+      var reqCat = tacticReqCat(t);
+      if (reqCat) {
+        var allReq = allTroop && cats.every(function (c) { return c === reqCat; });
+        if (allReq) add('ok', tn + '（' + m.name + '）：我军全体均为' + CAT_LABEL[reqCat] + '，专属条件满足');
+        else add('err', tn + '（' + m.name + '）：需我军全体统领兵种均为' + CAT_LABEL[reqCat] + '才可发动（当前 ' + slots.map(function (x) { return x && x.troop ? troopCat(x.troop) : '未选'; }).join('/') + '），条件未满足');
+      }
+    });
+  });
+  Object.keys(seen).forEach(function (tn) {
+    if (seen[tn].length > 1) add('warn', tn + ' 被 ' + seen[tn].join('、') + ' 同时携带（同名战法能否重复装备未实证）');
+  });
+  slots.forEach(function (m) {
+    if (!m) return;
+    var sp = m.specials.filter(Boolean);
+    var dup = sp.filter(function (v, i, a) { return a.indexOf(v) !== i; });
+    if (dup.length) add('warn', m.name + '：装备特技 ' + dup.join('、') + ' 重复携带（同将同名特技能否叠加未实证）');
+  });
+
+  return { checks: checks, cost: cost, members: members };
+}
+
+function counterLines() {
+  var cats = draft.slots.filter(function (m) { return m && m.troop; }).map(function (m) { return { n: m.name, c: troopCat(m.troop) }; });
+  var known = enemySel.filter(function (x) { return x !== '未知'; });
+  var lines = [];
+  var legend = '克制环：盾→弓→枪→骑→盾；所有兵种均克制器械';
+  if (!known.length) {
+    cats.forEach(function (x) {
+      if (!x.c) return;
+      lines.push({ kind: 'info', text: x.n + '（' + CAT_LABEL[x.c] + '）：克制 ' + CAT_LABEL[COUNTER[x.c]] + ' · 被 ' + CAT_LABEL[COUNTERED_BY[x.c]] + ' 克制' });
+    });
+    if (!lines.length) lines.push({ kind: 'info', text: '给武将选上兵种后显示克制关系' });
+    return { lines: lines, legend: legend };
+  }
+  enemySel.forEach(function (ec, i) {
+    if (ec === '未知') return;
+    cats.forEach(function (x) {
+      if (!x.c) return;
+      if (COUNTER[x.c] === ec) lines.push({ kind: 'ok', text: '敌方' + (i + 1) + ' ' + CAT_LABEL[ec] + '：我方 ' + x.n + '（' + CAT_LABEL[x.c] + '）克制它' });
+      else if (COUNTER[ec] === x.c) lines.push({ kind: 'warn', text: '敌方' + (i + 1) + ' ' + CAT_LABEL[ec] + '：我方 ' + x.n + '（' + CAT_LABEL[x.c] + '）被它克制' });
+    });
+  });
+  if (!lines.length) lines.push({ kind: 'info', text: '所选敌方兵种与我方无直接克制关系' });
+  return { lines: lines, legend: legend };
+}
+
+/* ---------- team view ---------- */
+function fitOf(name) {
+  return (FIT.generals || {})[name] || { pinned: [], inferred: [] };
+}
+function fitTagOf(name, tn) {
+  var f = fitOf(name);
+  if ((f.pinned || []).some(function (it) { return it.tactic === tn; })) return 'pinned';
+  if ((f.inferred || []).some(function (it) { return it.tactic === tn; })) return 'inferred';
+  return '';
+}
+function tacticReqCat(t) {
+  var at = (t && t.applicable_troops) || '全兵种';
+  if (at === '全兵种') return null;
+  if (at.indexOf('弓兵') === 0) return '弓';
+  if (at.indexOf('骑兵') === 0) return '骑';
+  return null;
+}
+function posFitOk(name, cell) {
+  var g = GMAP[name];
+  if (!g) return false;
+  var front = (FORM_GRID.front || []).indexOf(cell) >= 0;
+  var tags = g.tags || [];
+  var ranged = (g.range || 1) >= 2;
+  if (front) return tags.indexOf('前阵') >= 0 || tags.indexOf('防御') >= 0 || tags.indexOf('均衡') >= 0 || (!ranged && tags.indexOf('后阵') < 0);
+  return tags.indexOf('后阵') >= 0 || tags.indexOf('辅助') >= 0 || tags.indexOf('治疗') >= 0 || tags.indexOf('均衡') >= 0 || ranged || name === draft.main;
+}
+function bestAptCats(name) {
+  return CATS.filter(function (c) { return aptOf(name, c) === '优'; });
+}
+function fmtScore(n) {
+  var v = Math.round(n * 10) / 10;
+  return (v === Math.floor(v)) ? String(v) : v.toFixed(1);
+}
+function evaluateDraft() {
+  var slots = draft.slots;
+  var members = draftNames();
+  var notes = [];
+  var suggestions = [];
+  var allTroop = slots.every(function (m) { return !!(m && m.troop); });
+  var cats = slots.map(function (m) { return m && m.troop ? troopCat(m.troop) : null; });
+  var cost = members.reduce(function (s, n) { return s + (GMAP[n] ? GMAP[n].cost : 0); }, 0);
+
+  /* 1 适性 20 */
+  var aptGot = 0;
+  slots.forEach(function (m) {
+    if (!m || !m.troop) return;
+    var apt = aptOf(m.name, troopCat(m.troop));
+    var ratio = apt === '优' ? 1 : apt === '良' ? 2 / 3 : apt === '凡' ? 1 / 3 : 0;
+    aptGot += ratio * (20 / 3);
+    if (apt !== '优') {
+      var best = bestAptCats(m.name);
+      if (m.name === '主公' && apt === '良') {
+        suggestions.push('适性：主公当前专长「' + draft.lord_specialty + '」四兵种全良（器械凡），属专长特性；想拿优档可切到其他专长（攻守自如等 8 个为四兵种全优）。');
+      } else {
+        suggestions.push('适性：' + m.name + ' 的 ' + m.troop + ' 适性为「' + apt + '」；' + (best.length ? '可换到适性优的大类（' + best.join('/') + '）中的兵种' : '无适性优的大类，注意兵种收益'));
+      }
+    }
+  });
+  if (aptGot >= 19.5) notes.push('兵种适性：三人均为优，吃满 +20% 档位。');
+  else if (allTroop) notes.push('兵种适性：' + slots.map(function (m) { return m.name + ' ' + aptOf(m.name, troopCat(m.troop)); }).join('、') + '。');
+
+  /* 2 同兵种大类 20 */
+  var sameGot = 0;
+  if (allTroop && cats[0] === cats[1] && cats[1] === cats[2]) {
+    var bonuses = slots.map(function (m) { return APT_BONUS[aptOf(m.name, cats[0])] || 0; });
+    sameGot = (bonuses[0] + bonuses[1] + bonuses[2]) / 3;
+    notes.push('同兵种：三人同为' + CAT_LABEL[cats[0]] + '大类，加成 ' + slots.map(function (m, i) { return m.name + ' +' + bonuses[i] + '%'; }).join('、') + '（按适性档位）。');
+  } else if (allTroop) {
+    suggestions.push('同兵种：兵种大类不一致（' + slots.map(function (m) { return m.name + ' ' + troopCat(m.troop); }).join('、') + '），统一到同一大类可吃同兵种加成（同大类不同分支可混搭）。');
+  }
+
+  /* 3 阵营齐心 15 */
+  var qixinGot = 0;
+  var fact = slots.filter(function (m) { return m && m.name !== '主公'; }).map(function (m) { return GMAP[m.name].faction; });
+  var uniq = fact.filter(function (v, i, a) { return a.indexOf(v) === i; });
+  if (slots.every(Boolean) && uniq.length <= 1) {
+    qixinGot = 15;
+    notes.push('阵营齐心：' + (slots.some(function (m) { return m.name === '主公'; }) ? '主公万能可凑齐' : '三人同阵营') + '，可激活齐心科技（最多 +10%）。');
+  } else if (slots.every(Boolean)) {
+    suggestions.push('阵营齐心：非主公阵营为 ' + uniq.join('/') + '，换入同阵营武将（或主公万能凑阵）可激活齐心（最多 +10%）。');
+  }
+
+  /* 4 战法契合 30 */
+  var fitGot = 0;
+  slots.forEach(function (m) {
+    if (!m) return;
+    m.tactics.forEach(function (tn, k) {
+      if (!tn) {
+        suggestions.push('战法：' + m.name + ' 槽' + (k + 2) + ' 未选，可点开选择器看契合推荐。');
+        return;
+      }
+      var t = TMAP[tn];
+      var req = tacticReqCat(t);
+      var okReq = !req || (allTroop && cats.every(function (c) { return c === req; }));
+      if (!okReq) {
+        suggestions.push('战法：' + m.name + ' 的 ' + tn + ' 需我军全体' + CAT_LABEL[req] + '才可发动，当前条件不满足（该槽记 0 分）。');
+        return;
+      }
+      var tag = fitTagOf(m.name, tn);
+      if (tag === 'pinned') fitGot += 5;
+      else if (tag === 'inferred') fitGot += 4;
+      else {
+        fitGot += 2.5;
+        var f = fitOf(m.name);
+        var recs = (f.pinned || []).concat(f.inferred || []).filter(function (it) { return m.tactics.indexOf(it.tactic) < 0; }).slice(0, 2).map(function (it) { return it.tactic; });
+        suggestions.push('战法：' + m.name + ' 的 ' + tn + ' 未在契合表标注（按中性分 2.5/5）' + (recs.length ? '；契合推荐可参考 ' + recs.join('、') : '') + '。');
+      }
+    });
+  });
+  var seenT = {};
+  slots.forEach(function (m) { if (m) m.tactics.forEach(function (tn) { if (tn) (seenT[tn] = seenT[tn] || []).push(m.name); }); });
+  Object.keys(seenT).forEach(function (tn) { if (seenT[tn].length > 1) suggestions.push('战法：' + tn + ' 被 ' + seenT[tn].join('、') + ' 同时携带（同名战法能否重复装备未实证）。'); });
+  slots.forEach(function (m) {
+    if (!m) return;
+    var a = TMAP[m.tactics[0]], b = TMAP[m.tactics[1]];
+    if (a && b && a.type === b.type) notes.push('槽序：' + m.name + ' 槽2/槽3 同为' + a.type + '战法，结算按槽2 → 槽3 顺序（二手攻略口径，待实测）。');
+  });
+
+  /* 5 主将与阵位 15 */
+  var posGot = 0;
+  var mainName = draft.main;
+  var mainCell = mainName ? formMemberCell(mainName) : '';
+  var mainInBack = !!(mainName && memberOf(mainName) && mainCell && (FORM_GRID.back || []).indexOf(mainCell) >= 0);
+  if (mainInBack) {
+    posGot += 8;
+    notes.push('主将：' + mainName + ' 位于后排（' + mainCell + '）；主将阵亡直接判负，默认放后列。');
+  } else if (mainName && memberOf(mainName)) {
+    var frontFlag = mainCell && (FORM_GRID.front || []).indexOf(mainCell) >= 0;
+    suggestions.push('主将：' + mainName + (mainCell ? (' 位于 ' + mainCell + (frontFlag ? '（前排）' : '') + '；主将阵亡直接判负，建议挪到后列（后上/后中/后下）') : ' 未入阵；主将阵亡直接判负，请入阵并放后列') + '。');
+  } else {
+    suggestions.push('主将：当前未设主将；主将阵亡直接判负，需设 1 名主将并放后列。');
+  }
+  var placed = 0, okPos = 0;
+  slots.forEach(function (m) {
+    if (!m) return;
+    var cell = formMemberCell(m.name);
+    if (!cell) {
+      suggestions.push('阵位：' + m.name + ' 未入阵，可在阵型 6 格中摆位。');
+      return;
+    }
+    placed++;
+    if (posFitOk(m.name, cell)) okPos++;
+    else {
+      var g = GMAP[m.name];
+      var isFront = (FORM_GRID.front || []).indexOf(cell) >= 0;
+      suggestions.push('阵位：' + m.name + '（' + ((g.tags || []).join('/') || '无标签') + ' · 射程 ' + (g.range != null ? g.range : '—') + '）在' + (isFront ? '前' : '后') + '列 ' + cell + ' 与定位不太匹配，可考虑挪到' + (isFront ? '后排' : '前排') + '。');
+    }
+  });
+  posGot += placed ? (okPos / 3) * 7 : 0;
+  if (placed && okPos === placed) notes.push('阵位：已入阵的 ' + placed + ' 人位置与定位（前阵/后阵、射程）匹配。');
+
+  /* 装备特技（不计分） */
+  var spAssigned = [];
+  var spMap = specialMap();
+  var spScopes = {};
+  slots.forEach(function (m) {
+    if (!m) return;
+    ['武器', '甲胄', '宝物'].forEach(function (lab, k) {
+      if (m.specials[k]) spAssigned.push(m.name + '·' + lab + '带「' + m.specials[k] + '」');
+    });
+    var sp = m.specials.filter(Boolean);
+    var dup = sp.filter(function (v, i, a) { return a.indexOf(v) !== i; });
+    if (dup.length) suggestions.push('装备特技：' + m.name + ' 同名特技重复（' + dup.join('、') + '），能否叠加未实证。');
+    sp.forEach(function (sn) { var so = spMap[sn]; if (so && so.scope) spScopes[so.scope] = true; });
+  });
+  if (spAssigned.length) {
+    var scopeTxt = Object.keys(spScopes).join('；');
+    notes.push('装备特技：' + spAssigned.join('；') + '（装备特技只提示不计分' + (scopeTxt ? '；生效范围：' + scopeTxt : '') + '）。');
+  }
+
+  var parts = [
+    { key: 'apt', label: '兵种适性', got: aptGot, max: 20 },
+    { key: 'same', label: '同兵种大类', got: sameGot, max: 20 },
+    { key: 'qixin', label: '阵营齐心', got: qixinGot, max: 15 },
+    { key: 'fit', label: '战法契合', got: fitGot, max: 30 },
+    { key: 'pos', label: '主将与阵位', got: posGot, max: 15 }
+  ];
+  parts.forEach(function (p) { p.got = Math.round(p.got * 10) / 10; });
+  var total = Math.round(parts.reduce(function (s, p) { return s + p.got; }, 0));
+  var guideIds = ['open-lineups', 'tactic-intro', 'battle-intro', 'battle-mechanics'];
+  var guides = guideIds.filter(function (id) { return !!GDMAP[id]; });
+  var res = { total: total, parts: parts, notes: notes, suggestions: suggestions, cost: cost, guides: guides };
+  res.prompt = buildPrompt(res);
+  return res;
+}
+function buildPrompt(ev) {
+  var lines = [];
+  lines.push('你是《三国志·王道天下》的配将分析助手。请只依据下方提供的游戏内数据评价这套阵容，不要臆测数据里没有的数值或机制；数据不足处请直说。');
+  lines.push('请输出：① 总体评价 ② 分项优缺点（适性 / 同兵种 / 阵营齐心 / 战法契合 / 主将与阵位 / 装备特技）③ 可执行的替换建议（换将 / 换兵种 / 换战法 / 站位移位 / 换主将）并给理由。');
+  lines.push('');
+  lines.push('【当前阵容】御值合计 ' + ev.cost + ' / ' + COST_CAP + '（通用上限 ' + COST_CAP + '）；主将：' + (draft.main || '未设'));
+  draft.slots.forEach(function (m, i) {
+    if (!m) { lines.push('- 将位 ' + (i + 1) + '：未选'); return; }
+    var g = GMAP[m.name];
+    var aptLine = CATS.map(function (c) { return c + aptOf(m.name, c); }).join(' / ');
+    lines.push('- ' + m.name + '（' + factionShort(g.faction) + ' · ' + g.cost + '御 · 射程 ' + (g.range != null ? g.range : '—') + ' · 移动 ' + (g.move != null ? g.move : '—') + ' · 标签 ' + ((g.tags || []).join('/') || '—') + (draft.main === m.name ? ' · 主将' : '') + '）');
+    lines.push('  适性：' + aptLine + '；兵种：' + (m.troop ? (m.troop + '（' + troopCat(m.troop) + '·' + TRMAP[m.troop].quality + '·适性' + aptOf(m.name, troopCat(m.troop)) + '）') : '未选'));
+    var inn = innateEffectText(m.name);
+    lines.push('  自带战法：' + inn.name + (inn.type ? '（' + inn.type + '）' : '') + '：' + (inn.effect || '—'));
+    [0, 1].forEach(function (k) {
+      var tn = m.tactics[k];
+      if (tn && TMAP[tn]) {
+        var t = TMAP[tn];
+        lines.push('  槽' + (k + 2) + '：' + tn + '（' + (t.type || '') + '·' + (t.effect || '') + '·发动率 ' + rateText(t.rate) + '·射程 ' + (t.range != null ? t.range : '—') + '·' + (t.target || '—') + '）：' + (t.effect_lv10 || t.effect_lv1 || t.summary || ''));
+      } else {
+        lines.push('  槽' + (k + 2) + '：未选');
+      }
+    });
+    var sm = specialMap();
+    var spTxt = ['武器', '甲胄', '宝物'].map(function (lab, k) {
+      var s = m.specials[k];
+      if (!s) return '';
+      var so = sm[s];
+      return lab + ' ' + s + (so && so.effect ? '（' + so.effect + '）' : '');
+    }).filter(Boolean).join('；');
+    lines.push('  装备特技：' + (spTxt || '无'));
+    lines.push('  阵位：' + (formMemberCell(m.name) || '未入阵'));
+  });
+  lines.push('');
+  lines.push('【规则口径】');
+  lines.push('- 同兵种：3 人同兵种大类（枪/骑/盾/弓）激活加成，同大类不同分支混搭仍激活；档位 凡5% / 良10% / 优20%，按各自适性。');
+  lines.push('- 同阵营齐心：最多 +10% 属性加成；主公为万能金卡可凑任意阵营。');
+  lines.push('- 战法：类型优先级 被动>阵法>兵书>指挥>主动>追击；同类型按槽2→槽3依次判定（二手攻略口径，待实测）。');
+  lines.push('- 阵型 6 格：前上/前中/前下/后上/后中/后下；主将阵亡直接判负，主将默认后列；首回合前排优先行动。');
+  lines.push('- 兵种克制：盾克弓、弓克枪、枪克骑、骑克盾；所有兵种均克制器械。');
+  lines.push('- 装备特技不参与配将评分；生效范围以各特技说明为准（仅对资源地守军生效的属 PvE 打地特技）。');
+  lines.push('');
+  if (ev.guides && ev.guides.length) {
+    lines.push('【参考攻略】');
+    ev.guides.forEach(function (id) {
+      var g = GDMAP[id];
+      if (g) lines.push('- ' + g.title + '（' + (g.tier || '') + '）：' + (g.summary || ''));
+    });
+    lines.push('');
+  }
+  lines.push('【一键评价（本地规则参考，非 AI）】');
+  lines.push('总分 ' + ev.total + ' / 100：' + ev.parts.map(function (p) { return p.label + ' ' + fmtScore(p.got) + '/' + p.max; }).join('、'));
+  ev.notes.forEach(function (n) { lines.push('- ' + n); });
+  if (ev.suggestions.length) {
+    lines.push('改进建议：');
+    ev.suggestions.forEach(function (s) { lines.push('- ' + s); });
+  }
+  return lines.join('\n');
+}
+function evaluationHtml(ev) {
+  var bars = ev.parts.map(function (p) {
+    var pct = Math.max(0, Math.min(100, Math.round(p.got / p.max * 100)));
+    return '<div class="trb-row"><span class="trb-k"><b>' + p.label + '</b></span><div class="trb-bar"><i style="width:' + pct + '%"></i></div><span class="trb-v">' + fmtScore(p.got) + '/' + p.max + '</span></div>';
+  }).join('');
+  var notes = ev.notes.length
+    ? '<div class="trsec-t">分项解读</div><div class="tr-skills"><div class="tr-skill"><ul class="ev-list">' + ev.notes.map(function (s) { return '<li>' + linkTerms(s) + '</li>'; }).join('') + '</ul></div></div>'
+    : '';
+  var sug = ev.suggestions.length
+    ? '<div class="trsec-t">改进建议</div><div class="tr-skills"><div class="tr-skill"><ul class="ev-list">' + ev.suggestions.map(function (s) { return '<li>' + linkTerms(s) + '</li>'; }).join('') + '</ul></div></div>'
+    : '<div class="trsec-t">改进建议</div><div class="tr-skills"><div class="tr-skill">暂无扣分项与硬伤提示，可继续对照「配将思路」微调。</div></div>';
+  var guideHtml = '';
+  if (ev.guides && ev.guides.length) {
+    guideHtml = '<div class="trsec-t">参考攻略</div><div class="tr-skills"><div class="tr-skill"><div class="gd-tagrow">' +
+      ev.guides.map(function (id) {
+        var g = GDMAP[id];
+        return g ? '<button type="button" class="fchip" onclick="openGuide(\'' + esc(id) + '\')">' + esc(g.title) + ' · ' + esc(g.tier || '') + ' ›</button>' : '';
+      }).join('') +
+      '</div></div></div>';
+  }
+  return '<div class="gdetail">' +
+    '<div class="trm-title" style="margin-bottom:8px"><span class="trmod-name">一键评价</span><span class="chip teal">规则生成</span><span class="sub">本地规则计算 · 不接 AI · 只依据当前数据</span></div>' +
+    '<div class="ev-total"><div class="ev-score">' + ev.total + '<small> / 100</small></div><div class="ev-parts">' + bars + '</div></div>' +
+    notes + sug + guideHtml +
+    '<div class="trsec-t" style="justify-content:space-between"><span>给外部 AI 的提示词</span><button class="tbtn" id="evalCopyBtn" style="padding:4px 10px;font-size:var(--fs-sm)" onclick="copyEvalPrompt()">复制提示词</button></div>' +
+    '<textarea class="ev-prompt" id="evalPrompt" readonly>' + esc(ev.prompt) + '</textarea>' +
+    '<div class="trm-note">评分由本地规则拼装（机制 / 契合表 / 攻略 / 面板数据），口径以游戏内实测为准；提示词可复制到常用外部 AI 继续追问，外部 AI 的回答仅供参考。</div>' +
+  '</div>';
+}
+function openEvaluation() {
+  var ev = evaluateDraft();
+  modalOpenHtml(evaluationHtml(ev), ['wide', 'tr-modal']);
+}
+function copyEvalPrompt() {
+  var ta = document.getElementById('evalPrompt');
+  if (!ta) return;
+  var btn = document.getElementById('evalCopyBtn');
+  function done(ok) { if (btn) btn.textContent = ok ? '已复制 ✓' : '复制失败：请手动全选复制'; }
+  function fallback() {
+    try {
+      ta.removeAttribute('readonly');
+      ta.select();
+      ta.setSelectionRange(0, ta.value.length);
+      var ok = document.execCommand('copy');
+      ta.setAttribute('readonly', 'readonly');
+      done(ok);
+      if (window.getSelection) window.getSelection().removeAllRanges();
+    } catch (e) { done(false); }
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(ta.value).then(function () { done(true); }, fallback);
+  } else fallback();
+}
+function refLabel(ref) {
+  var p = ref.split(':');
+  var kind = p[0], v = p.slice(1).join(':');
+  if (kind === 'mechanics') { var r = MMAP[v]; return '机制·' + (r ? r.title : v); }
+  if (kind === 'guides') { var g = GDMAP[v]; return '攻略·' + (g ? g.title : v); }
+  if (kind === 'tactics') return '战法·' + v;
+  return ref;
+}
+function notesModalHtml() {
+  var seg = '<div class="seg"><span class="seg-label">分类</span>' +
+    ['全部'].concat(NOTE_CATS).map(function (c) {
+      return '<button class="' + (lncat === c ? 'active' : '') + '" onclick="setNoteCat(\'' + esc(c) + '\')">' + esc(c) + '</button>';
+    }).join('') + '</div>';
+  var list = NOTES.filter(function (n) { return lncat === '全部' || n.category === lncat; });
+  var body = list.map(function (n) {
+    return '<div class="tr-skill">' +
+      '<div class="mm-name-row"><b class="mm-name" style="font-size:var(--fs-lg)">' + linkTerms(n.title) + '</b><span class="chip teal">' + esc(n.category) + '</span>' + (n.verified === false ? '<span class="chip amber">待实测</span>' : '') + '</div>' +
+      '<ul class="mm-points">' + (n.points || []).map(function (p) { return '<li>' + linkTerms(p) + '</li>'; }).join('') + '</ul>' +
+      (n.refs && n.refs.length ? '<div class="ln-refs">依据：' + n.refs.map(refLabel).join(' · ') + '</div>' : '') +
+    '</div>';
+  }).join('');
+  return '<div class="gdetail">' +
+    '<div class="trm-title" style="margin-bottom:8px"><span class="trmod-name">配将思路</span><span class="sub">' + NOTES.length + ' 条 · 手写笔记 + 依据引用 · 点分类筛选</span></div>' +
+    seg +
+    '<div class="tr-skills" style="margin-top:10px">' + (body || '<span class="sub">暂无条目</span>') + '</div>' +
+  '</div>';
+}
+function openLineupNotes() {
+  lncat = '全部';
+  modalOpenHtml(notesModalHtml(), ['wide', 'tr-modal']);
+}
+function setNoteCat(c) {
+  lncat = c;
+  refreshModal(notesModalHtml());
+}
+
+function pickBtnHtml(text, onclick) {
+  return '<button class="pickbtn" onclick="' + onclick + '">' + text + '</button>';
+}
+function tacticSlotHtml(m, idx, tIdx) {
+  var tn = m.tactics[tIdx] || '';
+  var body = (tn && TMAP[tn])
+    ? '<b>' + esc(tn) + '</b> <span class="chip">' + esc(TMAP[tn].type || '') + '</span>'
+    : '<span class="ph">空槽（点选战法）</span>';
+  return '<div class="slot"><span class="slot-tag">槽' + (tIdx + 2) + '</span><div class="slot-body">' +
+    pickBtnHtml(body, 'openTacticPicker(' + idx + ',' + tIdx + ')') + '</div></div>';
+}
+var EQ_LABELS = ['武器', '甲胄', '宝物'];
+function specialSlotHtml(m, idx, k) {
+  var sn = m.specials[k] || '';
+  var body = sn ? '<b>' + esc(sn) + '</b>' : '<span class="ph">空（点选特技）</span>';
+  return '<div class="slot"><span class="slot-tag">' + EQ_LABELS[k] + '</span><div class="slot-body">' +
+    pickBtnHtml(body, 'openSpecialPicker(' + idx + ',' + k + ')') + '</div></div>';
+}
+function memberCardHtml(idx) {
+  var m = draft.slots[idx];
+  if (!m) {
+    return '<div class="gcard glass gcard-empty">' +
+      '<div class="ghead"><div class="avatar f-other" style="width:46px;height:46px;font-size:18px">?</div>' +
+        '<div class="gname-wrap"><div class="gname">将位 ' + (idx + 1) + '</div><div class="gmeta">未选武将</div></div></div>' +
+      '<button class="tbtn" onclick="openGeneralPicker(' + idx + ')">选择武将</button>' +
+      '<div class="sub">从武将库选 1 名（全部武将可选），选后点各格配置兵种 / 战法 / 装备特技</div>' +
+    '</div>';
+  }
+  var name = m.name, g = GMAP[name], isMain = draft.main === name;
+  var cat = m.troop ? troopCat(m.troop) : null;
+  var apt = cat ? aptOf(name, cat) : '';
+  var aptBadge = name === '主公'
+    ? '<span class="chip ' + aptCls(LORD_APT_MAP[draft.lord_specialty] || '优') + '">专长「' + esc(draft.lord_specialty) + '」→ 四兵种' + (LORD_APT_MAP[draft.lord_specialty] || '优') + '</span>'
+    : (cat ? '<span class="chip ' + aptCls(apt) + '">' + cat + '适性 ' + apt + '</span>' : '<span class="chip">未选兵种</span>');
+  var specSel = '';
+  if (name === '主公') {
+    specSel = '<div class="frow"><label class="fl grow">专长 <select onchange="setLordSpecialty(this.value)">' +
+      lordSpecOptions().map(function (o) {
+        return '<option value="' + esc(o.name) + '"' + (o.name === draft.lord_specialty ? ' selected' : '') + '>' + esc(o.name) + (o.unlock ? '（' + esc(o.unlock) + '）' : '') + '</option>';
+      }).join('') + '</select></label></div>';
+  }
+  var troopBody;
+  if (m.troop && TRMAP[m.troop]) {
+    troopBody = '<span class="qchip q-' + esc(TRMAP[m.troop].quality) + '">' + esc(TRMAP[m.troop].quality) + '</span> <b>' + esc(m.troop) + '</b>';
+  } else {
+    troopBody = '<span class="ph">未选兵种（点选）</span>';
+  }
+  return '<div class="gcard glass">' +
+    '<div class="ghead">' + avatar(name, 46) +
+      '<div class="gname-wrap"><div class="gname">' + esc(name) + ' ' + (isMain ? '<span class="chip amber">主将</span>' : '') + '</div>' +
+      '<div class="gmeta">' + esc(factionShort(g.faction)) + ' · ' + g.cost + '御' + ((g.tags || []).length ? ' · ' + esc((g.tags || []).join(' · ')) : '') + '</div></div>' +
+    '</div>' +
+    '<div class="frow gcard-actions">' +
+      '<button class="btn-mini amber' + (isMain ? ' on' : '') + '" onclick="setMain(\'' + esc(name) + '\')">' + (isMain ? '主将 ✓' : '设为主将') + '</button>' +
+      '<button class="btn-mini" onclick="openGeneralPicker(' + idx + ')">换将</button>' +
+      '<button class="btn-mini" onclick="clearSlot(' + idx + ')">移除</button>' +
+    '</div>' +
+    specSel +
+    '<div class="apt-line">' + aptBadge + '<span class="sub">战法槽 3 / 3（5 级、20 级解锁）</span></div>' +
+    '<div class="slots">' +
+      '<div class="slot"><span class="slot-tag">兵种</span><div class="slot-body">' + pickBtnHtml(troopBody, 'openTroopPicker(' + idx + ')') + '</div></div>' +
+      '<div class="slot"><span class="slot-tag">自带</span><div class="slot-body"><b>' + esc(innateNameOf(name)) + '</b>' + (innateTypeOf(name) ? ' <span class="chip">' + esc(innateTypeOf(name)) + '</span>' : '') + '</div></div>' +
+      tacticSlotHtml(m, idx, 0) + tacticSlotHtml(m, idx, 1) +
+    '</div>' +
+    '<div class="slots eq-slots">' + [0, 1, 2].map(function (k) { return specialSlotHtml(m, idx, k); }).join('') + '</div>' +
+  '</div>';
+}
+function formationBoardHtml() {
+  var names = draftNames();
+  var f = draft.formation;
+  var rows = (FORM_GRID.layout || []).map(function (row) {
+    return '<div class="tf-row">' + row.map(function (cell) {
+      var cur = f[cell] && names.indexOf(f[cell]) >= 0 ? f[cell] : '';
+      var isFront = (FORM_GRID.front || []).indexOf(cell) >= 0;
+      var opts = '<option value="">— 空位 —</option>' + names.map(function (n) {
+        return '<option value="' + esc(n) + '"' + (n === cur ? ' selected' : '') + '>' + esc(n) + (n === draft.main ? '（主将）' : '') + '</option>';
+      }).join('');
+      return '<div class="tf-cell' + (isFront ? ' front' : '') + (cur && cur === draft.main ? ' main' : '') + '">' +
+        '<span class="tf-slot">' + esc(cell) + '</span>' +
+        '<select aria-label="' + esc(cell + '站位') + '" onchange="setFormationCell(\'' + cell + '\',this.value)">' + opts + '</select>' +
+      '</div>';
+    }).join('') + '</div>';
+  }).join('');
+  var mainCell = formMemberCell(draft.main || '');
+  return '<div class="tf-wrap">' +
+    '<div class="tf-board"><div class="tf-hd"><span>后排（左列）</span><span>前排（右列）</span></div>' + rows + '</div>' +
+    '<div class="tf-note">当前主将：<b>' + esc(draft.main || '未设') + '</b>' + (mainCell ? '（' + esc(mainCell) + '）' : '（未入阵）') + '。<br>' +
+    '主将阵亡直接判负，主将默认放后列；前中优先放要首回合先手的近战 / 嘲讽 / 前阵。<br>' +
+    '下拉调整站位：三人各占一格；把已入阵的人选到别格会与原格互换，选「空位」撤下。</div>' +
+  '</div>';
+}
+function renderTeam() {
+  var v = validateDraft();
+  var cl = counterLines();
+  var ckHtml = v.checks.map(function (c) {
+    return '<li class="ck ' + c.kind + '"><span class="ck-icon">' + ckIcon(c.kind) + '</span><span>' + c.text + (c.note ? '<div class="ck-note">' + c.note + '</div>' : '') + '</span></li>';
+  }).join('');
+  var enemySelHtml = enemySel.map(function (val, i) {
+    var opts = ['未知', '枪', '骑', '盾', '弓'].map(function (c) {
+      return '<option value="' + c + '"' + (val === c ? ' selected' : '') + '>' + (c === '未知' ? '未知' : CAT_LABEL[c]) + '</option>';
+    }).join('');
+    return '<label class="fl">敌方' + (i + 1) + ' <select onchange="setEnemy(' + i + ', this.value)">' + opts + '</select></label>';
+  }).join('');
+  var ctrHtml = cl.lines.map(function (l) {
+    return '<div class="ctline ' + l.kind + '">' + ckIcon(l.kind) + ' ' + l.text + '</div>';
+  }).join('');
+  document.getElementById('view-team').innerHTML =
+    '<div class="panel glass">' +
+      '<h2>配将台 <span class="sub">自由选 3 名武将 · 兵种 / 战法 / 装备特技 / 阵型 · 草稿自动存浏览器</span></h2>' +
+      '<div class="team-tools">' +
+        '<button class="tbtn" onclick="openEvaluation()">一键评价</button>' +
+        '<button class="tbtn ghost" onclick="openLineupNotes()">配将思路 ' + NOTES.length + ' 条</button>' +
+        '<button class="tbtn ghost" onclick="clearDraft()">清空草稿</button>' +
+        '<span class="sub">不接 AI：评价与建议全部来自游戏数据、机制与攻略；可复制提示词自行咨询外部 AI</span>' +
+      '</div>' +
+    '</div>' +
+    '<div class="members-grid">' + [0, 1, 2].map(function (i) { return memberCardHtml(i); }).join('') + '</div>' +
+    '<div class="panel glass"><h2>阵型 6 格 <span class="sub">下拉摆位 · 主将默认后列</span></h2>' + formationBoardHtml() + '</div>' +
+    '<div class="panel glass"><h2>规则校验 <span class="sub">实时 · 只做规则校验与提示</span></h2><ul class="checks">' + ckHtml + '</ul></div>' +
+    '<div class="panel glass"><h2>兵种克制 <span class="sub">选敌方兵种给预警；全「未知」时只看静态关系</span></h2>' +
+      '<div class="frow enemy-row">' + enemySelHtml + '</div>' +
+      '<div class="ctlist">' + ctrHtml + '</div>' +
+      '<div class="sub">' + cl.legend + '</div>' +
+    '</div>';
+}
+
+/* ---------- generals view ---------- */
+function aptBadgesHtml(name) {
+  return ['枪', '骑', '盾', '弓', '器械'].map(function (k) {
+    var a = aptOf(name, k);
+    return '<span class="apt-badge ' + aptCls(a) + '">' + k + a + '</span>';
+  }).join('');
+}
+const GEN_STAT_KEYS = ['武力', '智力', '统率', '速度', '政治', '魅力'];
+function genStatLv50(g, k) {
+  var st = (g.stats || {})[k];
+  return st ? st[0] + st[1] * 49 : null;
+}
+const GEN_STAT_MAX = {};
+GEN_STAT_KEYS.forEach(function (k) {
+  var m = 0;
+  GENS.forEach(function (g) { var v = genStatLv50(g, k); if (v != null && v > m) m = v; });
+  GEN_STAT_MAX[k] = m || 1;
+});
+function generalRadarSvg(g) {
+  var keys = GEN_STAT_KEYS, n = keys.length, cx = 160, cy = 122, R = 78;
+  function pt(i, r) {
+    var ang = -Math.PI / 2 + i * 2 * Math.PI / n;
+    return [cx + Math.cos(ang) * r, cy + Math.sin(ang) * r];
+  }
+  function poly(r) {
+    return keys.map(function (_, i) { var p = pt(i, r); return p[0].toFixed(1) + ',' + p[1].toFixed(1); }).join(' ');
+  }
+  var grid = [0.25, 0.5, 0.75, 1].map(function (f) {
+    return '<polygon points="' + poly(R * f) + '" fill="' + (f === 1 ? 'rgba(var(--rgb-white),.35)' : 'none') + '" stroke="rgba(var(--rgb-line),' + (f === 1 ? 0.55 : 0.28) + ')" stroke-width="1"' + (f === 1 ? '' : ' stroke-dasharray="3 3"') + '/>';
+  }).join('');
+  var axes = '', labels = '', dataPts = [];
+  keys.forEach(function (k, i) {
+    var p = pt(i, R);
+    axes += '<line x1="' + cx + '" y1="' + cy + '" x2="' + p[0].toFixed(1) + '" y2="' + p[1].toFixed(1) + '" stroke="rgba(var(--rgb-line),.38)" stroke-width="1"/>';
+    var v = genStatLv50(g, k);
+    var val = v != null ? v : 0;
+    dataPts.push(pt(i, R * Math.max(0, Math.min(1, val / GEN_STAT_MAX[k]))));
+    var lp = pt(i, R + 26);
+    var anchor = Math.abs(lp[0] - cx) < 6 ? 'middle' : (lp[0] > cx ? 'start' : 'end');
+    labels += '<text x="' + lp[0].toFixed(1) + '" y="' + lp[1].toFixed(1) + '" text-anchor="' + anchor + '" dominant-baseline="middle" font-size="12" fill="var(--ink2)">' + k +
+      ' <tspan font-size="12.5" font-weight="800" fill="var(--ink)">' + (v != null ? v.toFixed(1) : '—') + '</tspan></text>';
+  });
+  var dataPoly = dataPts.map(function (p) { return p[0].toFixed(1) + ',' + p[1].toFixed(1); }).join(' ');
+  var dots = dataPts.map(function (p) {
+    return '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="3.4" fill="rgb(var(--rgb-accent))" stroke="rgb(var(--rgb-white))" stroke-width="1.6"/>';
+  }).join('');
+  return '<svg class="tr-radar-svg gm-radar" viewBox="0 0 320 250" width="320" height="250" role="img" aria-label="武将属性六边形">' +
+    grid + axes +
+    '<polygon points="' + dataPoly + '" fill="rgba(var(--rgb-accent),.20)" stroke="rgb(var(--rgb-accent))" stroke-width="2" stroke-linejoin="round"/>' +
+    dots + labels + '</svg>';
+}
+function generalDetailHtml(g) {
+  var name = g.name;
+  var fac = factionShort(g.faction);
+  var fcls = FACT_CLASS[fac] || 'f-other';
+  var aptHtml;
+  if (name === '主公') {
+    var opts = (g.innate && g.innate.options) || [];
+    aptHtml = '<div class="apt-note">' + linkTerms(g.aptitude['说明'] || '') + '</div>' +
+      '<details class="tac"><summary>专长 ' + opts.length + ' 个（配将台默认：攻守自如，可在主公卡上切换）</summary>' +
+      opts.map(function (o) {
+        return '<div class="lord-opt"><b>' + esc(o.name) + '</b> ' +
+          '<span class="chip">' + esc(o.type || '') + '</span> ' +
+          (o.unlock ? '<span class="chip amber">' + esc(o.unlock) + '</span>' : '<span class="chip teal">初始可选</span>') +
+          (o.from ? ' <span class="sub">来源：' + esc(o.from) + '</span>' : '') +
+          '<div class="lvtext">' + linkTerms(o.effect || '') + '</div></div>';
+      }).join('') + '</details>';
+  } else {
+    aptHtml = '<div class="apt-badges">' + aptBadgesHtml(name) + '</div>';
+  }
+  var aptSide = name === '主公' ? '' : aptHtml;
+  var aptBelow = name === '主公' ? aptHtml : '';
+  var statBars = GEN_STAT_KEYS.map(function (k) {
+    var st = (g.stats || {})[k];
+    if (!st) return '';
+    var est = st[0] + st[1] * 49;
+    var pct = Math.max(0, Math.min(100, Math.round(est / GEN_STAT_MAX[k] * 100)));
+    return '<div class="gm-bitem">' +
+      '<div class="trb-row"><span class="trb-k"><b>' + k + '</b></span>' +
+        '<div class="trb-bar"><i style="width:' + pct + '%"></i></div>' +
+        '<span class="trb-v">' + est.toFixed(1) + '</span></div>' +
+      '<div class="gm-bsub">初始 ' + st[0] + ' · 成长 +' + st[1] + '</div>' +
+    '</div>';
+  }).join('');
+  var maxNote = GEN_STAT_KEYS.map(function (k) { return k + ' ' + GEN_STAT_MAX[k].toFixed(1); }).join(' · ');
+  var hasStats = statBars !== '';
+  var innateHtml = '';
+  if (name !== '主公' && g.innate) {
+    var inn = g.innate;
+    innateHtml = '<details class="tac"><summary>自带战法 · ' + esc(inn.name) + '（' + esc(inn.type || '') + '·' + esc(inn.effect_tag || '') + '）</summary>' +
+      '<div class="tac-meta">发动率 ' + rateText(inn.rate) + ' · 射程 ' + (inn.range != null ? inn.range : '—') + ' · 目标 ' + esc(inn.target || '—') + '</div>' +
+      '<div class="tr-skills gskill-wrap">' +
+        (inn.effect_lv1 ? '<div class="tr-skill"><b>Lv1</b> ' + linkTerms(inn.effect_lv1) + '</div>' : '') +
+        (inn.effect_lv10 ? '<div class="tr-skill"><b>Lv10</b> ' + linkTerms(inn.effect_lv10) + '</div>' : '') +
+      '</div>' +
+      '</details>';
+  }
+  return '<div class="gdetail">' +
+    '<div class="trm-hero gmod-head">' + avatar(name, 108) +
+      '<div class="tmod-side">' +
+        '<div class="trm-title"><span class="trmod-name">' + esc(name) + '</span> <span class="chip ' + fcls + '">' + esc(fac) + '</span> <span class="chip">' + g.cost + '御</span></div>' +
+        '<div class="tmeta">射程 ' + (g.range != null ? g.range : '—') + ' · 移动 ' + (g.move != null ? g.move : '—') + ((g.tags || []).length ? ' · ' + esc((g.tags || []).join(' · ')) : '') + '</div>' +
+        aptSide +
+      '</div>' +
+    '</div>' +
+    '<div class="trsec-t">属性</div>' +
+    (hasStats
+      ? '<div class="trm-attr-grid">' +
+          '<div class="trm-radar-card">' + generalRadarSvg(g) + '</div>' +
+          '<div class="trm-bars gm-bars">' + statBars + '</div>' +
+        '</div>' +
+        '<div class="trm-note gm-max-note">图为 Lv50 推算（初始 + 成长 × 49，推断口径，待实测）；图与条按全武将最大值归一：' + maxNote + '</div>'
+      : '<div class="trm-note gm-max-note">初始面板待确认，暂不显示 Lv50 推算（待补 1 级初始面板）。</div>') +
+    aptBelow +
+    innateHtml +
+    (g.notes ? '<div class="wnotes">' + linkTerms(g.notes) + '</div>' : '') +
+  '</div>';
+}
+function generalBriefHtml(g) {
+  var name = g.name;
+  var fac = factionShort(g.faction);
+  var fcls = FACT_CLASS[fac] || 'f-other';
+  var innType = innateTypeOf(name);
+  var innEff = generalInnateEff(g);
+  return '<div class="gmini glass" tabindex="0" role="button" onclick="openGeneral(\'' + name + '\')" onkeydown="gkey(event,\'' + name + '\')">' +
+    '<div class="tmini-top">' + avatar(name, 96) +
+      '<div class="tmini-side"><div class="tmini-name">' + esc(name) + ' <span class="chip ' + fcls + '">' + esc(fac) + '</span> <span class="chip">' + g.cost + '御</span></div>' +
+        '<div class="tmini-meta">射程 ' + (g.range != null ? g.range : '—') + ' · 移动 ' + (g.move != null ? g.move : '—') + ((g.tags || []).length ? ' · ' + esc((g.tags || []).join(' · ')) : '') + '</div>' +
+        '<div class="apt-badges">' + aptBadgesHtml(name) + '</div>' +
+        '<div class="tmini-sum gmini-innate"><b>' + esc(innateNameOf(name)) + '</b>' +
+          (innType ? '<span class="chip teal">' + esc(innType) + '</span>' : '') +
+          (innEff ? '<span class="chip ' + effCls(innEff) + '">' + esc(innEff) + '</span>' : '') +
+        '</div>' +
+      '</div>' +
+    '</div>' +
+  '</div>';
+}
+function gkey(e, name) {
+  if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openGeneral(name); }
+}
+function openGeneral(name) {
+  var g = GMAP[name];
+  if (!g) return;
+  modalOpenHtml(generalDetailHtml(g), ['wide', 'gm-modal']);
+}
+const GEN_FACTIONS = ['蜀', '魏', '吴', '群', '万能'].filter(function (f) {
+  return GENS.some(function (g) { return factionShort(g.faction) === f; });
+});
+const PY_CHAR = {
+  '曹': 'cao', '仁': 'ren', '郭': 'guo', '嘉': 'jia', '乐': 'le', '进': 'jin', '李': 'li', '儒': 'ru',
+  '马': 'ma', '腾': 'teng', '孙': 'sun', '坚': 'jian', '许': 'xu', '褚': 'chu', '徐': 'xu', '晃': 'huang',
+  '庶': 'shu', '赵': 'zhao', '云': 'yun', '甄': 'zhen', '氏': 'shi', '周': 'zhou', '瑜': 'yu',
+  '诸': 'zhu', '葛': 'ge', '瑾': 'jin', '主': 'zhu', '公': 'gong', '孟': 'meng', '获': 'huo'
+};
+function pyKey(name) {
+  var s = '';
+  for (var i = 0; i < name.length; i++) s += PY_CHAR[name.charAt(i)] || name.charAt(i);
+  return s;
+}
+const GEN_SORTED = GENS.slice().sort(function (a, b) {
+  var ka = pyKey(a.name), kb = pyKey(b.name);
+  return ka < kb ? -1 : (ka > kb ? 1 : 0);
+});
+const GEN_COSTS = GENS.map(function (g) { return String(g.cost); }).filter(function (v, i, a) { return a.indexOf(v) === i; }).sort(function (a, b) { return a - b; });
+const GEN_TAGS = ['前阵', '后阵', '均衡', '输出', '辅助', '治疗', '防御'];
+const GEN_APTS = ['枪', '骑', '盾', '弓'];
+const GEN_ITYPES = ['主动', '被动', '指挥', '追击'];
+const GEN_IEFFS = ['兵刃', '谋略', '增益', '治疗', '混合', '控制'];
+function generalInnateEff(g) {
+  return (g.name !== '主公' && g.innate) ? (g.innate.effect_tag || '') : '';
+}
+function generalsFiltered() {
+  var s = gq.s.trim().toLowerCase();
+  return GEN_SORTED.filter(function (g) {
+    var fac = factionShort(g.faction);
+    if (gq.faction !== '全部' && fac !== gq.faction) return false;
+    if (gq.cost !== '全部' && String(g.cost) !== gq.cost) return false;
+    if (gq.tag !== '全部' && (g.tags || []).indexOf(gq.tag) < 0) return false;
+    if (gq.apt !== '全部' && aptOf(g.name, gq.apt) !== '优') return false;
+    if (gq.itype !== '全部' && innateTypeOf(g.name) !== gq.itype) return false;
+    if (gq.ieff !== '全部' && generalInnateEff(g) !== gq.ieff) return false;
+    if (s) {
+      var hay = [g.name, fac, (g.tags || []).join(' '), innateNameOf(g.name), g.notes || ''].join(' ').toLowerCase();
+      if (hay.indexOf(s) < 0) return false;
+    }
+    return true;
+  });
+}
+function generalsListHtml() {
+  var list = generalsFiltered();
+  if (!list.length) return '<div class="sub">没有匹配的武将</div>';
+  return list.map(generalBriefHtml).join('');
+}
+const GEN_ADV_KEYS = ['cost', 'tag', 'apt', 'itype', 'ieff'];
+function genAdvCount() { return GEN_ADV_KEYS.filter(function (k) { return gq[k] !== '全部'; }).length; }
+function genActiveChipsHtml() {
+  var arr = [];
+  if (gq.cost !== '全部') arr.push(['cost', '御值 ' + gq.cost + '御']);
+  if (gq.tag !== '全部') arr.push(['tag', gq.tag]);
+  if (gq.apt !== '全部') arr.push(['apt', gq.apt + '优']);
+  if (gq.itype !== '全部') arr.push(['itype', '战法类型 ' + gq.itype]);
+  if (gq.ieff !== '全部') arr.push(['ieff', '战法效果 ' + gq.ieff]);
+  return arr.map(function (x) {
+    return '<button class="factive-chip" onclick="setGenFilter(\'' + x[0] + '\',\'全部\')">' + esc(x[1]) + ' ✕</button>';
+  }).join('');
+}
+function toggleGenMore() { genMoreOpen = !genMoreOpen; renderGenerals(); }
+function resetGenAdv() { GEN_ADV_KEYS.forEach(function (k) { gq[k] = '全部'; }); renderGenerals(); }
+function genHasFilter() { return !!(gq.s.trim() || gq.faction !== '全部' || genAdvCount()); }
+function genCountHtml() { return '显示 ' + generalsFiltered().length + ' / ' + GENS.length; }
+function updateGenMeta() {
+  var c = document.getElementById('genCount');
+  if (c) c.textContent = genCountHtml();
+  var b = document.getElementById('genClear');
+  if (b) b.style.display = genHasFilter() ? '' : 'none';
+}
+function genSegHtml(label, key, values, labelFn) {
+  return '<div class="seg"><span class="seg-label">' + label + '</span>' +
+    ['全部'].concat(values).map(function (x) {
+      return '<button class="' + (gq[key] === x ? 'active' : '') + '" onclick="setGenFilter(\'' + key + '\',\'' + x + '\')">' + (labelFn ? labelFn(x) : x) + '</button>';
+    }).join('') + '</div>';
+}
+function renderGenerals() {
+  document.getElementById('view-generals').innerHTML =
+    '<div class="panel glass"><h2>武将 <span class="sub">' + GENS.length + ' 张橙将 · 点击卡片查看详情（面板 / 适性 / 自带战法 Lv1 与 Lv10）；「Lv50推算」= 初始 + 成长 ×49（满级推算，推断口径，待实测）</span></h2>' +
+      '<div class="tac-controls">' +
+        '<div class="tac-row">' +
+          '<div class="search-wrap"><span class="search-ico">🔍</span><input class="search" type="search" placeholder="搜武将名 / 国家 / 标签 / 自带战法…" value="' + esc(gq.s) + '" oninput="setGenSearch(this.value)"></div>' +
+          '<span class="tac-count" id="genCount">' + genCountHtml() + '</span>' +
+          '<button class="tac-clear" id="genClear" onclick="clearGenFilter()" style="' + (genHasFilter() ? '' : 'display:none') + '">清除筛选</button>' +
+        '</div>' +
+        '<div class="tac-row">' +
+          genSegHtml('国家', 'faction', GEN_FACTIONS) +
+          '<button class="fmore-btn' + (genMoreOpen ? ' open' : '') + '" onclick="toggleGenMore()">更多筛选 <span class="fmore-caret">' + (genMoreOpen ? '▴' : '▾') + '</span>' + (genAdvCount() ? '<span class="fmore-badge">' + genAdvCount() + '</span>' : '') + '</button>' +
+          genActiveChipsHtml() +
+        '</div>' +
+        '<div class="fmore-panel"' + (genMoreOpen ? '' : ' style="display:none"') + '>' +
+          '<div class="fmore-hd"><b>更多筛选</b><span class="sub">可多组叠加 · 点已选即取消</span><button class="tac-clear" onclick="resetGenAdv()">重置</button></div>' +
+          '<div class="fmore-grid">' +
+            genSegHtml('御值', 'cost', GEN_COSTS, function (x) { return x === '全部' ? x : x + '御'; }) +
+            genSegHtml('定位', 'tag', GEN_TAGS) +
+            genSegHtml('适性', 'apt', GEN_APTS, function (x) { return x === '全部' ? x : x + '优'; }) +
+            genSegHtml('战法类型', 'itype', GEN_ITYPES) +
+            genSegHtml('战法效果', 'ieff', GEN_IEFFS) +
+          '</div>' +
+        '</div>' +
+      '</div>' +
+      '<div id="generalsList" class="gmgrid">' + generalsListHtml() + '</div></div>';
+}
+function setGenSearch(v) {
+  gq.s = v;
+  var el = document.getElementById('generalsList');
+  if (el) el.innerHTML = generalsListHtml();
+  updateGenMeta();
+}
+function setGenFilter(k, v) { gq[k] = v; renderGenerals(); }
+function clearGenFilter() { gq = { s: '', faction: '全部', cost: '全部', tag: '全部', apt: '全部', itype: '全部', ieff: '全部' }; renderGenerals(); }
+
+/* ---------- tactics view ---------- */
+function tacticsFiltered() {
+  var s = tq.s.trim().toLowerCase();
+  return TACS.filter(function (t) {
+    if (tq.type !== '全部' && t.type !== tq.type) return false;
+    if (tq.quality !== '全部' && t.quality !== tq.quality) return false;
+    if (tq.effect !== '全部' && t.effect !== tq.effect) return false;
+    if (s) {
+      var hay = (t.name + ' ' + (t.summary || '') + ' ' + (t.effect || '')).toLowerCase();
+      if (hay.indexOf(s) < 0) return false;
+    }
+    return true;
+  });
+}
+function tacticChipsHtml(t) {
+  return '<span class="qchip ' + (QCLASS[t.quality] || '') + '">' + esc(t.quality || '') + '</span><span class="chip teal">' + esc(t.type || '') + '</span><span class="chip ' + effCls(t.effect) + '">' + esc(t.effect || '') + '</span>';
+}
+function tacticMetaLine(t) {
+  var meta = ['发动率 ' + rateText(t.rate), '射程 ' + (t.range != null ? t.range : '—'), '目标 ' + (t.target || '—')];
+  if (t.prepare) meta.push('准备 ' + t.prepare + ' 回合');
+  return meta.join(' · ');
+}
+function tacticAvatar(t, size) {
+  var cls = t.quality === '名品' ? 'tav-ming' : 'tav-shang';
+  var name = t.name || '';
+  var ratio = name.length >= 4 ? 0.2 : name.length === 3 ? 0.25 : 0.3;
+  var st = 'width:' + size + 'px;height:' + size + 'px;--fs:' + Math.round(size * ratio) + 'px;';
+  return '<div class="tav ' + cls + '" style="' + st + '">' + esc(name) + '</div>';
+}
+function tacticDetailHtml(t) {
+  return '<div class="gdetail tdm">' +
+    '<div class="tdm-hero">' +
+      tacticAvatar(t, 96) +
+      '<div class="tdm-side">' +
+        '<div class="tdm-title"><b>' + esc(t.name) + '</b>' + tacticChipsHtml(t) + '</div>' +
+        '<div class="tdm-meta">' + tacticMetaLine(t) + '</div>' +
+        (t.summary ? '<div class="tdm-sum">' + linkTerms(t.summary) + '</div>' : '') +
+      '</div>' +
+    '</div>' +
+    '<div class="trsec-t">等级效果</div>' +
+    '<div class="tr-skills">' +
+      '<div class="tr-skill"><b>Lv1</b> ' + linkTerms(t.effect_lv1 || '') + '</div>' +
+      '<div class="tr-skill"><b>Lv10</b> ' + linkTerms(t.effect_lv10 || '') + '</div>' +
+    '</div>' +
+  '</div>';
+}
+function openTactic(name) {
+  var t = TMAP[name];
+  if (!t) return;
+  modalOpenHtml(tacticDetailHtml(t), ['wide', 'tdm-modal']);
+}
+function tkey(e, name) {
+  if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openTactic(name); }
+}
+function tacticBriefHtml(t) {
+  return '<div class="tmini glass" tabindex="0" role="button" onclick="openTactic(\'' + t.name + '\')" onkeydown="tkey(event,\'' + t.name + '\')">' +
+    '<div class="tmini-top">' + tacticAvatar(t, 96) +
+      '<div class="tmini-side"><div class="tmini-name">' + esc(t.name) + '</div>' +
+        '<div class="tmini-chips">' + tacticChipsHtml(t) + '</div>' +
+        '<div class="tmini-meta">' + tacticMetaLine(t) + '</div>' +
+        '<div class="tmini-sum">' + linkTerms(t.summary || '') + '</div>' +
+      '</div>' +
+    '</div>' +
+  '</div>';
+}
+var PY_COLL = new Intl.Collator('zh-Hans-CN-u-co-pinyin');
+function tacticsListHtml() {
+  var list = tacticsFiltered();
+  if (!list.length) return '<div class="sub">没有匹配的战法</div>';
+  var out = '';
+  ['名品', '上品'].forEach(function (q) {
+    var inQ = list.filter(function (t) { return t.quality === q; });
+    if (!inQ.length) return;
+    inQ.sort(function (a, b) { return PY_COLL.compare(a.name, b.name); });
+    out += '<div class="trsec"><div class="trsec-h"><b>' + q + '</b><span class="sub">' + inQ.length + ' 本</span></div>' +
+      '<div class="tmgrid">' + inQ.map(tacticBriefHtml).join('') + '</div></div>';
+  });
+  return out;
+}
+function tacHasFilter() { return !!(tq.s.trim() || tq.type !== '全部' || tq.quality !== '全部' || tq.effect !== '全部'); }
+function tacCountHtml() { return '显示 ' + tacticsFiltered().length + ' / ' + TACS.length; }
+function updateTacMeta() {
+  var c = document.getElementById('tacCount');
+  if (c) c.textContent = tacCountHtml();
+  var b = document.getElementById('tacClear');
+  if (b) b.style.display = tacHasFilter() ? '' : 'none';
+}
+function renderTactics() {
+  document.getElementById('view-tactics').innerHTML =
+    '<div class="panel glass"><h2>战法 <span class="sub">共 ' + TACS.length + ' 本（只记名品 / 上品）· 按名品 / 上品分组，组内按拼音排序 · 点击卡片查看 Lv1 / Lv10 全文</span></h2>' +
+      '<div class="tac-controls">' +
+        '<div class="tac-row">' +
+          '<div class="search-wrap"><span class="search-ico">🔍</span><input class="search" type="search" placeholder="搜战法名 / 摘要 / 效果…" value="' + esc(tq.s) + '" oninput="setTacSearch(this.value)"></div>' +
+          '<span class="tac-count" id="tacCount">' + tacCountHtml() + '</span>' +
+          '<button class="tac-clear" id="tacClear" onclick="clearTacFilter()" style="' + (tacHasFilter() ? '' : 'display:none') + '">清除筛选</button>' +
+        '</div>' +
+        '<div class="tac-row">' +
+          '<div class="seg"><span class="seg-label">类型</span>' +
+            ['全部', '主动', '被动', '指挥', '追击', '兵书', '阵法'].map(function (x) {
+              return '<button class="' + (tq.type === x ? 'active' : '') + '" onclick="setTacFilter(\'type\',\'' + x + '\')">' + x + '</button>';
+            }).join('') + '</div>' +
+          '<div class="seg"><span class="seg-label">品质</span>' +
+            ['全部', '名品', '上品'].map(function (x) {
+              return '<button class="' + (tq.quality === x ? 'active' : '') + '" onclick="setTacFilter(\'quality\',\'' + x + '\')">' + x + '</button>';
+            }).join('') + '</div>' +
+          '<div class="seg"><span class="seg-label">效果</span>' +
+            ['全部'].concat(EFFECTS).map(function (x) {
+              return '<button class="' + (tq.effect === x ? 'active' : '') + '" onclick="setTacFilter(\'effect\',\'' + x + '\')">' + x + '</button>';
+            }).join('') + '</div>' +
+        '</div>' +
+      '</div>' +
+      '<div id="tacticsList">' + tacticsListHtml() + '</div>' +
+    '</div>';
+}
+function setTacSearch(v) {
+  tq.s = v;
+  var el = document.getElementById('tacticsList');
+  if (el) el.innerHTML = tacticsListHtml();
+  updateTacMeta();
+}
+function setTacFilter(k, v) { tq[k] = v; renderTactics(); }
+function clearTacFilter() { tq = { s: '', type: '全部', quality: '全部', effect: '全部' }; renderTactics(); }
+
+/* ---------- troops view ---------- */
+const TR_QUALITIES = ['凡', '良', '优'];
+const TR_PH_CLS = { '枪': 'c-qiang', '骑': 'c-qi', '盾': 'c-dun', '弓': 'c-gong' };
+const TR_ATTR_KEYS = ['攻', '防', '机', '行', '距'];
+const TR_ATTR_MAX = {};
+TR_ATTR_KEYS.forEach(function (k) {
+  TR_ATTR_MAX[k] = Math.max.apply(null, TROOPS.map(function (t) { return (t.attr && t.attr[k]) || 0; })) || 1;
+});
+function troopsFiltered() {
+  var s = trq.s.trim().toLowerCase();
+  return TROOPS.filter(function (t) {
+    if (trq.cat !== '全部' && t.category !== trq.cat) return false;
+    if (trq.quality !== '全部' && t.quality !== trq.quality) return false;
+    if (s) {
+      var sk = (t.skills || []).map(function (x) { return x.name + ' ' + x.effect; }).join(' ');
+      var hay = (t.name + ' ' + (t.tag || '') + ' ' + (t.desc || '') + ' ' + sk).toLowerCase();
+      if (hay.indexOf(s) < 0) return false;
+    }
+    return true;
+  });
+}
+function troopImgHtml(t, cls) {
+  var ph = cls === 'trmod-img' ? 'trmod-ph' : 'trc-ph';
+  var name = t.name || '';
+  return '<div class="' + ph + (name.length >= 4 ? ' ph-long' : '') + ' ' + (TR_PH_CLS[t.category] || '') + '" aria-hidden="true">' + esc(name) + '</div>';
+}
+function troopRadarSvg(a) {
+  var cx = 140, cy = 118, R = 78;
+  var n = TR_ATTR_KEYS.length;
+  function pt(i, r) {
+    var ang = -Math.PI / 2 + i * 2 * Math.PI / n;
+    return [cx + Math.cos(ang) * r, cy + Math.sin(ang) * r];
+  }
+  function poly(r) {
+    return TR_ATTR_KEYS.map(function (_, i) { var p = pt(i, r); return p[0].toFixed(1) + ',' + p[1].toFixed(1); }).join(' ');
+  }
+  var grid = [0.25, 0.5, 0.75, 1].map(function (f) {
+    return '<polygon points="' + poly(R * f) + '" fill="' + (f === 1 ? 'rgba(var(--rgb-white),.35)' : 'none') + '" stroke="rgba(var(--rgb-line),' + (f === 1 ? 0.55 : 0.28) + ')" stroke-width="1"' + (f === 1 ? '' : ' stroke-dasharray="3 3"') + '/>';
+  }).join('');
+  var axes = '', labels = '', dataPts = [];
+  TR_ATTR_KEYS.forEach(function (k, i) {
+    var p = pt(i, R);
+    axes += '<line x1="' + cx + '" y1="' + cy + '" x2="' + p[0].toFixed(1) + '" y2="' + p[1].toFixed(1) + '" stroke="rgba(var(--rgb-line),.38)" stroke-width="1"/>';
+    var v = a && a[k] != null ? a[k] : 0;
+    dataPts.push(pt(i, R * Math.max(0, Math.min(1, v / TR_ATTR_MAX[k]))));
+    var lp = pt(i, R + 28);
+    var anchor = Math.abs(lp[0] - cx) < 6 ? 'middle' : (lp[0] > cx ? 'start' : 'end');
+    labels += '<text x="' + lp[0].toFixed(1) + '" y="' + lp[1].toFixed(1) + '" text-anchor="' + anchor + '" dominant-baseline="middle" font-size="12" fill="var(--ink2)">' + k +
+      ' <tspan font-size="13" font-weight="800" fill="var(--ink)">' + v + '</tspan></text>';
+  });
+  var dataPoly = dataPts.map(function (p) { return p[0].toFixed(1) + ',' + p[1].toFixed(1); }).join(' ');
+  var dots = dataPts.map(function (p) {
+    return '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="3.4" fill="rgb(var(--rgb-accent))" stroke="rgb(var(--rgb-white))" stroke-width="1.6"/>';
+  }).join('');
+  return '<svg class="tr-radar-svg" viewBox="0 0 280 236" width="280" height="236" role="img" aria-label="兵种属性五边形">' +
+    grid + axes +
+    '<polygon points="' + dataPoly + '" fill="rgba(var(--rgb-accent),.20)" stroke="rgb(var(--rgb-accent))" stroke-width="2" stroke-linejoin="round"/>' +
+    dots + labels + '</svg>';
+}
+function troopCardHtml(t) {
+  var a = t.attr || {};
+  var attrLine = TR_ATTR_KEYS.map(function (k) {
+    return k + ' ' + (a[k] != null ? a[k] : '—');
+  }).join(' · ');
+  return '<div class="tmini trmini glass" tabindex="0" role="button" onclick="openTroop(\'' + t.name + '\')" onkeydown="trkey(event,\'' + t.name + '\')">' +
+    '<div class="tmini-top">' + troopImgHtml(t, 'tmini-img') +
+      '<div class="tmini-side"><div class="tmini-name">' + esc(t.name) + ' <span class="qchip q-' + esc(t.quality) + '">' + esc(t.quality) + '</span>' +
+        (t.tag ? ' <span class="chip teal">' + esc(t.tag) + '</span>' : '') + '</div>' +
+        '<div class="tmini-meta">' + attrLine + '</div>' +
+        (t.desc ? '<div class="tmini-sum">' + esc(t.desc) + '</div>' : '') +
+      '</div>' +
+    '</div>' +
+  '</div>';
+}
+const TR_ATTR_LABELS = { '攻': '攻击', '防': '防御', '机': '移动', '行': '行动力', '距': '射程' };
+function troopDetailHtml(t) {
+  var a = t.attr || {};
+  var skills = (t.skills || []).map(function (s) {
+    return '<div class="tr-skill"><b>' + esc(s.name) + '</b>：' + linkTerms(s.effect) + '</div>';
+  }).join('');
+  var meta = [
+    t.unlock ? '解锁：' + esc(t.unlock) : '',
+    t.pronunciation ? '读作 ' + esc(t.pronunciation) : ''
+  ].filter(Boolean).join(' · ');
+  var maxNote = TR_ATTR_KEYS.map(function (k) { return k + ' ' + TR_ATTR_MAX[k]; }).join(' · ');
+  var bars = TR_ATTR_KEYS.map(function (k) {
+    var v = a[k] != null ? a[k] : 0;
+    var pct = Math.max(0, Math.min(100, Math.round(v / TR_ATTR_MAX[k] * 100)));
+    return '<div class="trb-row"><span class="trb-k"><b>' + k + '</b> ' + TR_ATTR_LABELS[k] + '</span>' +
+      '<div class="trb-bar"><i style="width:' + pct + '%"></i></div>' +
+      '<span class="trb-v">' + (a[k] != null ? a[k] : '—') + '</span></div>';
+  }).join('');
+  return '<div class="gdetail trm">' +
+    '<div class="trm-hero">' + troopImgHtml(t, 'trmod-img') +
+      '<div class="trmod-side">' +
+        '<div class="trm-title"><span class="trmod-name">' + esc(t.name) + '</span>' +
+          '<span class="qchip q-' + esc(t.quality) + '">' + esc(t.quality) + '</span>' +
+          (t.tag ? '<span class="chip teal">' + esc(t.tag) + '</span>' : '') + '</div>' +
+        (meta ? '<div class="tmeta">' + meta + '</div>' : '') +
+        (t.desc ? '<div class="trm-desc">' + esc(t.desc) + '</div>' : '') +
+      '</div>' +
+    '</div>' +
+    '<div class="trsec-t">属性</div>' +
+    '<div class="trm-attr-grid">' +
+      '<div class="trm-radar-card">' + troopRadarSvg(a) + '</div>' +
+      '<div class="trm-bars">' + bars + '</div>' +
+    '</div>' +
+    '<div class="trm-note">攻=兵种攻击 · 防=兵种防御 · 机=移动 · 行=行动力 · 距=射程（取兵种【属性】页五边形；图与条按全兵种最大值归一：' + maxNote + '）</div>' +
+    '<div class="trsec-t">技能</div>' +
+    '<div class="tr-skills">' + (skills || '<span class="sub">无技能数据</span>') + '</div>' +
+  '</div>';
+}
+function mechById(id) {
+  var r = null;
+  MECH.forEach(function (x) { if (x.id === id) r = x; });
+  return r;
+}
+function cleanMechRule(id) {
+  var r = mechById(id);
+  if (!r) return '';
+  return (r.rule || '')
+    .replace(/[。；]?\s*\d{4}-\d{2}-\d{2}[^。]*?(实证|截图|核对)[^。]*。?/g, '。')
+    .replace(/^[^：]*：/, '')
+    .replace(/。+$/, '')
+    .trim();
+}
+function trhelpList(items) {
+  return '<ul class="trhelp-list">' + items.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>';
+}
+function counterHelpHtml() {
+  var order = ['盾', '弓', '枪', '骑'];
+  var flow = '';
+  order.forEach(function (cat) {
+    flow += '<div class="ctr-node">' + CAT_LABEL[cat] + '</div><span class="ctr-arrow">克制 →</span>';
+  });
+  flow += '<div class="ctr-node">' + CAT_LABEL['盾'] + '</div>';
+  var traitItems = cleanMechRule('troop_traits').split('；').map(function (seg) {
+    var kv = seg.split('=');
+    if (kv.length < 2) return linkTerms(seg.trim());
+    var name = CAT_LABEL[kv[0].trim()] || kv[0].trim();
+    return '<b>' + name + '</b>：' + linkTerms(kv[1].trim().replace(/\//g, ' / '));
+  });
+  var bonusItems = cleanMechRule('same_troop_bonus').split(/；|——/).map(function (seg) { return linkTerms(seg.trim()); }).filter(Boolean);
+  var unlockItems = cleanMechRule('troop_unlock').split('；').map(function (seg) { return linkTerms(seg.trim()); }).filter(Boolean);
+  var aptItems = [linkTerms(cleanMechRule('aptitude_def'))];
+  return '<div class="gdetail">' +
+    '<div class="trm-title" style="margin-bottom:10px"><span class="trmod-name">兵种克制说明</span> <span class="chip teal">已核</span></div>' +
+    '<div class="ctrm-hero">' +
+      '<div class="ctr-flow">' + flow + '</div>' +
+      '<div class="ctr-sub"><span>循环克制：末位骑兵克回盾兵</span><span class="ctr-extra-inline">所有兵种均克制器械（器械被所有兵种克制）</span></div>' +
+    '</div>' +
+    '<div class="trhelp-grid">' +
+      '<div class="trhelp-card"><b>兵种特点</b>' + trhelpList(traitItems) + '</div>' +
+      '<div class="trhelp-card"><b>同兵种加成</b>' + trhelpList(bonusItems) + '</div>' +
+      '<div class="trhelp-card"><b>兵种进阶</b>' + trhelpList(unlockItems) + '</div>' +
+      '<div class="trhelp-card"><b>兵种适性</b>' + trhelpList(aptItems) + '</div>' +
+    '</div>' +
+  '</div>';
+}
+function openCounterHelp() {
+  modalOpenHtml(counterHelpHtml(), ['wide', 'tr-modal']);
+}
+function openTroop(name) {
+  var t = TRMAP[name];
+  if (!t) return;
+  modalOpenHtml(troopDetailHtml(t), ['wide', 'tr-modal']);
+}
+function trkey(e, name) {
+  if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openTroop(name); }
+}
+function troopsListHtml() {
+  var list = troopsFiltered();
+  if (!list.length) return '<div class="sub">没有匹配的兵种</div>';
+  var qi = { '凡': 0, '良': 1, '优': 2 };
+  var out = '';
+  CATS.forEach(function (cat) {
+    var inCat = list.filter(function (t) { return t.category === cat; });
+    if (!inCat.length) return;
+    inCat.sort(function (a, b) { return (qi[a.quality] || 0) - (qi[b.quality] || 0); });
+    out += '<div class="trsec"><div class="trsec-h"><b>' + CAT_LABEL[cat] + '</b>' +
+      '<span class="sub">' + inCat.length + ' 种 · 克制' + CAT_LABEL[COUNTER[cat]] + '（被' + CAT_LABEL[COUNTERED_BY[cat]] + '克制）</span></div>' +
+      '<div class="trgrid">' + inCat.map(troopCardHtml).join('') + '</div></div>';
+  });
+  return out;
+}
+function troopHasFilter() { return !!(trq.s.trim() || trq.cat !== '全部' || trq.quality !== '全部'); }
+function troopCountHtml() { return '显示 ' + troopsFiltered().length + ' / ' + TROOPS.length; }
+function updateTroopMeta() {
+  var c = document.getElementById('trCount');
+  if (c) c.textContent = troopCountHtml();
+  var b = document.getElementById('trClear');
+  if (b) b.style.display = troopHasFilter() ? '' : 'none';
+}
+function troopSegHtml(label, key, values, labelFn) {
+  return '<div class="seg"><span class="seg-label">' + label + '</span>' +
+    ['全部'].concat(values).map(function (x) {
+      return '<button class="' + (trq[key] === x ? 'active' : '') + '" onclick="setTroopFilter(\'' + key + '\',\'' + x + '\')">' + (labelFn ? labelFn(x) : x) + '</button>';
+    }).join('') + '</div>';
+}
+function renderTroops() {
+  document.getElementById('view-troops').innerHTML =
+    '<div class="panel glass"><h2>兵种 <span class="sub">四类 ' + TROOPS.length + ' 种 · 按枪兵 / 骑兵 / 盾兵 / 弓兵分类 · 点击卡片查看技能与属性</span></h2>' +
+      '<div class="tac-controls">' +
+        '<div class="tac-row">' +
+          '<div class="search-wrap"><span class="search-ico">🔍</span><input class="search" type="search" placeholder="搜兵种名 / tag / 技能…" value="' + esc(trq.s) + '" oninput="setTroopSearch(this.value)"></div>' +
+          '<span class="tac-count" id="trCount">' + troopCountHtml() + '</span>' +
+          '<button class="tac-clear" id="trClear" onclick="clearTroopFilter()" style="' + (troopHasFilter() ? '' : 'display:none') + '">清除筛选</button>' +
+        '</div>' +
+        '<div class="tac-row">' +
+          troopSegHtml('大类', 'cat', CATS, function (c) { return c === '全部' ? c : CAT_LABEL[c]; }) +
+          troopSegHtml('品质', 'quality', TR_QUALITIES) +
+          '<button class="trhelp-btn" onclick="openCounterHelp()">兵种克制说明</button>' +
+        '</div>' +
+      '</div>' +
+      '<div id="troopsList">' + troopsListHtml() + '</div>' +
+    '</div>';
+}
+function setTroopSearch(v) {
+  trq.s = v;
+  var el = document.getElementById('troopsList');
+  if (el) el.innerHTML = troopsListHtml();
+  updateTroopMeta();
+}
+function setTroopFilter(k, v) { trq[k] = v; renderTroops(); }
+function clearTroopFilter() { trq = { s: '', cat: '全部', quality: '全部' }; renderTroops(); }
+
+/* ---------- glossary view ---------- */
+const GL_CATS = ['属性', '兵种', '战法类型', '战斗机制', '控制与减益', '持续伤害', '输出与增益', '防护与治疗'];
+const GL_CAT_CLS = { '属性': 'gc-attr', '兵种': 'gc-troop', '战法类型': 'gc-type', '战斗机制': 'gc-mech', '输出与增益': 'gc-off', '防护与治疗': 'gc-prot', '控制与减益': 'gc-ctrl', '持续伤害': 'gc-dot' };
+const GL_CAT_TILE = { '属性': 'gl-c-attr', '兵种': 'gl-c-troop', '战法类型': 'gl-c-type', '战斗机制': 'gl-c-mech', '输出与增益': 'gl-c-off', '防护与治疗': 'gl-c-prot', '控制与减益': 'gl-c-ctrl', '持续伤害': 'gl-c-dot' };
+const GL_COLLATOR = (typeof Intl !== 'undefined' && Intl.Collator) ? new Intl.Collator('zh-CN') : null;
+const GLOSS_SORTED = GLOSS.slice().sort(function (a, b) {
+  if (GL_COLLATOR) return GL_COLLATOR.compare(a.term, b.term);
+  return a.term < b.term ? -1 : (a.term > b.term ? 1 : 0);
+});
+function termCat(t) { return t.category || '其他'; }
+function termCatChip(t) {
+  var c = termCat(t);
+  return '<span class="chip ' + (GL_CAT_CLS[c] || '') + '">' + esc(c) + '</span>';
+}
+function glossCats() {
+  var present = {};
+  GLOSS.forEach(function (t) { present[termCat(t)] = true; });
+  var out = GL_CATS.filter(function (c) { return present[c]; });
+  Object.keys(present).forEach(function (c) { if (out.indexOf(c) < 0) out.push(c); });
+  return out;
+}
+function termRelated(term) {
+  var out = { tactic: [], troop: [], general: [], special: [] };
+  TACS.forEach(function (t) {
+    if ([t.summary, t.effect_lv1, t.effect_lv10].join(' ').indexOf(term) >= 0) out.tactic.push(t.name);
+  });
+  TROOPS.forEach(function (t) {
+    var hay = [t.desc].concat((t.skills || []).map(function (k) { return k.effect; })).join(' ');
+    if (hay.indexOf(term) >= 0) out.troop.push(t.name);
+  });
+  GENS.forEach(function (g) {
+    var inn = g.innate || {};
+    var hay = [inn.effect_lv1, inn.effect_lv10, g.notes].concat((inn.options || []).map(function (o) { return o.effect; })).join(' ');
+    if (hay.indexOf(term) >= 0) out.general.push(g.name);
+  });
+  specialList().forEach(function (s) {
+    if ([s.effect, s.scope, s.note].join(' ').indexOf(term) >= 0) out.special.push(s.name);
+  });
+  return out;
+}
+function termRelSummary(term) {
+  var r = termRelated(term), parts = [];
+  if (r.tactic.length) parts.push('战法 ' + r.tactic.length);
+  if (r.troop.length) parts.push('兵种 ' + r.troop.length);
+  if (r.general.length) parts.push('武将 ' + r.general.length);
+  if (r.special.length) parts.push('特技 ' + r.special.length);
+  return parts.length ? '出现于 ' + parts.join(' · ') : '暂无关联条目';
+}
+function glossFiltered() {
+  var s = glq.s.trim().toLowerCase();
+  return GLOSS_SORTED.filter(function (t) {
+    if (glq.cat !== '全部' && termCat(t) !== glq.cat) return false;
+    if (!s) return true;
+    return (t.term + ' ' + t.meaning).toLowerCase().indexOf(s) >= 0;
+  });
+}
+function glossHasFilter() { return !!(glq.s.trim() || glq.cat !== '全部'); }
+function glossCountHtml() { return '显示 ' + glossFiltered().length + ' / ' + GLOSS.length; }
+function glossTileHtml(t, sizeCls) {
+  var name = t.term || '';
+  return '<div class="gl-tile ' + (GL_CAT_TILE[termCat(t)] || '') + (name.length >= 4 ? ' long' : '') + (sizeCls ? ' ' + sizeCls : '') + '" aria-hidden="true"><b>' + esc(name) + '</b></div>';
+}
+function glossCardHtml(t) {
+  return '<div class="glcard glass" tabindex="0" role="button" onclick="openTerm(\'' + t.term + '\')" onkeydown="glkey(event,\'' + t.term + '\')">' +
+    '<div class="tmini-top">' + glossTileHtml(t) +
+      '<div class="tmini-side">' +
+        '<div class="glcard-head"><b class="glcard-name">' + esc(t.term) + '</b>' + termCatChip(t) + (t.verified === false ? '<span class="chip amber">待核</span>' : '') + '</div>' +
+        '<div class="glcard-def">' + esc(t.meaning) + '</div>' +
+      '</div>' +
+    '</div>' +
+    '<div class="mm-foot"><span class="mm-foot-src">' + esc(termRelSummary(t.term)) + '</span><span class="glcard-more">详情 ›</span></div>' +
+  '</div>';
+}
+function glossListHtml() {
+  var list = glossFiltered();
+  if (!list.length) return '<div class="sub">没有匹配的术语</div>';
+  return list.map(glossCardHtml).join('');
+}
+function termRelHtml(term) {
+  var r = termRelated(term);
+  var groups = [
+    { k: '战法', key: 'tactic', list: r.tactic },
+    { k: '兵种', key: 'troop', list: r.troop },
+    { k: '武将', key: 'general', list: r.general },
+    { k: '特技', key: 'special', list: r.special }
+  ].filter(function (g) { return g.list.length; });
+  if (!groups.length) return '<div class="tr-skill">暂无关联条目</div>';
+  var limit = 8;
+  return groups.map(function (g) {
+    var many = g.list.length > limit;
+    return '<div class="glrel-group" data-total="' + g.list.length + '">' +
+      '<div class="glrel-head"><span class="glrel-k">' + g.k + '</span><span class="glrel-cnt">' + g.list.length + '</span>' +
+        (many ? '<button type="button" class="glrel-toggle" onclick="toggleTermRel(this)">展开全部 ' + g.list.length + ' 项</button>' : '') +
+      '</div>' +
+      '<div class="glrel-chips">' + g.list.map(function (n, i) {
+        return '<button type="button" class="fchip glrel-chip' + (many && i >= limit ? ' glrel-extra' : '') + '" data-k="' + g.key + '" data-n="' + esc(n) + '" onclick="openRelated(this)">' + esc(n) + '</button>';
+      }).join('') + '</div>' +
+    '</div>';
+  }).join('');
+}
+function toggleTermRel(btn) {
+  var g = btn.closest('.glrel-group');
+  if (!g) return;
+  var open = g.classList.toggle('open');
+  btn.textContent = open ? '收起' : '展开全部 ' + g.getAttribute('data-total') + ' 项';
+}
+function termSourceHtml(t) {
+  if (!t.source || t.source.indexOf('截图') >= 0) return '';
+  var body = esc(t.source);
+  if (t.source_url) body = '<a class="mm-link" href="' + esc(t.source_url) + '" target="_blank" rel="noopener noreferrer">' + body + '</a>';
+  return '<div class="trsec-t">来源</div><div class="tr-skills"><div class="tr-skill">' + body + '</div></div>';
+}
+function termDetailHtml(t) {
+  return '<div class="gdetail tdm">' +
+    '<div class="tdm-hero">' + glossTileHtml(t, 'gl-tile-lg') +
+      '<div class="tdm-side">' +
+        '<div class="tdm-title"><b>' + esc(t.term) + '</b>' + termCatChip(t) + (t.verified === false ? '<span class="chip amber">待核</span>' : '') + '</div>' +
+        '<div class="tdm-sum">' + linkTerms(t.meaning) + '</div>' +
+      '</div>' +
+    '</div>' +
+    '<div class="trsec-t">关联条目</div>' +
+    '<div class="tr-skills">' + termRelHtml(t.term) + '</div>' +
+    termSourceHtml(t) +
+  '</div>';
+}
+function openTerm(name) {
+  var t = GLMAP[name];
+  if (!t) return;
+  modalOpenHtml(termDetailHtml(t), ['wide', 'tdm-modal']);
+}
+function glkey(e, name) {
+  if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openTerm(name); }
+}
+function openSpecialByName(n) {
+  var list = specialList();
+  for (var i = 0; i < list.length; i++) if (list[i].name === n) { openSpecial(i); return; }
+}
+function openRelated(el) {
+  var k = el.getAttribute('data-k'), n = el.getAttribute('data-n');
+  if (k === 'tactic') openTactic(n);
+  else if (k === 'troop') openTroop(n);
+  else if (k === 'general') openGeneral(n);
+  else if (k === 'special') openSpecialByName(n);
+}
+function glossSegHtml() {
+  return '<div class="seg"><span class="seg-label">分类</span>' +
+    ['全部'].concat(glossCats()).map(function (c) {
+      return '<button class="' + (glq.cat === c ? 'active' : '') + '" onclick="setGlossFilter(\'cat\',\'' + c + '\')">' + c + '</button>';
+    }).join('') + '</div>';
+}
+function renderGlossary() {
+  document.getElementById('view-glossary').innerHTML =
+    '<div class="panel glass"><h2>术语 <span class="sub">' + GLOSS.length + ' 条 · 通用定义（与具体武将无关）· 点击卡片看详细说明</span></h2>' +
+      '<div class="tac-controls">' +
+        '<div class="tac-row">' +
+          '<div class="search-wrap"><span class="search-ico">🔍</span><input class="search" type="search" placeholder="搜术语 / 释义…" value="' + esc(glq.s) + '" oninput="setGlossSearch(this.value)"></div>' +
+          '<span class="tac-count" id="glCount">' + glossCountHtml() + '</span>' +
+          '<button class="tac-clear" id="glClear" onclick="clearGlossFilter()" style="' + (glossHasFilter() ? '' : 'display:none') + '">清除筛选</button>' +
+        '</div>' +
+        '<div class="tac-row">' + glossSegHtml() + '</div>' +
+      '</div>' +
+      '<div id="glossList" class="glgrid">' + glossListHtml() + '</div>' +
+    '</div>';
+}
+function updateGlossMeta() {
+  var c = document.getElementById('glCount');
+  if (c) c.textContent = glossCountHtml();
+  var b = document.getElementById('glClear');
+  if (b) b.style.display = glossHasFilter() ? '' : 'none';
+}
+function setGlossSearch(v) {
+  glq.s = v;
+  var el = document.getElementById('glossList');
+  if (el) el.innerHTML = glossListHtml();
+  updateGlossMeta();
+}
+function setGlossFilter(k, v) { glq[k] = v; renderGlossary(); }
+function clearGlossFilter() { glq = { s: '', cat: '全部' }; renderGlossary(); }
+
+/* ---------- mechanics / equipment views ---------- */
+const MECH_CATS = ['编队', '战斗', '兵种', '战法', '养成', '装备', '地图'];
+const MECH_CAT_DESC = {
+  '编队': '人数、将御值、沙盘与阵营加成',
+  '战斗': '行动顺序、移动与士气',
+  '兵种': '克制、特点、进阶与适性',
+  '战法': '类型、优先级、槽位与升级',
+  '养成': '品质、属性、等级与配将分工',
+  '装备': '装备槽位与特技',
+  '地图': '体力、初临、领地、营建与资源'
+};
+const MECH_CAT_CLS = { '编队': 'mm-c-team', '战斗': 'mm-c-battle', '兵种': 'mm-c-troop', '战法': 'mm-c-tactic', '养成': 'mm-c-grow', '装备': 'mm-c-equip', '地图': 'mm-c-map' };
+const MECH_VAL_LABEL = {
+  team_size: '每队人数', cost_init: '初始上限', cost_cap: '上限区间',
+  same_faction_bonus: '最高属性加成', board: '沙盘规格', turn_order: '判定顺序',
+  tactic_order: '结算判定', tactic_slots: '解锁等级', tactic_level: '等级范围',
+  level_troop_cap: '每级领兵上限增加', level_attr_points: '每 10 级获得属性点',
+  level_exp_cap: '生效等级', level_cap: '满级', equipment: '装备槽位',
+  early_protection: '保护时长', lord_mentor: '拜师亲密度', lord_strategy: '可选战略'
+};
+const MECH_VAL_UNIT = { same_faction_bonus: '%', level_attr_points: ' 点', level_exp_cap: ' 级', level_cap: ' 级', equipment: ' 个', early_protection: ' 小时', lord_mentor: ' 级' };
+const MECH_VAL_TEXT = { board: '6 v 6 · 六边形', turn_order: '前排优先 > 先攻 > 速度', tactic_order: '类型优先级 > 同类型从上到下', tactic_level: 'Lv1 → Lv10' };
+function mechCat(r) { return r.category || '其他'; }
+function mechTileHtml(r, sizeCls) {
+  var cat = mechCat(r);
+  return '<div class="mm-tile' + (sizeCls ? ' ' + sizeCls : '') + ' ' + (MECH_CAT_CLS[cat] || '') + '" aria-hidden="true"><b>' + esc(cat) + '</b></div>';
+}
+function mechStatusChip(r) {
+  return r.verified ? '' : '<span class="chip amber">待实测</span>';
+}
+function mechSegLinks(seg, r) {
+  return (r.source_links || []).filter(function (l) { return l && l.text && l.url && seg.indexOf(l.text) >= 0; });
+}
+function mechLinkifySegment(seg, r, stop) {
+  var html = esc(seg);
+  var links = mechSegLinks(seg, r).slice();
+  if (!links.length) return html;
+  links.sort(function (a, b) { return b.text.length - a.text.length; });
+  links.forEach(function (l) {
+    var t = esc(l.text);
+    var idx = html.indexOf(t);
+    if (idx < 0) return;
+    var a = '<a class="mm-link" href="' + esc(l.url) + '" target="_blank" rel="noopener noreferrer"' + (stop ? ' onclick="event.stopPropagation()" onkeydown="event.stopPropagation()"' : '') + '>' + t + '</a>';
+    html = html.slice(0, idx) + a + html.slice(idx + t.length);
+  });
+  return html;
+}
+function splitTopLevel(s) {
+  var out = [], cur = '', depth = 0;
+  for (var i = 0; i < s.length; i++) {
+    var ch = s.charAt(i);
+    if (ch === '（' || ch === '(') depth++;
+    else if (ch === '）' || ch === ')') depth = Math.max(0, depth - 1);
+    if ((ch === '；' || ch === '＋') && depth === 0) {
+      if (cur.trim()) out.push(cur.trim());
+      cur = '';
+    } else cur += ch;
+  }
+  if (cur.trim()) out.push(cur.trim());
+  return out;
+}
+function mechVisibleSources(r) {
+  return splitTopLevel(r.source || '').filter(function (s) { return s.indexOf('截图') < 0; });
+}
+function mechsFiltered() {
+  var s = mq.s.trim().toLowerCase();
+  return MECH.filter(function (r) {
+    if (mq.cat !== '全部' && mechCat(r) !== mq.cat) return false;
+    if (mq.status !== '全部' && (r.verified ? '已核' : '待实测') !== mq.status) return false;
+    if (s) {
+      var hay = [r.title || '', r.rule || '', r.brief || '', mechCat(r), mechVisibleSources(r).join(' '), r.id || ''].join(' ').toLowerCase();
+      if (hay.indexOf(s) < 0) return false;
+    }
+    return true;
+  });
+}
+function mechCardSourceHtml(r) {
+  var segs = mechVisibleSources(r);
+  if (!segs.length) return '<span class="mm-foot-src">暂无外部来源</span>';
+  var seg = segs[0];
+  for (var i = 0; i < segs.length; i++) {
+    if (mechSegLinks(segs[i], r).length) { seg = segs[i]; break; }
+  }
+  return '<span class="mm-foot-src">来源：' + mechLinkifySegment(seg, r, true) + '</span>';
+}
+function mechCardHtml(r) {
+  return '<div class="tmini mmini glass" tabindex="0" role="button" onclick="openMech(\'' + esc(r.id) + '\')" onkeydown="mkey(event,\'' + esc(r.id) + '\')">' +
+    '<div class="tmini-top">' + mechTileHtml(r) +
+      '<div class="tmini-side">' +
+        '<div class="mm-name-row"><span class="mm-name">' + esc(r.title || r.rule) + '</span>' + mechStatusChip(r) + '</div>' +
+        '<div class="tmini-sum">' + linkTerms(r.brief || r.rule) + '</div>' +
+      '</div>' +
+    '</div>' +
+    '<div class="mm-foot">' + mechCardSourceHtml(r) + '<span class="glcard-more">详情 ›</span></div>' +
+  '</div>';
+}
+const MECH_COLLATOR = (typeof Intl !== 'undefined' && Intl.Collator) ? new Intl.Collator('zh-CN') : null;
+function mechPyCompare(a, b) {
+  var t = a.title || a.rule || '', u = b.title || b.rule || '';
+  var d = MECH_COLLATOR ? MECH_COLLATOR.compare(t, u) : (t < u ? -1 : (t > u ? 1 : 0));
+  return d || (a.id < b.id ? -1 : (a.id > b.id ? 1 : 0));
+}
+function mechsListHtml() {
+  var list = mechsFiltered();
+  if (!list.length) return '<div class="sub">没有匹配的机制</div>';
+  return MECH_CATS.map(function (cat) {
+    var items = list.filter(function (r) { return mechCat(r) === cat; }).sort(mechPyCompare);
+    if (!items.length) return '';
+    return '<div class="trsec"><div class="trsec-h"><b>' + cat + '</b><span class="sub">' + items.length + ' 条 · ' + MECH_CAT_DESC[cat] + '</span></div>' +
+      '<div class="mgrid">' + items.map(mechCardHtml).join('') + '</div></div>';
+  }).join('');
+}
+function mechCounterHtml() {
+  var order = ['盾', '弓', '枪', '骑'];
+  var flow = '';
+  order.forEach(function (cat) {
+    flow += '<div class="ctr-node">' + CAT_LABEL[cat] + '</div><span class="ctr-arrow">克制 →</span>';
+  });
+  flow += '<div class="ctr-node">' + CAT_LABEL['盾'] + '</div>';
+  return '<div class="ctrm-hero">' +
+    '<div class="ctr-flow">' + flow + '</div>' +
+    '<div class="ctr-sub"><span>循环克制：末位骑兵克回盾兵</span><span class="ctr-extra-inline">器械被所有兵种克制</span></div>' +
+  '</div>';
+}
+function mechFormationHtml(v) {
+  var layout = v.layout || [];
+  var rows = layout.map(function (row) {
+    return '<div class="mm-form-row">' + row.map(function (name, i) {
+      return '<div class="mm-cell' + (i === row.length - 1 ? ' front' : '') + '">' + esc(name) + '</div>';
+    }).join('') + '</div>';
+  }).join('');
+  var front = (v.front || []).join(' / ');
+  var back = (v.back || []).join(' / ');
+  return '<div class="mm-form-wrap">' +
+    '<div class="mm-form">' +
+      '<div class="mm-form-hd"><span>后排（左列）</span><span>前排（右列）</span></div>' + rows +
+    '</div>' +
+    '<div class="mm-form-note">共 ' + ((v.columns || 2) * (v.rows || 3)) + ' 格六边形，上中下三行平齐交错排列。<br>前排：' + esc(front) + '<br>后排：' + esc(back) + '</div>' +
+  '</div>';
+}
+function mechBonusHtml(v) {
+  var keys = Object.keys(v);
+  var max = Math.max.apply(null, keys.map(function (k) { return Number(v[k]) || 0; })) || 1;
+  return '<div class="mm-vm">' + keys.map(function (k) {
+    var n = Number(v[k]) || 0;
+    var pct = Math.max(0, Math.min(100, Math.round(n / max * 100)));
+    return '<div class="trb-row"><span class="trb-k"><b>' + esc(k) + '</b> 适性</span>' +
+      '<div class="trb-bar"><i style="width:' + pct + '%"></i></div>' +
+      '<span class="trb-v">+' + n + '%</span></div>';
+  }).join('') + '</div>';
+}
+function mechPriorityHtml(v) {
+  return '<div class="ctrm-hero"><div class="ctr-flow">' +
+    v.map(function (x) { return '<div class="ctr-node">' + esc(x) + '</div>'; }).join('<span class="ctr-arrow">&gt;</span>') +
+    '</div><div class="ctr-sub"><span>从左到右优先级由高到低</span></div></div>';
+}
+function mechValueHtml(r) {
+  var v = r.value;
+  if (v == null || typeof v === 'boolean') return '';
+  if (r.id === 'counter' && typeof v === 'object') return mechCounterHtml();
+  if (r.id === 'formation_grid' && typeof v === 'object') return mechFormationHtml(v);
+  if (r.id === 'same_troop_bonus' && typeof v === 'object') return mechBonusHtml(v);
+  if (r.id === 'tactic_priority' && Array.isArray(v)) return mechPriorityHtml(v);
+  if (r.id === 'tactic_slots' && Array.isArray(v)) {
+    return '<div class="tr-skill"><b>' + MECH_VAL_LABEL[r.id] + '</b> ' + v.map(function (x) { return esc(String(x)) + ' 级'; }).join(' / ') + '</div>';
+  }
+  if (Array.isArray(v)) {
+    return '<div class="tr-skill"><b>' + (MECH_VAL_LABEL[r.id] || '取值') + '</b> ' + v.map(function (x) { return esc(String(x)); }).join(' / ') + '</div>';
+  }
+  if (typeof v === 'object') {
+    var rows = Object.keys(v).map(function (k) { return esc(k) + ' → ' + esc(String(v[k])); }).join('；');
+    return '<div class="tr-skill"><b>' + (MECH_VAL_LABEL[r.id] || '取值') + '</b> ' + rows + '</div>';
+  }
+  return '<div class="tr-skill"><b>' + (MECH_VAL_LABEL[r.id] || '取值') + '</b> ' + (MECH_VAL_TEXT[r.id] || esc(String(v)) + (MECH_VAL_UNIT[r.id] || '')) + '</div>';
+}
+function mechRuleText(r) {
+  var rule = r.rule || '';
+  var title = r.title || '';
+  if (title && rule.indexOf(title + '：') === 0) rule = rule.slice(title.length + 1);
+  return rule;
+}
+function mechRulePoints(s) {
+  var out = [], cur = '', depth = 0;
+  for (var i = 0; i < s.length; i++) {
+    var ch = s.charAt(i);
+    if (ch === '（' || ch === '(') depth++;
+    else if (ch === '）' || ch === ')') depth = Math.max(0, depth - 1);
+    if ((ch === '；' || ch === '。' || ch === ';') && depth === 0) {
+      if (cur.trim()) out.push(cur.trim());
+      cur = '';
+    } else cur += ch;
+  }
+  if (cur.trim()) out.push(cur.trim());
+  return out;
+}
+function mechRuleHtml(ruleText) {
+  var pts = mechRulePoints(ruleText);
+  if (pts.length > 1) {
+    return '<div class="tr-skill"><ul class="mm-points">' + pts.map(function (p) { return '<li>' + linkTerms(p) + '</li>'; }).join('') + '</ul></div>';
+  }
+  return '<div class="tr-skill">' + linkTerms(ruleText) + '</div>';
+}
+function mechDetailHtml(r) {
+  var sources = mechVisibleSources(r);
+  var valHtml = mechValueHtml(r);
+  var catDesc = MECH_CAT_DESC[mechCat(r)] || '';
+  var ruleText = mechRuleText(r);
+  var normRule = ruleText.replace(/\s+/g, '');
+  var normTitle = (r.title || '').replace(/\s+/g, '');
+  var showRule = !!(normRule && normRule !== normTitle);
+  return '<div class="gdetail mmd">' +
+    '<div class="trm-hero">' + mechTileHtml(r, 'mm-tile-lg') +
+      '<div class="trmod-side">' +
+        '<div class="trm-title"><span class="trmod-name">' + esc(r.title || '') + '</span>' + mechStatusChip(r) + '</div>' +
+        (catDesc ? '<div class="tmeta">' + esc(catDesc) + '</div>' : '') +
+      '</div>' +
+    '</div>' +
+    (r.verified ? '' : '<div class="tapp">内容来自二手攻略或推断，尚未实机确认，请以游戏内实测为准。</div>') +
+    (showRule ? '<div class="trsec-t">规则原文</div><div class="tr-skills">' + mechRuleHtml(ruleText) + '</div>' : '') +
+    (valHtml ? '<div class="trsec-t">参数与取值</div><div class="tr-skills">' + valHtml + '</div>' : '') +
+    (sources.length ? '<div class="trsec-t">来源与依据</div><div class="tr-skills">' + sources.map(function (s) { return '<div class="tr-skill">' + mechLinkifySegment(s, r) + '</div>'; }).join('') + '</div>' : '') +
+  '</div>';
+}
+function openMech(id) {
+  var r = MMAP[id];
+  if (!r) return;
+  modalOpenHtml(mechDetailHtml(r), ['wide', 'tr-modal']);
+}
+function mkey(e, id) {
+  if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openMech(id); }
+}
+function mechHasFilter() { return !!(mq.s.trim() || mq.cat !== '全部' || mq.status !== '全部'); }
+function mechCountHtml() { return '显示 ' + mechsFiltered().length + ' / ' + MECH.length; }
+function updateMechMeta() {
+  var c = document.getElementById('mechCount');
+  if (c) c.textContent = mechCountHtml();
+  var b = document.getElementById('mechClear');
+  if (b) b.style.display = mechHasFilter() ? '' : 'none';
+}
+function mechSegHtml(label, key, values) {
+  return '<div class="seg"><span class="seg-label">' + label + '</span>' +
+    ['全部'].concat(values).map(function (x) {
+      return '<button class="' + (mq[key] === x ? 'active' : '') + '" onclick="setMechFilter(\'' + key + '\',\'' + x + '\')">' + x + '</button>';
+    }).join('') + '</div>';
+}
+function renderMechanics() {
+  document.getElementById('view-mechanics').innerHTML =
+    '<div class="panel glass"><h2>机制 <span class="sub">' + MECH.length + ' 条 · ' + MECH_CATS.length + ' 类 · 点击卡片查看详情 · 标「待实测」=二手或推断</span></h2>' +
+      '<div class="tac-controls">' +
+        '<div class="tac-row">' +
+          '<div class="search-wrap"><span class="search-ico">🔍</span><input class="search" type="search" placeholder="搜机制名 / 规则 / 来源…" value="' + esc(mq.s) + '" oninput="setMechSearch(this.value)"></div>' +
+          '<span class="tac-count" id="mechCount">' + mechCountHtml() + '</span>' +
+          '<button class="tac-clear" id="mechClear" onclick="clearMechFilter()" style="' + (mechHasFilter() ? '' : 'display:none') + '">清除筛选</button>' +
+        '</div>' +
+        '<div class="tac-row">' +
+          mechSegHtml('分类', 'cat', MECH_CATS) +
+          mechSegHtml('状态', 'status', ['待实测']) +
+        '</div>' +
+      '</div>' +
+      '<div id="mechsList">' + mechsListHtml() + '</div>' +
+    '</div>';
+}
+function setMechSearch(v) {
+  mq.s = v;
+  var el = document.getElementById('mechsList');
+  if (el) el.innerHTML = mechsListHtml();
+  updateMechMeta();
+}
+function setMechFilter(k, v) { mq[k] = v; renderMechanics(); }
+function clearMechFilter() { mq = { s: '', cat: '全部', status: '全部' }; renderMechanics(); }
+
+/* ---------- guides view ---------- */
+const GD_CAT_DESC = {
+  '开荒': '落地到打地、首日与次日清单',
+  '配将': '开荒队与 S1 热门阵容',
+  '战法': '战法类型、优先级与选用',
+  '兵种': '克制、进阶与配队',
+  '养成': '品质、资源、抽卡与主公培养',
+  '战斗': '机制、站位与战报复盘',
+  '同盟': '同盟管理与打城节奏',
+  '避坑': '官方提示与玩家经验'
+};
+const GD_CAT_CLS = { '开荒': 'gd-c-kaihuang', '配将': 'gd-c-peijiang', '战法': 'gd-c-zhanfa', '兵种': 'gd-c-bingzhong', '养成': 'gd-c-yangcheng', '战斗': 'gd-c-zhandou', '同盟': 'gd-c-tongmeng', '避坑': 'gd-c-bikeng' };
+const GD_CATS = (GUIDES_DATA.categories || []).filter(function (c) {
+  return GUIDES.some(function (g) { return g.category === c; });
+});
+function gdCat(g) { return g.category || '其他'; }
+function gdTier(g) { return g.tier || '官方'; }
+function guidePyCompare(a, b) {
+  var t = a.title || '', u = b.title || '';
+  var d = PY_COLL ? PY_COLL.compare(t, u) : (t < u ? -1 : (t > u ? 1 : 0));
+  return d || (a.id < b.id ? -1 : (a.id > b.id ? 1 : 0));
+}
+function gdTileHtml(g, sizeCls) {
+  var cat = gdCat(g);
+  return '<div class="mm-tile' + (sizeCls ? ' ' + sizeCls : '') + ' ' + (GD_CAT_CLS[cat] || '') + '" aria-hidden="true"><b>' + esc(cat) + '</b></div>';
+}
+function gdTierChip(g) {
+  var t = gdTier(g);
+  return '<span class="chip' + (t === '官方' ? ' teal' : '') + '">' + esc(t) + '</span>';
+}
+function guidesFiltered() {
+  var s = gdq.s.trim().toLowerCase();
+  return GUIDES.filter(function (g) {
+    if (gdq.cat !== '全部' && gdCat(g) !== gdq.cat) return false;
+    if (gdq.tier !== '全部' && gdTier(g) !== gdq.tier) return false;
+    if (s) {
+      var hay = [g.title || '', g.summary || '', (g.points || []).join(' '), (g.tags || []).join(' '), gdCat(g), gdTier(g), g.source || '', g.author || ''].join(' ').toLowerCase();
+      if (hay.indexOf(s) < 0) return false;
+    }
+    return true;
+  });
+}
+function guideCardHtml(g) {
+  var title = g.title || '';
+  var tailLen = /[）】》」』”’]/.test(title.slice(-1)) ? 2 : 1;
+  var head = title.slice(0, Math.max(0, title.length - tailLen));
+  var tail = title.slice(Math.max(0, title.length - tailLen));
+  return '<div class="tmini mmini glass gd-card" tabindex="0" role="button" onclick="openGuide(\'' + esc(g.id) + '\')" onkeydown="gdkey(event,\'' + esc(g.id) + '\')">' +
+    '<div class="tmini-top">' + gdTileHtml(g) +
+      '<div class="tmini-side">' +
+        '<div class="mm-name-row gd-name-row"><span class="mm-name">' + esc(head) + '</span><span class="gd-tail"><span class="mm-name">' + esc(tail) + '</span>' + gdTierChip(g) + '</span></div>' +
+        '<div class="tmini-sum">' + linkTerms(g.summary || '') + '</div>' +
+      '</div>' +
+    '</div>' +
+    '<div class="mm-foot"><span class="mm-foot-src">来源：<a class="mm-link" href="' + esc(g.url) + '" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" onkeydown="event.stopPropagation()">' + esc(g.source || '') + '</a>' + (g.date ? ' · ' + esc(g.date) : '') + '</span><span class="glcard-more">详情 ›</span></div>' +
+  '</div>';
+}
+function guidesListHtml() {
+  var list = guidesFiltered();
+  if (!list.length) return '<div class="sub">没有匹配的攻略</div>';
+  var cats = GD_CATS.slice();
+  list.forEach(function (g) { if (cats.indexOf(gdCat(g)) < 0) cats.push(gdCat(g)); });
+  return cats.map(function (cat) {
+    var items = list.filter(function (g) { return gdCat(g) === cat; }).sort(guidePyCompare);
+    if (!items.length) return '';
+    var desc = GD_CAT_DESC[cat] || '';
+    return '<div class="trsec"><div class="trsec-h"><b>' + esc(cat) + '</b><span class="sub">' + items.length + ' 篇' + (desc ? ' · ' + esc(desc) : '') + '</span></div>' +
+      '<div class="gdgrid">' + items.map(guideCardHtml).join('') + '</div></div>';
+  }).join('');
+}
+function guideDetailHtml(g) {
+  var cat = gdCat(g);
+  var catDesc = GD_CAT_DESC[cat] || '';
+  var pts = (g.points || []).map(function (p) { return '<li>' + linkTerms(p) + '</li>'; }).join('');
+  var tags = (g.tags || []).map(function (t) { return '<span class="chip">' + esc(t) + '</span>'; }).join('');
+  return '<div class="gdetail gdd">' +
+    '<div class="trm-hero">' + gdTileHtml(g, 'mm-tile-lg') +
+      '<div class="trmod-side">' +
+        '<div class="trm-title"><span class="trmod-name">' + esc(g.title) + '</span>' + gdTierChip(g) + '</div>' +
+        '<div class="tmeta">' + esc(cat) + (catDesc ? ' · ' + esc(catDesc) : '') + (g.date ? ' · ' + esc(g.date) : '') + '</div>' +
+        (g.author ? '<div class="tmeta">作者/发布：' + esc(g.author) + '</div>' : '') +
+      '</div>' +
+    '</div>' +
+    '<div class="trsec-t">总结</div><div class="tr-skills"><div class="tr-skill">' + linkTerms(g.summary || '') + '</div></div>' +
+    (pts ? '<div class="trsec-t">要点</div><div class="tr-skills"><div class="tr-skill"><ul class="gd-pts">' + pts + '</ul></div></div>' : '') +
+    (tags ? '<div class="trsec-t">标签</div><div class="gd-tagrow">' + tags + '</div>' : '') +
+    (g.note ? '<div class="trsec-t">提醒</div><div class="tr-skills"><div class="tr-skill">' + linkTerms(g.note) + '</div></div>' : '') +
+    '<div class="trsec-t">来源</div><div class="tr-skills"><div class="tr-skill">' +
+      '<b>' + esc(g.source || '') + '</b>' + (g.date ? ' · ' + esc(g.date) : '') +
+      '<br><a class="mm-link" href="' + esc(g.url) + '" target="_blank" rel="noopener noreferrer">查看原攻略</a>' +
+    '</div></div></div>' +
+  '</div>';
+}
+function openGuide(id) {
+  var g = GDMAP[id];
+  if (!g) return;
+  modalOpenHtml(guideDetailHtml(g), ['wide', 'tr-modal']);
+}
+function gdkey(e, id) {
+  if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openGuide(id); }
+}
+function guideHasFilter() { return !!(gdq.s.trim() || gdq.cat !== '全部' || gdq.tier !== '全部'); }
+function guideCountHtml() { return '显示 ' + guidesFiltered().length + ' / ' + GUIDES.length; }
+function updateGuideMeta() {
+  var c = document.getElementById('guideCount');
+  if (c) c.textContent = guideCountHtml();
+  var b = document.getElementById('guideClear');
+  if (b) b.style.display = guideHasFilter() ? '' : 'none';
+}
+function guideSegHtml(label, key, values) {
+  return '<div class="seg"><span class="seg-label">' + label + '</span>' +
+    ['全部'].concat(values).map(function (x) {
+      return '<button class="' + (gdq[key] === x ? 'active' : '') + '" onclick="setGuideFilter(\'' + key + '\',\'' + x + '\')">' + x + '</button>';
+    }).join('') + '</div>';
+}
+function renderGuides() {
+  document.getElementById('view-guides').innerHTML =
+    '<div class="panel glass"><h2>攻略 <span class="sub">' + GUIDES.length + ' 篇 · ' + GD_CATS.length + ' 类 · 类内按拼音排序 · 官方与 TapTap 玩家整理 · 只存总结与链接 · 点击卡片看详情</span></h2>' +
+      '<div class="tac-controls">' +
+        '<div class="tac-row">' +
+          '<div class="search-wrap"><span class="search-ico">🔍</span><input class="search" type="search" placeholder="搜攻略标题 / 要点 / 标签 / 来源…" value="' + esc(gdq.s) + '" oninput="setGuideSearch(this.value)"></div>' +
+          '<span class="tac-count" id="guideCount">' + guideCountHtml() + '</span>' +
+          '<button class="tac-clear" id="guideClear" onclick="clearGuideFilter()" style="' + (guideHasFilter() ? '' : 'display:none') + '">清除筛选</button>' +
+        '</div>' +
+        '<div class="tac-row">' +
+          guideSegHtml('分类', 'cat', GD_CATS) +
+          guideSegHtml('来源', 'tier', ['官方', '玩家']) +
+        '</div>' +
+      '</div>' +
+      '<div id="guidesList">' + guidesListHtml() + '</div>' +
+    '</div>';
+}
+function setGuideSearch(v) {
+  gdq.s = v;
+  var el = document.getElementById('guidesList');
+  if (el) el.innerHTML = guidesListHtml();
+  updateGuideMeta();
+}
+function setGuideFilter(k, v) { gdq[k] = v; renderGuides(); }
+function clearGuideFilter() { gdq = { s: '', cat: '全部', tier: '全部' }; renderGuides(); }
+function specialList() {
+  var eq = EQUIP || {};
+  return (eq.specials || []).map(function (x) {
+    return typeof x === 'string' ? { name: x } : x;
+  });
+}
+function specialAvatar(s, size) {
+  var name = (s && s.name) || '';
+  var ratio = name.length >= 4 ? 0.2 : name.length === 3 ? 0.25 : 0.3;
+  var st = 'width:' + size + 'px;height:' + size + 'px;--fs:' + Math.round(size * ratio) + 'px;';
+  return '<div class="tav tav-ming" style="' + st + '">' + esc(name) + '</div>';
+}
+function specialDetailHtml(s) {
+  var facts = (s.max ? '<div class="tr-skill"><b>上限</b> ' + esc(s.max) + '</div>' : '') +
+    (s.scope ? '<div class="tr-skill"><b>生效范围</b> ' + linkTerms(s.scope) + '</div>' : '');
+  return '<div class="gdetail tdm">' +
+    '<div class="tdm-hero">' +
+      specialAvatar(s, 96) +
+      '<div class="tdm-side">' +
+        '<div class="tdm-title"><b>' + esc(s.name) + '</b></div>' +
+        (s.effect ? '<div class="tdm-sum">' + linkTerms(s.effect) + '</div>' : '') +
+      '</div>' +
+    '</div>' +
+    (facts ? '<div class="trsec-t">详情</div><div class="tr-skills">' + facts + '</div>' : '') +
+    (s.note ? '<div class="trsec-t">备注</div><div class="tr-skills"><div class="tr-skill">' + linkTerms(s.note) + '</div></div>' : '') +
+  '</div>';
+}
+function openSpecial(i) {
+  var s = specialList()[i];
+  if (!s) return;
+  modalOpenHtml(specialDetailHtml(s), ['wide', 'tdm-modal']);
+}
+function spkey(e, i) {
+  if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openSpecial(i); }
+}
+function specialsFiltered() {
+  var s = eqq.s.trim().toLowerCase();
+  return specialList().filter(function (x) {
+    if (!s) return true;
+    return [x.name, x.effect, x.max, x.scope, x.note].join(' ').toLowerCase().indexOf(s) >= 0;
+  });
+}
+function specialCardsHtml() {
+  var list = specialsFiltered();
+  if (!list.length) return '<div class="sub">没有匹配的特技</div>';
+  var all = specialList();
+  return list.map(function (s) {
+    var i = all.indexOf(s);
+    return '<div class="eqcard glass" tabindex="0" role="button" onclick="openSpecial(' + i + ')" onkeydown="spkey(event,' + i + ')">' +
+      '<div class="tmini-top">' + specialAvatar(s, 96) +
+        '<div class="tmini-side">' +
+          '<div class="tmini-name">' + esc(s.name) + '</div>' +
+          (s.effect ? '<div class="tmini-sum">' + linkTerms(s.effect) + '</div>' : '') +
+          (s.max ? '<div class="tmini-meta">上限 ' + esc(s.max) + '</div>' : '') +
+        '</div>' +
+      '</div>' +
+    '</div>';
+  }).join('');
+}
+function eqCountHtml() { return '显示 ' + specialsFiltered().length + ' / ' + specialList().length; }
+function updateEqMeta() {
+  var c = document.getElementById('eqCount');
+  if (c) c.textContent = eqCountHtml();
+  var b = document.getElementById('eqClear');
+  if (b) b.style.display = eqq.s.trim() ? '' : 'none';
+}
+function setSpecialSearch(v) {
+  eqq.s = v;
+  var el = document.getElementById('specialList');
+  if (el) el.innerHTML = specialCardsHtml();
+  updateEqMeta();
+}
+function clearSpecialFilter() { eqq = { s: '' }; renderEquipment(); }
+function renderEquipment() {
+  var total = specialList().length;
+  document.getElementById('view-equipment').innerHTML =
+    '<div class="panel glass"><h2>装备 · 特技 <span class="sub">共 ' + total + ' 个 · 点击卡片看具体效果</span></h2>' +
+      '<div class="toolbar">' +
+        '<div class="search-wrap"><span class="search-ico">🔍</span><input class="search" type="search" placeholder="搜特技名 / 效果…" value="' + esc(eqq.s) + '" oninput="setSpecialSearch(this.value)"></div>' +
+        '<span class="tac-count" id="eqCount">' + eqCountHtml() + '</span>' +
+        '<button class="tac-clear" id="eqClear" onclick="clearSpecialFilter()" style="' + (eqq.s.trim() ? '' : 'display:none') + '">清除筛选</button>' +
+      '</div>' +
+      '<div id="specialList" class="eqgrid">' + (total ? specialCardsHtml() : '<div class="sub">暂无特技，获得后补录</div>') + '</div>' +
+    '</div>';
+}
+
+/* ---------- shell ---------- */
+function applyViewNav() {
+  var v = (location.hash || '#team').slice(1);
+  var cur = VIEWS.indexOf(v) >= 0 ? v : 'team';
+  VIEWS.forEach(function (x) {
+    var el = document.getElementById('view-' + x);
+    if (el) el.classList.toggle('active', x === cur);
+  });
+  var btns = document.querySelectorAll('#nav button');
+  for (var i = 0; i < btns.length; i++) btns[i].classList.toggle('active', btns[i].getAttribute('data-view') === cur);
+}
+function renderAll() {
+  renderTeam();
+  renderGenerals();
+  renderTactics();
+  renderTroops();
+  renderGlossary();
+  renderMechanics();
+  renderGuides();
+  renderEquipment();
+  applyViewNav();
+}
+
+function showTermTip(el) {
+  var term = el.getAttribute('data-t');
+  var t = GLMAP[term];
+  if (!t) return;
+  var tip = document.getElementById('termTip');
+  tip.innerHTML = '<b>' + esc(term) + '</b>' + esc(t.meaning);
+  tip.classList.remove('hidden');
+  var r = el.getBoundingClientRect();
+  var tw = tip.offsetWidth, th = tip.offsetHeight;
+  var x = r.left + r.width / 2 - tw / 2;
+  x = Math.max(8, Math.min(window.innerWidth - tw - 8, x));
+  var y = r.top - th - 8;
+  if (y < 8) y = r.bottom + 8;
+  tip.style.left = x + 'px';
+  tip.style.top = y + 'px';
+}
+function hideTermTip() {
+  var tip = document.getElementById('termTip');
+  if (tip) tip.classList.add('hidden');
+}
+document.addEventListener('mouseover', function (e) {
+  var t = e.target.closest ? e.target.closest('.term') : null;
+  if (t) showTermTip(t);
+});
+document.addEventListener('mouseout', function (e) {
+  var t = e.target.closest ? e.target.closest('.term') : null;
+  if (t) hideTermTip();
+});
+window.addEventListener('scroll', hideTermTip, true);
+document.addEventListener('click', function (e) {
+  var t = e.target.closest ? e.target.closest('.term') : null;
+  if (t) { showTermTip(t); return; }
+  hideTermTip();
+});
+document.addEventListener('keydown', function (e) {
+  if (e.key === 'Escape') { hideTermTip(); closeModal(); }
+});
+window.addEventListener('hashchange', applyViewNav);
+
+renderAll();
+</script>
+</body>
+</html>

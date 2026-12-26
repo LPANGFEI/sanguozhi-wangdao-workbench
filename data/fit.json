@@ -1,0 +1,154 @@
+{
+  "updated_at": "2026-12-27",
+  "note": "武将 ↔ 可学战法契合表。pinned=已确认推荐（置顶）；inferred=AI 读武将机制/面板与战法全文推断，未经实测，仅供参照。",
+  "source_policy": "pinned > inferred",
+  "generals": {
+    "赵云": {
+      "pinned": [
+        { "tactic": "兵贵神速", "reason": "环绕+每移动1格叠全属性，与云龙七现移动引擎直接联动", "source": "已确认推荐" },
+        { "tactic": "驱侵敌后", "reason": "每移动2格概率兵刃（后阵再打一次），补移动触发输出", "source": "已确认推荐" }
+      ],
+      "inferred": [
+        { "tactic": "游击", "reason": "环绕+每移动3格兵刃并回血，同为移动触发，可作备选", "confidence": "中" },
+        { "tactic": "百战之师", "reason": "被动全属性+34，泛用强化", "confidence": "中" },
+        { "tactic": "横扫千军", "reason": "主动全体兵刃172%，补爆发面", "confidence": "中" }
+      ]
+    },
+    "乐进": {
+      "pinned": [],
+      "inferred": [
+        { "tactic": "成竹在胸", "reason": "自带先登之志是55%主动核心，提升主动战法发动率直接增益", "confidence": "高" },
+        { "tactic": "无坚不摧", "reason": "主动群2兵刃200%+减属性，配合主动输出定位", "confidence": "中" },
+        { "tactic": "百战之师", "reason": "被动全属性+34", "confidence": "中" }
+      ]
+    },
+    "甄氏": {
+      "pinned": [
+        { "tactic": "急袭之书", "reason": "骑兵专属兵书（需我军全体骑兵才可发动）：前3回合全军会心与武力、速度提升，适合全骑队", "source": "已确认推荐" },
+        { "tactic": "规谏", "reason": "指挥治疗+抵御，与玉肌花貌的护盾/治疗定位一致", "source": "已确认推荐" }
+      ],
+      "inferred": [
+        { "tactic": "步步为营", "reason": "指挥移动后群体治疗受智力，补充奶量", "confidence": "中" },
+        { "tactic": "百战之师", "reason": "全属性+34，智力抬高护盾/治疗倍率", "confidence": "中" },
+        { "tactic": "扶危救困", "reason": "主动治疗+护盾，补充奶盾", "confidence": "中" }
+      ]
+    },
+    "曹仁": {
+      "pinned": [
+        { "tactic": "百战之师", "reason": "被动全属性+34，统率收益高", "source": "已确认推荐" },
+        { "tactic": "以牙还牙", "reason": "被动受普攻反击40%兵刃，嘲讽坦挨打反伤", "source": "已确认推荐" }
+      ],
+      "inferred": [
+        { "tactic": "驰援", "reason": "主动援护2人+统率45，承伤保队", "confidence": "高" },
+        { "tactic": "怒骂恫吓", "reason": "主动群伤+挑衅，补群嘲控制", "confidence": "中" },
+        { "tactic": "严法典刑", "reason": "指挥全体+武智22，辅助增益", "confidence": "中" }
+      ]
+    },
+    "许褚": {
+      "pinned": [],
+      "inferred": [
+        { "tactic": "以牙还牙", "reason": "被动反击40%，前阵锁定挨打反伤", "confidence": "中" },
+        { "tactic": "刚勇", "reason": "被动普攻溅射56%，配普攻体系", "confidence": "中" },
+        { "tactic": "百战之师", "reason": "全属性+34，武力成长2.61全队最高", "confidence": "高" }
+      ]
+    },
+    "徐晃": {
+      "pinned": [],
+      "inferred": [
+        { "tactic": "兵贵神速", "reason": "环绕+移动叠全属性，与长驱直入移动引擎同系", "confidence": "高" },
+        { "tactic": "游击", "reason": "环绕+每移动3格兵刃回血，另一个移动触发源", "confidence": "中" },
+        { "tactic": "驱侵敌后", "reason": "每移动2格兵刃，补移动触发", "confidence": "中" }
+      ]
+    },
+    "李儒": {
+      "pinned": [],
+      "inferred": [
+        { "tactic": "鸩攻", "reason": "施加中毒+敌已中毒再打70%谋略并续毒，毒系联动", "confidence": "高" },
+        { "tactic": "烈火计", "reason": "群体燃烧DOT，与中毒系双持续伤害", "confidence": "中" },
+        { "tactic": "挫其心志", "reason": "谋略+力竭，延续控制定位", "confidence": "中" }
+      ]
+    },
+    "主公": {
+      "pinned": [
+        { "tactic": "以力破巧", "reason": "主动兵刃144%+计穷，控打一体", "source": "已确认推荐" },
+        { "tactic": "击其惰归", "reason": "主动兵刃132%+震慑，补控", "source": "已确认推荐" }
+      ],
+      "inferred": [
+        { "tactic": "百战之师", "reason": "全属性+34，六维均高收益最大", "confidence": "高" },
+        { "tactic": "无坚不摧", "reason": "主动群2兵刃200%+破属性，配合主动输出", "confidence": "中" },
+        { "tactic": "横扫千军", "reason": "主动全体兵刃172%，主将位爆发", "confidence": "中" }
+      ]
+    },
+    "郭嘉": {
+      "pinned": [
+        { "tactic": "严法典刑", "reason": "指挥全体+武智22，增幅主将输出", "source": "已确认推荐" },
+        { "tactic": "扶危救困", "reason": "主动治疗+护盾，保主将", "source": "已确认推荐" }
+      ],
+      "inferred": [
+        { "tactic": "百战之师", "reason": "全属性+34，智力抬高十胜十败概率与治疗", "confidence": "高" },
+        { "tactic": "步步为营", "reason": "指挥移动后治疗2人受智力", "confidence": "中" },
+        { "tactic": "规谏", "reason": "指挥治疗+抵御，保主将链", "confidence": "中" }
+      ]
+    },
+    "周瑜": {
+      "pinned": [
+        { "tactic": "烈火计", "reason": "主动谋略+燃烧，主将焚焰照云可引爆燃烧", "source": "已确认推荐" },
+        { "tactic": "一叶障目", "reason": "谋略群2+扰乱，补控制", "source": "已确认推荐" }
+      ],
+      "inferred": [
+        { "tactic": "鸩攻", "reason": "施加中毒并续毒，主将可引爆中毒", "confidence": "高" },
+        { "tactic": "激流", "reason": "谋略浸伤+降智统，配合敌智降低", "confidence": "中" },
+        { "tactic": "百战之师", "reason": "全属性+34，智力122全队最高", "confidence": "中" }
+      ]
+    },
+    "孙坚": {
+      "pinned": [
+        { "tactic": "力慑三军", "reason": "准备1回合全体创伤+减武智，前排半肉输出", "source": "已确认推荐" },
+        { "tactic": "横扫千军", "reason": "准备1全体兵刃172%，补AOE", "source": "已确认推荐" }
+      ],
+      "inferred": [
+        { "tactic": "百战之师", "reason": "全属性+34，武统双高", "confidence": "中" },
+        { "tactic": "无坚不摧", "reason": "主动群2兵刃200%+破属性", "confidence": "中" },
+        { "tactic": "以牙还牙", "reason": "被动反击40%，前阵近战反伤", "confidence": "中" }
+      ]
+    },
+    "诸葛瑾": {
+      "pinned": [
+        { "tactic": "哀兵必胜", "reason": "指挥全体+武智20（倒下加60），辅助增益", "source": "已确认推荐" },
+        { "tactic": "步步为营", "reason": "指挥移动后治疗2人受智力", "source": "已确认推荐" }
+      ],
+      "inferred": [
+        { "tactic": "扶危救困", "reason": "主动治疗+护盾", "confidence": "中" },
+        { "tactic": "严法典刑", "reason": "指挥全体+武智22", "confidence": "中" },
+        { "tactic": "百战之师", "reason": "全属性+34，智力抬高护盾值", "confidence": "中" }
+      ]
+    },
+    "马腾": {
+      "pinned": [
+        { "tactic": "左右进剑", "reason": "主动连击（多一次普攻）+兵刃增伤，追击体系发动机", "source": "已确认推荐" },
+        { "tactic": "穷追不舍", "reason": "追击兵刃160%，配合普攻/连击", "source": "已确认推荐" }
+      ],
+      "inferred": [
+        { "tactic": "刚勇", "reason": "被动普攻横扫56%，配合追击普攻体系", "confidence": "中" },
+        { "tactic": "百战之师", "reason": "全属性+34，武力/速度收益", "confidence": "中" },
+        { "tactic": "无坚不摧", "reason": "主动群2兵刃200%+破属性", "confidence": "中" }
+      ]
+    },
+    "徐庶": {
+      "pinned": [],
+      "inferred": [
+        { "tactic": "擒贼擒王", "reason": "追击谋略120%+打主将额外60%，同谋略追击", "confidence": "高" },
+        { "tactic": "百战之师", "reason": "全属性+34，智力115次高", "confidence": "中" },
+        { "tactic": "一叶障目", "reason": "谋略群2+扰乱，谋略弓体系", "confidence": "中" }
+      ]
+    },
+    "孟获": {
+      "pinned": [],
+      "inferred": [
+        { "tactic": "百战之师", "reason": "被动全属性+34，武力/统率双收益并抬高自带「受武力影响」的叠发动率", "confidence": "高" },
+        { "tactic": "以牙还牙", "reason": "被动受普攻反击40%兵刃，盾优前阵承伤反伤", "confidence": "中" },
+        { "tactic": "无坚不摧", "reason": "主动群2兵刃200%+破属性，自带为被动不占主动槽，补群伤", "confidence": "中" }
+      ]
+    }
+  }
+}
