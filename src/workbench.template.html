@@ -620,6 +620,26 @@ function lordSpecOption(name) {
   for (var i = 0; i < opts.length; i++) if (opts[i].name === name) return opts[i];
   return null;
 }
+function lordPanelOf(name, specName) {
+  if (name !== '主公') return null;
+  return lordSpecOption(specName || draft.lord_specialty);
+}
+function effCostOf(name, specName) {
+  var o = lordPanelOf(name, specName);
+  return (o && o.cost != null) ? o.cost : ((GMAP[name] && GMAP[name].cost) || 0);
+}
+function effTagsOf(name, specName) {
+  var o = lordPanelOf(name, specName);
+  if (o && o.tags && o.tags.length) return o.tags;
+  var g = GMAP[name];
+  return (g && g.tags) || [];
+}
+function effStatsOf(name, specName) {
+  var o = lordPanelOf(name, specName);
+  if (o && o.stats) return o.stats;
+  var g = GMAP[name];
+  return (g && g.stats) || {};
+}
 function specialMap() {
   var m = {};
   specialList().forEach(function (s) { if (s && s.name) m[s.name] = s; });
@@ -806,7 +826,7 @@ function innateTypeOf(name) {
 function innateEffectText(name) {
   if (name === '主公') {
     var o = lordSpecOption(draft.lord_specialty);
-    return { name: o ? o.name : draft.lord_specialty, type: o ? (o.type || '') : '', effect: o ? (o.effect || '') : '' };
+    return { name: o ? o.name : draft.lord_specialty, type: o ? (o.type || '') : '', effect: o ? (o.effect_lv10 || o.effect || '') : '' };
   }
   var inn = (GMAP[name] && GMAP[name].innate) || {};
   return { name: inn.name || '—', type: inn.type || '', effect: inn.effect_lv10 || inn.effect_lv1 || '' };
@@ -971,15 +991,15 @@ function pkGeneralList() {
   var list = GEN_SORTED.filter(function (g) {
     if (!s) return true;
     var fac = factionShort(g.faction);
-    return [g.name, fac, (g.tags || []).join(' '), innateNameOf(g.name)].join(' ').toLowerCase().indexOf(s) >= 0;
+    return [g.name, fac, effTagsOf(g.name).join(' '), innateNameOf(g.name)].join(' ').toLowerCase().indexOf(s) >= 0;
   });
   if (!list.length) return '<div class="sub">没有匹配的武将</div>';
   return '<div class="pk-grid">' + list.map(function (g) {
     var inTeam = draftNames().indexOf(g.name) >= 0;
     var aptTxt = CATS.map(function (c) { return c + aptOf(g.name, c); }).join(' ');
     return '<button class="pk-item' + (g.name === cur ? ' cur' : '') + '" onclick="pickGeneral(\'' + esc(g.name) + '\')">' + avatar(g.name, 34) +
-      '<span><span class="pk-n">' + esc(g.name) + '</span> <span class="chip ' + (FACT_CLASS[factionShort(g.faction)] || '') + '">' + esc(factionShort(g.faction)) + '</span> <span class="chip">' + g.cost + '御</span>' +
-      '<br><span class="pk-d">' + aptTxt + ((g.tags || []).length ? ' · ' + esc((g.tags || []).join('/')) : '') + '</span></span>' +
+      '<span><span class="pk-n">' + esc(g.name) + '</span> <span class="chip ' + (FACT_CLASS[factionShort(g.faction)] || '') + '">' + esc(factionShort(g.faction)) + '</span> <span class="chip">' + effCostOf(g.name) + '御</span>' +
+      '<br><span class="pk-d">' + aptTxt + (effTagsOf(g.name).length ? ' · ' + esc(effTagsOf(g.name).join('/')) : '') + '</span></span>' +
       '<span class="pk-go">' + (g.name === cur ? '当前' : inTeam ? '已在队' : '选用') + '</span></button>';
   }).join('') + '</div>';
 }
@@ -1077,7 +1097,7 @@ function validateDraft() {
   var members = draftNames();
   var checks = [];
   function add(kind, text, note) { checks.push({ kind: kind, text: text, note: note || '' }); }
-  var cost = members.reduce(function (s, n) { return s + (GMAP[n] ? GMAP[n].cost : 0); }, 0);
+  var cost = members.reduce(function (s, n) { return s + effCostOf(n); }, 0);
   add('info', '御值合计 ' + cost + ' / ' + COST_CAP + '（通用上限 ' + COST_CAP + '，不计分）',
     '御值上限随政厅 / 学府进度 10→20；通用版统一按 20 显示合计，进度较低时请自行核对');
 
@@ -1209,7 +1229,7 @@ function posFitOk(name, cell) {
   var g = GMAP[name];
   if (!g) return false;
   var front = (FORM_GRID.front || []).indexOf(cell) >= 0;
-  var tags = g.tags || [];
+  var tags = effTagsOf(name);
   var ranged = (g.range || 1) >= 2;
   if (front) return tags.indexOf('前阵') >= 0 || tags.indexOf('防御') >= 0 || tags.indexOf('均衡') >= 0 || (!ranged && tags.indexOf('后阵') < 0);
   return tags.indexOf('后阵') >= 0 || tags.indexOf('辅助') >= 0 || tags.indexOf('治疗') >= 0 || tags.indexOf('均衡') >= 0 || ranged || name === draft.main;
@@ -1228,7 +1248,7 @@ function evaluateDraft() {
   var suggestions = [];
   var allTroop = slots.every(function (m) { return !!(m && m.troop); });
   var cats = slots.map(function (m) { return m && m.troop ? troopCat(m.troop) : null; });
-  var cost = members.reduce(function (s, n) { return s + (GMAP[n] ? GMAP[n].cost : 0); }, 0);
+  var cost = members.reduce(function (s, n) { return s + effCostOf(n); }, 0);
 
   /* 1 适性 20 */
   var aptGot = 0;
@@ -1333,7 +1353,7 @@ function evaluateDraft() {
     else {
       var g = GMAP[m.name];
       var isFront = (FORM_GRID.front || []).indexOf(cell) >= 0;
-      suggestions.push('阵位：' + m.name + '（' + ((g.tags || []).join('/') || '无标签') + ' · 射程 ' + (g.range != null ? g.range : '—') + '）在' + (isFront ? '前' : '后') + '列 ' + cell + ' 与定位不太匹配，可考虑挪到' + (isFront ? '后排' : '前排') + '。');
+      suggestions.push('阵位：' + m.name + '（' + ((effTagsOf(m.name).join('/')) || '无标签') + ' · 射程 ' + (g.range != null ? g.range : '—') + '）在' + (isFront ? '前' : '后') + '列 ' + cell + ' 与定位不太匹配，可考虑挪到' + (isFront ? '后排' : '前排') + '。');
     }
   });
   posGot += placed ? (okPos / 3) * 7 : 0;
@@ -1383,7 +1403,7 @@ function buildPrompt(ev) {
     if (!m) { lines.push('- 将位 ' + (i + 1) + '：未选'); return; }
     var g = GMAP[m.name];
     var aptLine = CATS.map(function (c) { return c + aptOf(m.name, c); }).join(' / ');
-    lines.push('- ' + m.name + '（' + factionShort(g.faction) + ' · ' + g.cost + '御 · 射程 ' + (g.range != null ? g.range : '—') + ' · 移动 ' + (g.move != null ? g.move : '—') + ' · 标签 ' + ((g.tags || []).join('/') || '—') + (draft.main === m.name ? ' · 主将' : '') + '）');
+    lines.push('- ' + m.name + '（' + factionShort(g.faction) + ' · ' + effCostOf(m.name) + '御 · 射程 ' + (g.range != null ? g.range : '—') + ' · 移动 ' + (g.move != null ? g.move : '—') + ' · 标签 ' + ((effTagsOf(m.name).join('/')) || '—') + (draft.main === m.name ? ' · 主将' : '') + '）');
     lines.push('  适性：' + aptLine + '；兵种：' + (m.troop ? (m.troop + '（' + troopCat(m.troop) + '·' + TRMAP[m.troop].quality + '·适性' + aptOf(m.name, troopCat(m.troop)) + '）') : '未选'));
     var inn = innateEffectText(m.name);
     lines.push('  自带战法：' + inn.name + (inn.type ? '（' + inn.type + '）' : '') + '：' + (inn.effect || '—'));
@@ -1571,7 +1591,7 @@ function memberCardHtml(idx) {
   return '<div class="gcard glass">' +
     '<div class="ghead">' + avatar(name, 46) +
       '<div class="gname-wrap"><div class="gname">' + esc(name) + ' ' + (isMain ? '<span class="chip amber">主将</span>' : '') + '</div>' +
-      '<div class="gmeta">' + esc(factionShort(g.faction)) + ' · ' + g.cost + '御' + ((g.tags || []).length ? ' · ' + esc((g.tags || []).join(' · ')) : '') + '</div></div>' +
+      '<div class="gmeta">' + esc(factionShort(g.faction)) + ' · ' + effCostOf(name) + '御' + (effTagsOf(name).length ? ' · ' + esc(effTagsOf(name).join(' · ')) : '') + '</div></div>' +
     '</div>' +
     '<div class="frow gcard-actions">' +
       '<button class="btn-mini amber' + (isMain ? ' on' : '') + '" onclick="setMain(\'' + esc(name) + '\')">' + (isMain ? '主将 ✓' : '设为主将') + '</button>' +
@@ -1655,17 +1675,20 @@ function aptBadgesHtml(name) {
   }).join('');
 }
 const GEN_STAT_KEYS = ['武力', '智力', '统率', '速度', '政治', '魅力'];
-function genStatLv50(g, k) {
-  var st = (g.stats || {})[k];
-  return st ? st[0] + st[1] * 49 : null;
+function genStatLv50(st, k) {
+  var v = (st || {})[k];
+  return v ? v[0] + v[1] * 49 : null;
 }
 const GEN_STAT_MAX = {};
 GEN_STAT_KEYS.forEach(function (k) {
   var m = 0;
-  GENS.forEach(function (g) { var v = genStatLv50(g, k); if (v != null && v > m) m = v; });
+  GENS.forEach(function (g) {
+    var list = g.name === '主公' ? ((g.innate && g.innate.options) || []).map(function (o) { return o.stats; }) : [g.stats];
+    list.forEach(function (st) { var v = genStatLv50(st, k); if (v != null && v > m) m = v; });
+  });
   GEN_STAT_MAX[k] = m || 1;
 });
-function generalRadarSvg(g) {
+function generalRadarSvg(stats) {
   var keys = GEN_STAT_KEYS, n = keys.length, cx = 160, cy = 122, R = 78;
   function pt(i, r) {
     var ang = -Math.PI / 2 + i * 2 * Math.PI / n;
@@ -1681,7 +1704,7 @@ function generalRadarSvg(g) {
   keys.forEach(function (k, i) {
     var p = pt(i, R);
     axes += '<line x1="' + cx + '" y1="' + cy + '" x2="' + p[0].toFixed(1) + '" y2="' + p[1].toFixed(1) + '" stroke="rgba(var(--rgb-line),.38)" stroke-width="1"/>';
-    var v = genStatLv50(g, k);
+    var v = genStatLv50(stats, k);
     var val = v != null ? v : 0;
     dataPts.push(pt(i, R * Math.max(0, Math.min(1, val / GEN_STAT_MAX[k]))));
     var lp = pt(i, R + 26);
@@ -1706,21 +1729,37 @@ function generalDetailHtml(g) {
   if (name === '主公') {
     var opts = (g.innate && g.innate.options) || [];
     aptHtml = '<div class="apt-note">' + linkTerms(g.aptitude['说明'] || '') + '</div>' +
-      '<details class="tac"><summary>专长 ' + opts.length + ' 个（配将台默认：攻守自如，可在主公卡上切换）</summary>' +
+      '<details class="tac"><summary>专长 ' + opts.length + ' 个（当前所选：' + esc(draft.lord_specialty) + '，可在配将台主公卡切换）</summary>' +
       opts.map(function (o) {
+        var metaParts = [];
+        if (o.cost != null || (o.tags && o.tags.length)) metaParts.push('将御值 ' + (o.cost != null ? o.cost : '—') + (o.tags && o.tags.length ? ' · 标签 ' + o.tags.join('/') : ''));
+        if (o.stats) {
+          var stTxt = GEN_STAT_KEYS.map(function (k) { return o.stats[k] ? k.charAt(0) + ' ' + o.stats[k][0] + '+' + o.stats[k][1] : ''; }).filter(Boolean).join(' · ');
+          if (stTxt) metaParts.push('1级面板 ' + stTxt);
+        }
+        if (o.effect_tag) metaParts.push('效果 ' + o.effect_tag);
+        if (o.rate != null) metaParts.push('发动率 ' + rateText(o.rate));
+        if (o.range != null) metaParts.push('射程 ' + o.range);
+        if (o.target) metaParts.push('目标 ' + o.target);
+        if (o.applicable_troops) metaParts.push('适用兵种 ' + o.applicable_troops);
         return '<div class="lord-opt"><b>' + esc(o.name) + '</b> ' +
           '<span class="chip">' + esc(o.type || '') + '</span> ' +
           (o.unlock ? '<span class="chip amber">' + esc(o.unlock) + '</span>' : '<span class="chip teal">初始可选</span>') +
           (o.from ? ' <span class="sub">来源：' + esc(o.from) + '</span>' : '') +
-          '<div class="lvtext">' + linkTerms(o.effect || '') + '</div></div>';
+          (metaParts.length ? '<div class="tac-meta">' + esc(metaParts.join(' · ')) + '</div>' : '') +
+          (o.effect_lv10
+            ? '<div class="tr-skills gskill-wrap"><div class="tr-skill"><b>Lv1</b> ' + linkTerms(o.effect || '') + '</div><div class="tr-skill"><b>Lv10</b> ' + linkTerms(o.effect_lv10) + '</div></div>'
+            : '<div class="lvtext">' + linkTerms(o.effect || '') + '</div>') +
+          '</div>';
       }).join('') + '</details>';
   } else {
     aptHtml = '<div class="apt-badges">' + aptBadgesHtml(name) + '</div>';
   }
   var aptSide = name === '主公' ? '' : aptHtml;
   var aptBelow = name === '主公' ? aptHtml : '';
+  var statsObj = name === '主公' ? effStatsOf(name) : (g.stats || {});
   var statBars = GEN_STAT_KEYS.map(function (k) {
-    var st = (g.stats || {})[k];
+    var st = statsObj[k];
     if (!st) return '';
     var est = st[0] + st[1] * 49;
     var pct = Math.max(0, Math.min(100, Math.round(est / GEN_STAT_MAX[k] * 100)));
@@ -1747,19 +1786,20 @@ function generalDetailHtml(g) {
   return '<div class="gdetail">' +
     '<div class="trm-hero gmod-head">' + avatar(name, 108) +
       '<div class="tmod-side">' +
-        '<div class="trm-title"><span class="trmod-name">' + esc(name) + '</span> <span class="chip ' + fcls + '">' + esc(fac) + '</span> <span class="chip">' + g.cost + '御</span></div>' +
-        '<div class="tmeta">射程 ' + (g.range != null ? g.range : '—') + ' · 移动 ' + (g.move != null ? g.move : '—') + ((g.tags || []).length ? ' · ' + esc((g.tags || []).join(' · ')) : '') + '</div>' +
+        '<div class="trm-title"><span class="trmod-name">' + esc(name) + '</span> <span class="chip ' + fcls + '">' + esc(fac) + '</span> <span class="chip">' + effCostOf(name) + '御</span></div>' +
+        '<div class="tmeta">射程 ' + (g.range != null ? g.range : '—') + ' · 移动 ' + (g.move != null ? g.move : '—') + (effTagsOf(name).length ? ' · ' + esc(effTagsOf(name).join(' · ')) : '') + '</div>' +
         aptSide +
       '</div>' +
     '</div>' +
     '<div class="trsec-t">属性</div>' +
     (hasStats
       ? '<div class="trm-attr-grid">' +
-          '<div class="trm-radar-card">' + generalRadarSvg(g) + '</div>' +
+          '<div class="trm-radar-card">' + generalRadarSvg(statsObj) + '</div>' +
           '<div class="trm-bars gm-bars">' + statBars + '</div>' +
         '</div>' +
         '<div class="trm-note gm-max-note">图为 Lv50 推算（初始 + 成长 × 49，推断口径，待实测）；图与条按全武将最大值归一：' + maxNote + '</div>'
       : '<div class="trm-note gm-max-note">初始面板待确认，暂不显示 Lv50 推算（待补 1 级初始面板）。</div>') +
+    (name === '主公' ? '<div class="trm-note gm-max-note">主公面板 / 将御值 / 标签 / 适性随所选专长变化，不设默认专长面板：本页按当前所选专长「' + esc(draft.lord_specialty) + '」展示 1 级初始面板与 Lv50 推算；其余专长 1 级初始面板+成长见下方专长列表，可在配将台主公卡切换专长。</div>' : '') +
     aptBelow +
     innateHtml +
     (g.notes ? '<div class="wnotes">' + linkTerms(g.notes) + '</div>' : '') +
@@ -1773,8 +1813,8 @@ function generalBriefHtml(g) {
   var innEff = generalInnateEff(g);
   return '<div class="gmini glass" tabindex="0" role="button" onclick="openGeneral(\'' + name + '\')" onkeydown="gkey(event,\'' + name + '\')">' +
     '<div class="tmini-top">' + avatar(name, 96) +
-      '<div class="tmini-side"><div class="tmini-name">' + esc(name) + ' <span class="chip ' + fcls + '">' + esc(fac) + '</span> <span class="chip">' + g.cost + '御</span></div>' +
-        '<div class="tmini-meta">射程 ' + (g.range != null ? g.range : '—') + ' · 移动 ' + (g.move != null ? g.move : '—') + ((g.tags || []).length ? ' · ' + esc((g.tags || []).join(' · ')) : '') + '</div>' +
+      '<div class="tmini-side"><div class="tmini-name">' + esc(name) + ' <span class="chip ' + fcls + '">' + esc(fac) + '</span> <span class="chip">' + effCostOf(name) + '御</span></div>' +
+        '<div class="tmini-meta">射程 ' + (g.range != null ? g.range : '—') + ' · 移动 ' + (g.move != null ? g.move : '—') + (effTagsOf(name).length ? ' · ' + esc(effTagsOf(name).join(' · ')) : '') + '</div>' +
         '<div class="apt-badges">' + aptBadgesHtml(name) + '</div>' +
         '<div class="tmini-sum gmini-innate"><b>' + esc(innateNameOf(name)) + '</b>' +
           (innType ? '<span class="chip teal">' + esc(innType) + '</span>' : '') +
@@ -1810,7 +1850,14 @@ const GEN_SORTED = GENS.slice().sort(function (a, b) {
   var ka = pyKey(a.name), kb = pyKey(b.name);
   return ka < kb ? -1 : (ka > kb ? 1 : 0);
 });
-const GEN_COSTS = GENS.map(function (g) { return String(g.cost); }).filter(function (v, i, a) { return a.indexOf(v) === i; }).sort(function (a, b) { return a - b; });
+const GEN_COSTS = (function () {
+  var out = [];
+  GENS.forEach(function (g) {
+    if (g.cost != null) out.push(String(g.cost));
+    if (g.name === '主公') ((g.innate && g.innate.options) || []).forEach(function (o) { if (o.cost != null) out.push(String(o.cost)); });
+  });
+  return out.filter(function (v, i, a) { return a.indexOf(v) === i; }).sort(function (a, b) { return a - b; });
+})();
 const GEN_TAGS = ['前阵', '后阵', '均衡', '输出', '辅助', '治疗', '防御'];
 const GEN_APTS = ['枪', '骑', '盾', '弓'];
 const GEN_ITYPES = ['主动', '被动', '指挥', '追击'];
@@ -1823,13 +1870,14 @@ function generalsFiltered() {
   return GEN_SORTED.filter(function (g) {
     var fac = factionShort(g.faction);
     if (gq.faction !== '全部' && fac !== gq.faction) return false;
-    if (gq.cost !== '全部' && String(g.cost) !== gq.cost) return false;
-    if (gq.tag !== '全部' && (g.tags || []).indexOf(gq.tag) < 0) return false;
+    if (gq.cost !== '全部' && String(effCostOf(g.name)) !== gq.cost) return false;
+    if (gq.tag !== '全部' && effTagsOf(g.name).indexOf(gq.tag) < 0) return false;
     if (gq.apt !== '全部' && aptOf(g.name, gq.apt) !== '优') return false;
     if (gq.itype !== '全部' && innateTypeOf(g.name) !== gq.itype) return false;
     if (gq.ieff !== '全部' && generalInnateEff(g) !== gq.ieff) return false;
     if (s) {
-      var hay = [g.name, fac, (g.tags || []).join(' '), innateNameOf(g.name), g.notes || ''].join(' ').toLowerCase();
+      var optTxt = g.name === '主公' && g.innate && g.innate.options ? g.innate.options.map(function (o) { return [o.name, o.type, o.effect_tag, (o.tags || []).join(' '), o.effect, o.effect_lv10].join(' '); }).join(' ') : '';
+      var hay = [g.name, fac, effTagsOf(g.name).join(' '), innateNameOf(g.name), g.notes || '', optTxt].join(' ').toLowerCase();
       if (hay.indexOf(s) < 0) return false;
     }
     return true;
@@ -2286,7 +2334,7 @@ function termRelated(term) {
   });
   GENS.forEach(function (g) {
     var inn = g.innate || {};
-    var hay = [inn.effect_lv1, inn.effect_lv10, g.notes].concat((inn.options || []).map(function (o) { return o.effect; })).join(' ');
+    var hay = [inn.effect_lv1, inn.effect_lv10, g.notes].concat((inn.options || []).map(function (o) { return o.name + ' ' + o.effect + ' ' + (o.effect_lv10 || ''); })).join(' ');
     if (hay.indexOf(term) >= 0) out.general.push(g.name);
   });
   specialList().forEach(function (s) {

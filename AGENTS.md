@@ -17,15 +17,15 @@
 
 ## 数据口径
 
-- 武将：1 级初始面板 + 成长（不看当前等级）；自带战法记 Lv1 与 Lv10 全文。主公专长 10 条：初始可选前 5 个、后 5 个按主线第 18/20 章解锁（`unlock` 字段），options 不存 `current` / `unlocked` 个人进度。
+- 武将：1 级初始面板 + 成长（不看当前等级）；自带战法记 Lv1 与 Lv10 全文。主公专长 10 条：初始可选前 5 个、后 5 个按主线第 18/20 章解锁（`unlock` 字段）；10 条专长均录 Lv1/Lv10 全文与效果标签/类型/战法概率/射程/目标/适用兵种（全兵种）；主公不设默认面板（顶层 `cost` / `tags` / `stats` 为 null），面板/将御值/标签/适性随所选专长变化（每个专长 option 带 `cost` / `tags` / `stats`），options 不存 `current` / `unlocked` 个人进度。
 - 战法：只记名品 / 上品，不记良品；不记归属、给谁学、等级；Lv1 / Lv10 全文。
 - 装备：不绑武将，只记特技不记属性（`equipment.specials`）；配装只给谁带什么特技。
 - 攻略：只存总结、要点与来源链接，不存原文；区分 官方 / 玩家 / 二手 / 实机 可信度。
 - 术语单独 `glossary.json`（通用定义，不绑武将）；兵种单独 `troops.json`；新术语先补录或标待核，不脑补。
 - `lineup_notes.json`：配将思路条目（`categories` + `notes[{id, category, title, points, refs, verified}]`）；`refs` 用 `mechanics:<id>` / `guides:<id>` / `tactics:<名>`，`verified=false` 标「待实测」。
 - `fit.json` 判读 `pinned > inferred`：`pinned` 已确认推荐置顶（`source` 为「已确认推荐」），`inferred` 为 AI 推断带理由与置信度，按 `confidence` 高→中→低排序（同档保持原序）。
-- 配将契合只看卡能力与机制（1 级初始面板+成长、适性、定位标签、自带/战法全文、属性受益、功能定位、类型、体系联动、阵营/兵种齐心、战法结算序）；等级、铜币、战法槽解锁/当前装配、战法等级、当前兵种/御值上限、章节进度等外在进度不作判断与否决项（后续可补）。
-- 配将台为通用单页草稿（浏览器 localStorage key `sgz_lineup_draft_v1`）：无个人档；御值上限固定按 20 显示合计（不计分）；3 个战法槽全开；主公专长默认攻守自如可切换；阵型 6 格见 `mechanics.formation_grid`，主将默认后列。
+- 配将契合只看卡能力与机制（1 级初始面板+成长、适性、定位标签、自带/战法全文、属性受益、功能定位、类型、体系联动、阵营/兵种齐心、战法结算序）；等级、铜币、战法槽解锁/当前装配、战法等级、当前兵种/御值上限、章节进度、主公专长解锁状态（10 条专长全按可选评估）等外在进度不作判断与否决项（后续可补）。
+- 配将台为通用单页草稿（浏览器 localStorage key `sgz_lineup_draft_v1`）：无个人档；御值上限固定按 20 显示合计（不计分）；3 个战法槽全开；主公专长可在草稿内切换（初始选中攻守自如；配将台按所选专长取将御值/标签参与御值合计与阵位匹配，图鉴主公卡按所选专长展示将御值/标签/适性，详情按所选专长展示将御值/标签/1 级面板与 Lv50 推算；两处均不设默认专长面板）；阵型 6 格见 `mechanics.formation_grid`，主将默认后列。
 - 一键评价（不接 AI）100 分制：兵种适性 20 / 同兵种大类 20 / 阵营齐心 15 / 战法契合 30（6 槽×5：pinned 5、inferred 4、未标注中性 2.5、专属条件不满足 0、空槽 0）/ 主将与阵位 15（主将已设且在后列 8 + 阵位与定位匹配 7）；装备特技只提示不计分；提示词由内嵌数据本地拼装。
 - 数据文件改动保持原有格式与行尾，只改点名条目，尽量小 diff。
 - 不内嵌游戏图片（头像 / 战法 / 兵种用文字牌），构建不读取图片目录。
@@ -33,7 +33,7 @@
 ## 文件地图
 
 - `data/meta.json`：口径、待确认、来源与作废项
-- `data/generals.json` / `tactics.json` / `troops.json` / `equipment.json` / `glossary.json` / `mechanics.json` / `guides.json` / `fit.json` / `lineup_notes.json`：公开通用库
+- `data/generals.json` / `tactics.json` / `troops.json` / `equipment.json` / `glossary.json` / `mechanics.json` / `guides.json` / `fit.json` / `lineup_notes.json` / `mechanics_web.json`：公开通用库（`mechanics_web.json` 为机制外网来源与摘要存档）
 - `data/personal.json`（可选，本地）：个人档，已 gitignore；不参与构建、不进公开仓库
 - `src/workbench.template.html`：工作台模板（单文件内嵌 CSS / JS，数据占位符 `/*__EMBED_DATA__*/`）
 - `scripts/build.py`：构建 + 校验（fit 引用、guides id 与字段 / https 链接、lineup_notes schema 与 refs、equipment.specials）
