@@ -2135,7 +2135,7 @@ function updateTacMeta() {
 }
 function renderTactics() {
   document.getElementById('view-tactics').innerHTML =
-    '<div class="panel glass"><h2>战法 <span class="sub">共 ' + TACS.length + ' 本（只记名品 / 上品）· 按名品 / 上品分组，组内按拼音排序 · 可按类型 / 品质 / 效果 / 定位筛选 · 点击卡片查看 Lv1 / Lv10 全文</span></h2>' +
+    '<div class="panel glass"><h2>战法 <span class="sub">共 ' + TACS.length + ' 本（只记名品 / 上品）· 按名品 / 上品分组，组内按拼音排序 · 可按品质 / 类型 / 效果 / 定位筛选 · 点击卡片查看 Lv1 / Lv10 全文</span></h2>' +
       '<div class="tac-controls">' +
         '<div class="tac-row">' +
           '<div class="search-wrap"><span class="search-ico">🔍</span><input class="search" type="search" placeholder="搜战法名 / 摘要 / 效果…" value="' + esc(tq.s) + '" oninput="setTacSearch(this.value)"></div>' +
@@ -2143,13 +2143,13 @@ function renderTactics() {
           '<button class="tac-clear" id="tacClear" onclick="clearTacFilter()" style="' + (tacHasFilter() ? '' : 'display:none') + '">清除筛选</button>' +
         '</div>' +
         '<div class="tac-row">' +
-          '<div class="seg"><span class="seg-label">类型</span>' +
-            ['全部', '主动', '被动', '指挥', '追击', '兵书', '阵法'].map(function (x) {
-              return '<button class="' + (tq.type === x ? 'active' : '') + '" onclick="setTacFilter(\'type\',\'' + x + '\')">' + x + '</button>';
-            }).join('') + '</div>' +
           '<div class="seg"><span class="seg-label">品质</span>' +
             ['全部', '名品', '上品'].map(function (x) {
               return '<button class="' + (tq.quality === x ? 'active' : '') + '" onclick="setTacFilter(\'quality\',\'' + x + '\')">' + x + '</button>';
+            }).join('') + '</div>' +
+          '<div class="seg"><span class="seg-label">类型</span>' +
+            ['全部', '主动', '被动', '指挥', '追击', '兵书', '阵法'].map(function (x) {
+              return '<button class="' + (tq.type === x ? 'active' : '') + '" onclick="setTacFilter(\'type\',\'' + x + '\')">' + x + '</button>';
             }).join('') + '</div>' +
           '<div class="seg"><span class="seg-label">效果</span>' +
             ['全部'].concat(EFFECTS).map(function (x) {
