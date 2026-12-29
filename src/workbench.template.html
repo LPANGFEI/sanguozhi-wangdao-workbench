@@ -119,16 +119,16 @@
   .apt-badge { background: rgba(var(--rgb-white),.55); color: var(--ink2); border-color: rgba(var(--rgb-line),.22); }
   .apt-badge.apt-you { background: color-mix(in srgb, var(--gi-teal) 14%, transparent); color: var(--gi-teal); border-color: color-mix(in srgb, var(--gi-teal) 34%, transparent); }
   .apt-badge.apt-wu { background: color-mix(in srgb, var(--gi-red) 10%, transparent); color: var(--gi-red); border-color: color-mix(in srgb, var(--gi-red) 28%, transparent); }
-  /* 卡片内胶囊降噪：国家 / 类型去底，效果胶囊减淡；适性改无框文字 */
+  /* 卡片内胶囊降噪：仅身份/品质/状态留胶囊（国家/品质/分类/来源），御值、适性、类型、效果、定位、兵种 tag 改无框文字 */
   .gmini .chip { background: transparent; border-color: transparent; padding: 1px 2px; color: var(--muted); }
   .gmini .chip.f-shu, .gmini .chip.f-wei, .gmini .chip.f-wu, .gmini .chip.f-qun, .gmini .chip.f-king, .gmini .chip.f-other { background: rgba(var(--rgb-white),.55); color: var(--ink2); border-color: rgba(var(--rgb-line),.22); }
   .gmini-innate .chip { background: transparent; border-color: transparent; padding: 1px 2px; color: var(--muted); }
   .gmini .apt-badge { background: transparent; border: none; padding: 0 3px; font-size: 12px; color: var(--ink2); }
   .gmini .apt-badge.apt-you { color: var(--gi-teal); font-weight: 700; background: transparent; border-color: transparent; }
   .gmini .apt-badge.apt-wu { color: var(--muted); background: transparent; border-color: transparent; opacity: .78; }
-  .tmini-chips .qchip { background: transparent; border-color: transparent; padding: 1px 2px; }
   .tmini-chips .chip.teal { background: transparent; border-color: transparent; padding: 1px 2px; color: var(--ink2); }
-  .tmini-chips .chip { background: color-mix(in srgb, var(--tc) 10%, transparent); border-color: color-mix(in srgb, var(--tc) 26%, transparent); }
+  .tmini-chips .chip { background: transparent; border-color: transparent; padding: 1px 2px; }
+  .trmini .tmini-name .chip { background: transparent; border-color: transparent; padding: 0 3px; }
 
   /* team view */
   .members-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 16px; align-items: stretch; }
