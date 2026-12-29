@@ -8,6 +8,7 @@
 import datetime
 import json
 import os
+import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -21,6 +22,9 @@ def load(name):
         return json.load(f)
 
 
+RULE_ROLES = ('单体输出', '群攻输出', '持续伤害', '控制', '削弱', '治疗', '防护', '增益', '召唤', '反击', '驱散')
+
+
 def validate(gens, tacs, troops, fit, guides_obj, mechanics_rules, lineup_notes, equipment):
     errs = []
     guides = guides_obj.get('guides', [])
@@ -29,6 +33,15 @@ def validate(gens, tacs, troops, fit, guides_obj, mechanics_rules, lineup_notes,
     tnames = {t['name'] for t in tacs}
     trnames = {t['name'] for t in troops}
     mech_ids = {r.get('id') for r in (mechanics_rules or [])}
+
+    for t in tacs:
+        rr = t.get('role')
+        if not isinstance(rr, list) or not rr:
+            errs.append('tactics %s 缺少 role 定位标签' % t.get('name'))
+        else:
+            for r in rr:
+                if r not in RULE_ROLES:
+                    errs.append('tactics %s role 不在词表: %s' % (t.get('name'), r))
 
     for name, f in fit['generals'].items():
         if name not in gnames:
@@ -132,6 +145,12 @@ def main():
 
     with open(SRC, encoding='utf-8') as f:
         tpl = f.read()
+    m_roles = re.search(r"const ROLES = \[(.*?)\];", tpl)
+    tpl_roles = tuple(re.findall(r"'([^']+)'", m_roles.group(1))) if m_roles else ()
+    if tpl_roles != RULE_ROLES:
+        print('数据校验失败：')
+        print(' - workbench.template ROLES 与 build.py RULE_ROLES 不一致: %s' % (tpl_roles,))
+        sys.exit(1)
     embedded = json.dumps(payload, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
     html = tpl.replace('/*__EMBED_DATA__*/', embedded)
     with open(OUT, 'w', encoding='utf-8', newline='\n') as f:

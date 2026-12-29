@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-27",
+  "updated_at": "2026-12-29",
   "note": "《三国志·王道天下》通用术语表（与具体武将无关）。来源：游戏内术语提示截图（verified=true）；TapTap 官方攻略表格（verified=false，待游戏内截图核实）；未核实先不写或标 verified=false。遇到新术语先补录或标注待核。category=术语面板筛选用归类，不改变释义口径。sources=外部攻略来源链接与收录总结（只存总结不存原文）。",
   "sources": [
     {
@@ -61,7 +61,7 @@
     { "term": "免斗", "category": "防护与治疗", "meaning": "使对应状态对自身无效化", "verified": false, "source": "TapTap 官方《新手攻略之战斗机制入门指南》状态表（2026-11-01，终极测试期）", "source_url": "https://www.taptap.cn/moment/866042062162626345" },
     { "term": "反击", "category": "输出与增益", "meaning": "受到普攻时对攻击者造成伤害", "verified": false, "source": "TapTap 官方《新手攻略之战斗机制入门指南》状态表（2026-11-01，终极测试期）", "source_url": "https://www.taptap.cn/moment/866042062162626345" },
     { "term": "分担", "category": "防护与治疗", "meaning": "施加者为携带者承受一部分伤害", "verified": false, "source": "TapTap 官方《新手攻略之战斗机制入门指南》状态表（2026-11-01，终极测试期）", "source_url": "https://www.taptap.cn/moment/866042062162626345" },
-    { "term": "必中", "category": "输出与增益", "meaning": "携带者的攻击有概率无视规避", "verified": false, "source": "TapTap 官方《新手攻略之战斗机制入门指南》状态表（2026-11-01，终极测试期）", "source_url": "https://www.taptap.cn/moment/866042062162626345" },
+    { "term": "必中", "category": "输出与增益", "meaning": "携带者的攻击无视规避、抵御和护盾", "verified": true, "source": "游戏内浮层截图（正兵无隙 点选绿色术语 2026-12-29）；旧记 TapTap「有概率无视规避」已按实机更正", "source_url": "https://www.taptap.cn/moment/866042062162626345" },
     { "term": "冲锋", "category": "战斗机制", "meaning": "让武将向指定武将移动", "verified": false, "source": "TapTap 官方《新手攻略之战斗机制入门指南》状态表（2026-11-01，终极测试期）", "source_url": "https://www.taptap.cn/moment/866042062162626345" },
     { "term": "断粮", "category": "控制与减益", "meaning": "携带者受到治疗时无法恢复兵力", "verified": false, "source": "TapTap 官方《新手攻略之战斗机制入门指南》状态表（2026-11-01，终极测试期）", "source_url": "https://www.taptap.cn/moment/866042062162626345" },
     { "term": "急救", "category": "防护与治疗", "meaning": "受到伤害时有概率触发治疗", "verified": false, "source": "TapTap 官方《新手攻略之战斗机制入门指南》状态表（2026-11-01，终极测试期）", "source_url": "https://www.taptap.cn/moment/866042062162626345" },

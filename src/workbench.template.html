@@ -100,7 +100,7 @@
   .f-other, .ef-hun, .apt-fan, .q-凡, .mm-c-equip { --tc: var(--gi-gray); }
   .chip.teal, .ef-mou, .apt-you, .gc-attr, .gl-c-attr, .mm-c-team, .gd-c-kaihuang { --tc: var(--gi-teal); }
   .ef-zhi, .ef-kong, .gc-ctrl, .gl-c-ctrl, .gd-c-peijiang { --tc: var(--gi-rose); }
-  .c-qiang, .mm-c-troop, .gd-c-bingzhong { --tc: var(--gi-indigo); }
+  .c-qiang, .mm-c-troop, .gd-c-bingzhong, .chip.role { --tc: var(--gi-indigo); }
   .ef-zhao, .gc-off, .gl-c-off, .q-shang, .tav-shang, .mm-c-tactic, .gd-c-zhanfa { --tc: var(--gi-violet); }
 
   /* 徽章 / 品质 / 适性胶囊：一套基础样式，彩色变体由 --tc 派生淡底与细边 */
@@ -109,7 +109,7 @@
   .chip.teal, .chip.amber, .chip.f-shu, .chip.f-wei, .chip.f-wu, .chip.f-qun, .chip.f-king, .chip.f-other,
   .chip.ef-bing, .chip.ef-mou, .chip.ef-zeng, .chip.ef-zhi, .chip.ef-zhao, .chip.ef-hun, .chip.ef-kong,
   .chip.apt-you, .chip.apt-liang, .chip.apt-fan, .chip.apt-wu,
-  .chip.gc-attr, .chip.gc-troop, .chip.gc-mech, .chip.gc-off, .chip.gc-prot, .chip.gc-ctrl, .chip.gc-dot, .chip.gc-type,
+  .chip.gc-attr, .chip.gc-troop, .chip.gc-mech, .chip.gc-off, .chip.gc-prot, .chip.gc-ctrl, .chip.gc-dot, .chip.gc-type, .chip.role,
   .qchip, .apt-badge {
     background: color-mix(in srgb, var(--tc) 15%, transparent);
     color: var(--tc);
@@ -224,8 +224,11 @@
   .gskill-wrap { margin-top: 6px; }
   .gskill-wrap .tr-skill b { margin-right: 4px; }
   .wnotes { margin-top: 8px; font-size: var(--fs-sm); color: var(--ink2); line-height: var(--lh); }
-  .lord-opt { padding: 6px 9px; border: 1px solid rgba(var(--rgb-white),.85); background: rgba(var(--rgb-white),.5); border-radius: var(--r-sm); margin-bottom: 6px; font-size: var(--fs-sm); }
+  .lord-opt { padding: 8px 10px; border: 1px solid rgba(var(--rgb-white),.85); background: rgba(var(--rgb-white),.5); border-radius: var(--r-sm); font-size: var(--fs-sm); }
   .lord-opt.cur { background: rgba(var(--rgb-accent),.10); border-color: rgba(var(--rgb-accent),.3); }
+  .lord-grid { display: flex; flex-direction: column; gap: 8px; }
+  .lord-opt-hd { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; margin-bottom: 3px; }
+  .lord-opt-hd b { font-size: 14px; }
 
   /* toolbars & grids */
   .toolbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
@@ -582,6 +585,7 @@ const LORD_APT_MAP = { '迂回侧击': '良', '天命之人': '良' };
 const FACT_CLASS = { '蜀': 'f-shu', '魏': 'f-wei', '吴': 'f-wu', '群': 'f-qun', '万能': 'f-king' };
 const QCLASS = { '名品': 'q-ming', '上品': 'q-shang', '良品': 'q-liang' };
 const EFFECTS = ['兵刃', '谋略', '增益', '治疗', '召唤', '混合', '控制'];
+const ROLES = ['单体输出', '群攻输出', '持续伤害', '控制', '削弱', '治疗', '防护', '增益', '召唤', '反击', '驱散'];
 const EFF_CLS = { '兵刃': 'ef-bing', '谋略': 'ef-mou', '增益': 'ef-zeng', '治疗': 'ef-zhi', '召唤': 'ef-zhao', '混合': 'ef-hun', '控制': 'ef-kong' };
 function effCls(e) { return EFF_CLS[e] || ''; }
 const DRAFT_KEY = 'sgz_lineup_draft_v1';
@@ -624,6 +628,19 @@ function lordPanelOf(name, specName) {
   if (name !== '主公') return null;
   return lordSpecOption(specName || draft.lord_specialty);
 }
+function lordHasSpec() { return !!lordSpecOption(draft.lord_specialty); }
+function lordSpecCosts() {
+  var out = [];
+  lordSpecOptions().forEach(function (o) { if (o.cost != null && out.indexOf(o.cost) < 0) out.push(o.cost); });
+  return out.sort(function (a, b) { return a - b; });
+}
+function effCostText(name) {
+  if (name === '主公' && !lordHasSpec()) {
+    var cs = lordSpecCosts();
+    return (cs.length ? cs.join('/') : '—') + '御';
+  }
+  return effCostOf(name) + '御';
+}
 function effCostOf(name, specName) {
   var o = lordPanelOf(name, specName);
   return (o && o.cost != null) ? o.cost : ((GMAP[name] && GMAP[name].cost) || 0);
@@ -651,12 +668,12 @@ function makeMember(name) {
 function emptyDraft() {
   var f = {};
   formSlotList().forEach(function (c) { f[c] = null; });
-  return { slots: [null, null, null], main: null, lord_specialty: '攻守自如', formation: f };
+  return { slots: [null, null, null], main: null, lord_specialty: null, lord_specialty_set: false, formation: f };
 }
 function sanitizeDraft(d) {
   var out = emptyDraft();
   if (!d || typeof d !== 'object') return out;
-  if (typeof d.lord_specialty === 'string' && lordSpecNames().indexOf(d.lord_specialty) >= 0) out.lord_specialty = d.lord_specialty;
+  if (d.lord_specialty_set && typeof d.lord_specialty === 'string' && lordSpecNames().indexOf(d.lord_specialty) >= 0) { out.lord_specialty = d.lord_specialty; out.lord_specialty_set = true; }
   var used = {};
   var sp = specialMap();
   (Array.isArray(d.slots) ? d.slots.slice(0, 3) : []).forEach(function (m, i) {
@@ -691,7 +708,7 @@ let pickerState = null;
 let lncat = '全部';
 let gq = { s: '', faction: '全部', cost: '全部', tag: '全部', apt: '全部', itype: '全部', ieff: '全部' };
 let genMoreOpen = false;
-let tq = { s: '', type: '全部', quality: '全部', effect: '全部' };
+let tq = { s: '', type: '全部', quality: '全部', effect: '全部', role: '全部' };
 let trq = { s: '', cat: '全部', quality: '全部' };
 let glq = { s: '', cat: '全部' };
 let mq = { s: '', cat: '全部', status: '全部' };
@@ -807,26 +824,27 @@ function troopCat(name) {
 function aptOf(name, cat) {
   if (name === '主公') {
     if (cat === '器械') return '凡';
+    if (!lordHasSpec()) return '';
     return LORD_APT_MAP[draft.lord_specialty] || '优';
   }
   var g = GMAP[name];
   return (g.aptitude && g.aptitude[cat]) || '无';
 }
 function innateNameOf(name) {
-  if (name === '主公') return '专长·' + draft.lord_specialty;
+  if (name === '主公') return lordHasSpec() ? '专长·' + draft.lord_specialty : '专长未选';
   return GMAP[name].innate ? GMAP[name].innate.name : '—';
 }
 function innateTypeOf(name) {
   if (name === '主公') {
     var o = lordSpecOption(draft.lord_specialty);
-    return o ? (o.type || '专长') : '专长';
+    return o ? (o.type || '专长') : '';
   }
   return (GMAP[name].innate && GMAP[name].innate.type) || '';
 }
 function innateEffectText(name) {
   if (name === '主公') {
     var o = lordSpecOption(draft.lord_specialty);
-    return { name: o ? o.name : draft.lord_specialty, type: o ? (o.type || '') : '', effect: o ? (o.effect_lv10 || o.effect || '') : '' };
+    return o ? { name: o.name, type: o.type || '', effect: o.effect_lv10 || o.effect || '' } : { name: '专长未选', type: '', effect: '' };
   }
   var inn = (GMAP[name] && GMAP[name].innate) || {};
   return { name: inn.name || '—', type: inn.type || '', effect: inn.effect_lv10 || inn.effect_lv1 || '' };
@@ -839,8 +857,9 @@ function setMain(name) {
   saveDraft(); renderTeam();
 }
 function setLordSpecialty(val) {
-  if (lordSpecNames().indexOf(val) < 0) return;
-  draft.lord_specialty = val;
+  if (val && lordSpecNames().indexOf(val) < 0) return;
+  draft.lord_specialty = val || null;
+  draft.lord_specialty_set = !!val;
   saveDraft(); renderTeam(); renderGenerals();
 }
 function clearSlot(idx) {
@@ -991,15 +1010,18 @@ function pkGeneralList() {
   var list = GEN_SORTED.filter(function (g) {
     if (!s) return true;
     var fac = factionShort(g.faction);
-    return [g.name, fac, effTagsOf(g.name).join(' '), innateNameOf(g.name)].join(' ').toLowerCase().indexOf(s) >= 0;
+    var extra = g.name === '主公' ? lordSpecOptions().map(function (o) { return [o.name, o.type, o.effect_tag, (o.tags || []).join(' ')].join(' '); }).join(' ') : '';
+    return [g.name, fac, effTagsOf(g.name).join(' '), innateNameOf(g.name), extra].join(' ').toLowerCase().indexOf(s) >= 0;
   });
   if (!list.length) return '<div class="sub">没有匹配的武将</div>';
   return '<div class="pk-grid">' + list.map(function (g) {
     var inTeam = draftNames().indexOf(g.name) >= 0;
-    var aptTxt = CATS.map(function (c) { return c + aptOf(g.name, c); }).join(' ');
+    var isLord = g.name === '主公';
+    var aptTxt = isLord ? '四兵种随专长（8 个全优 / 2 个全良）' : CATS.map(function (c) { return c + aptOf(g.name, c); }).join(' ');
+    var tagsTxt = isLord ? '标签随专长' : effTagsOf(g.name).join('/');
     return '<button class="pk-item' + (g.name === cur ? ' cur' : '') + '" onclick="pickGeneral(\'' + esc(g.name) + '\')">' + avatar(g.name, 34) +
-      '<span><span class="pk-n">' + esc(g.name) + '</span> <span class="chip ' + (FACT_CLASS[factionShort(g.faction)] || '') + '">' + esc(factionShort(g.faction)) + '</span> <span class="chip">' + effCostOf(g.name) + '御</span>' +
-      '<br><span class="pk-d">' + aptTxt + (effTagsOf(g.name).length ? ' · ' + esc(effTagsOf(g.name).join('/')) : '') + '</span></span>' +
+      '<span><span class="pk-n">' + esc(g.name) + '</span> <span class="chip ' + (FACT_CLASS[factionShort(g.faction)] || '') + '">' + esc(factionShort(g.faction)) + '</span> <span class="chip">' + effCostText(g.name) + '</span>' +
+      '<br><span class="pk-d">' + aptTxt + (tagsTxt ? ' · ' + esc(tagsTxt) : '') + '</span></span>' +
       '<span class="pk-go">' + (g.name === cur ? '当前' : inTeam ? '已在队' : '选用') + '</span></button>';
   }).join('') + '</div>';
 }
@@ -1098,12 +1120,14 @@ function validateDraft() {
   var checks = [];
   function add(kind, text, note) { checks.push({ kind: kind, text: text, note: note || '' }); }
   var cost = members.reduce(function (s, n) { return s + effCostOf(n); }, 0);
-  add('info', '御值合计 ' + cost + ' / ' + COST_CAP + '（通用上限 ' + COST_CAP + '，不计分）',
+  var lordNoSpec = members.indexOf('主公') >= 0 && !lordHasSpec();
+  add('info', '御值合计 ' + cost + ' / ' + COST_CAP + (lordNoSpec ? '（主公未选专长，未计入；3 或 5 御）' : '') + '（通用上限 ' + COST_CAP + '，不计分）',
     '御值上限随政厅 / 学府进度 10→20；通用版统一按 20 显示合计，进度较低时请自行核对');
 
   slots.forEach(function (m, i) {
     if (!m) add('warn', '第 ' + (i + 1) + ' 将位未选（点空位卡片「选择武将」）');
   });
+  if (lordNoSpec) add('warn', '主公未选择专长：将御值（3/5 御）、标签、适性（优/良）、1 级面板与自带战法随专长变化，请先在主公卡「专长」下拉选择（10 个专长战法可点武将页主公查看）');
   if (members.length < 3) add('info', '选满 3 人后可做完整校验与一键评价');
 
   if (draft.main && memberOf(draft.main)) add('info', '主将：' + draft.main + ' · 主将阵亡直接判负');
@@ -1128,8 +1152,9 @@ function validateDraft() {
   } else if (cats[0] === cats[1] && cats[1] === cats[2]) {
     var parts = slots.map(function (m) {
       var apt = aptOf(m.name, cats[0]);
+      if (!apt) return m.name + ' ' + cats[0] + '（专长未选）';
       if (apt === '无') return m.name + ' ' + cats[0] + '（无）';
-      return m.name + ' ' + cats[0] + apt + ' → +' + APT_BONUS[apt] + '%';
+      return m.name + ' ' + cats[0] + apt + ' → +' + (APT_BONUS[apt] || 0) + '%';
     });
     add('ok', '同兵种 3 ' + cats[0] + '（大类相同）：' + parts.join('、'),
       '口径：按兵种大类（枪/骑/盾/弓）判定，同大类不同分支混搭仍激活；加成档位 凡5% / 良10% / 优20%');
@@ -1228,6 +1253,7 @@ function tacticReqCat(t) {
 function posFitOk(name, cell) {
   var g = GMAP[name];
   if (!g) return false;
+  if (name === '主公' && !lordHasSpec()) return false;
   var front = (FORM_GRID.front || []).indexOf(cell) >= 0;
   var tags = effTagsOf(name);
   var ranged = (g.range || 1) >= 2;
@@ -1249,12 +1275,16 @@ function evaluateDraft() {
   var allTroop = slots.every(function (m) { return !!(m && m.troop); });
   var cats = slots.map(function (m) { return m && m.troop ? troopCat(m.troop) : null; });
   var cost = members.reduce(function (s, n) { return s + effCostOf(n); }, 0);
+  if (slots.some(function (m) { return m && m.name === '主公'; }) && !lordHasSpec()) {
+    suggestions.push('适性：主公未选择专长（10 个专长中 8 个四兵种全优、2 个全良），专长同时决定将御值（3/5）、标签、1 级面板与自带战法；请先在配将台主公卡选择专长再重新评价。');
+  }
 
   /* 1 适性 20 */
   var aptGot = 0;
   slots.forEach(function (m) {
     if (!m || !m.troop) return;
     var apt = aptOf(m.name, troopCat(m.troop));
+    if (!apt) return;
     var ratio = apt === '优' ? 1 : apt === '良' ? 2 / 3 : apt === '凡' ? 1 / 3 : 0;
     aptGot += ratio * (20 / 3);
     if (apt !== '优') {
@@ -1267,7 +1297,7 @@ function evaluateDraft() {
     }
   });
   if (aptGot >= 19.5) notes.push('兵种适性：三人均为优，吃满 +20% 档位。');
-  else if (allTroop) notes.push('兵种适性：' + slots.map(function (m) { return m.name + ' ' + aptOf(m.name, troopCat(m.troop)); }).join('、') + '。');
+  else if (allTroop) notes.push('兵种适性：' + slots.map(function (m) { return m.name + ' ' + (aptOf(m.name, troopCat(m.troop)) || '专长未选'); }).join('、') + '。');
 
   /* 2 同兵种大类 20 */
   var sameGot = 0;
@@ -1348,6 +1378,7 @@ function evaluateDraft() {
       suggestions.push('阵位：' + m.name + ' 未入阵，可在阵型 6 格中摆位。');
       return;
     }
+    if (m.name === '主公' && !lordHasSpec()) return;
     placed++;
     if (posFitOk(m.name, cell)) okPos++;
     else {
@@ -1398,15 +1429,25 @@ function buildPrompt(ev) {
   lines.push('你是《三国志·王道天下》的配将分析助手。请只依据下方提供的游戏内数据评价这套阵容，不要臆测数据里没有的数值或机制；数据不足处请直说。');
   lines.push('请输出：① 总体评价 ② 分项优缺点（适性 / 同兵种 / 阵营齐心 / 战法契合 / 主将与阵位 / 装备特技）③ 可执行的替换建议（换将 / 换兵种 / 换战法 / 站位移位 / 换主将）并给理由。');
   lines.push('');
-  lines.push('【当前阵容】御值合计 ' + ev.cost + ' / ' + COST_CAP + '（通用上限 ' + COST_CAP + '）；主将：' + (draft.main || '未设'));
+  var lordNoSpec = draft.slots.some(function (m) { return m && m.name === '主公'; }) && !lordHasSpec();
+  lines.push('【当前阵容】御值合计 ' + ev.cost + ' / ' + COST_CAP + (lordNoSpec ? '（主公未选专长，未计入；3 或 5 御）' : '') + '（通用上限 ' + COST_CAP + '）；主将：' + (draft.main || '未设'));
   draft.slots.forEach(function (m, i) {
     if (!m) { lines.push('- 将位 ' + (i + 1) + '：未选'); return; }
     var g = GMAP[m.name];
-    var aptLine = CATS.map(function (c) { return c + aptOf(m.name, c); }).join(' / ');
-    lines.push('- ' + m.name + '（' + factionShort(g.faction) + ' · ' + effCostOf(m.name) + '御 · 射程 ' + (g.range != null ? g.range : '—') + ' · 移动 ' + (g.move != null ? g.move : '—') + ' · 标签 ' + ((effTagsOf(m.name).join('/')) || '—') + (draft.main === m.name ? ' · 主将' : '') + '）');
-    lines.push('  适性：' + aptLine + '；兵种：' + (m.troop ? (m.troop + '（' + troopCat(m.troop) + '·' + TRMAP[m.troop].quality + '·适性' + aptOf(m.name, troopCat(m.troop)) + '）') : '未选'));
-    var inn = innateEffectText(m.name);
-    lines.push('  自带战法：' + inn.name + (inn.type ? '（' + inn.type + '）' : '') + '：' + (inn.effect || '—'));
+    if (m.name === '主公' && !lordHasSpec()) {
+      lines.push('- 主公（万能 · 专长未选 · 射程 ' + (g.range != null ? g.range : '—') + ' · 移动 ' + (g.move != null ? g.move : '—') + ' · 标签随专长' + (draft.main === m.name ? ' · 主将' : '') + '）');
+      lines.push('  适性：随专长（8 个专长四兵种全优 / 2 个全良，器械凡）；兵种：' + (m.troop ? (m.troop + '（' + troopCat(m.troop) + '·' + TRMAP[m.troop].quality + '·适性随专长）') : '未选'));
+      lines.push('  自带战法：专长未选（10 个专长战法可选；将御值 / 标签 / 1 级面板 / 适性 / 效果随所选专长变化）：');
+      lordSpecOptions().forEach(function (o) {
+        lines.push('    · ' + o.name + '（' + (o.from || '') + '·' + (o.type || '') + '·' + (o.effect_tag || '') + '·' + (o.cost != null ? o.cost + '御' : '—') + '·标签 ' + ((o.tags || []).join('/') || '—') + '）：' + (o.effect_lv10 || o.effect || ''));
+      });
+    } else {
+      var aptLine = CATS.map(function (c) { return c + aptOf(m.name, c); }).join(' / ');
+      lines.push('- ' + m.name + '（' + factionShort(g.faction) + ' · ' + effCostOf(m.name) + '御 · 射程 ' + (g.range != null ? g.range : '—') + ' · 移动 ' + (g.move != null ? g.move : '—') + ' · 标签 ' + ((effTagsOf(m.name).join('/')) || '—') + (draft.main === m.name ? ' · 主将' : '') + '）');
+      lines.push('  适性：' + aptLine + '；兵种：' + (m.troop ? (m.troop + '（' + troopCat(m.troop) + '·' + TRMAP[m.troop].quality + '·适性' + aptOf(m.name, troopCat(m.troop)) + '）') : '未选'));
+      var inn = innateEffectText(m.name);
+      lines.push('  自带战法：' + inn.name + (inn.type ? '（' + inn.type + '）' : '') + '：' + (inn.effect || '—'));
+    }
     [0, 1].forEach(function (k) {
       var tn = m.tactics[k];
       if (tn && TMAP[tn]) {
@@ -1572,14 +1613,19 @@ function memberCardHtml(idx) {
   var name = m.name, g = GMAP[name], isMain = draft.main === name;
   var cat = m.troop ? troopCat(m.troop) : null;
   var apt = cat ? aptOf(name, cat) : '';
-  var aptBadge = name === '主公'
-    ? '<span class="chip ' + aptCls(LORD_APT_MAP[draft.lord_specialty] || '优') + '">专长「' + esc(draft.lord_specialty) + '」→ 四兵种' + (LORD_APT_MAP[draft.lord_specialty] || '优') + '</span>'
-    : (cat ? '<span class="chip ' + aptCls(apt) + '">' + cat + '适性 ' + apt + '</span>' : '<span class="chip">未选兵种</span>');
+  var isLord = name === '主公';
+  var lordNoSpec = isLord && !lordHasSpec();
+  var aptBadge = isLord
+    ? (lordNoSpec
+      ? '<span class="chip apt-wu">专长未选 → 适性随专长（8 个全优 / 2 个全良）</span>'
+      : '<span class="chip ' + aptCls(LORD_APT_MAP[draft.lord_specialty] || '优') + '">专长「' + esc(draft.lord_specialty) + '」→ 四兵种' + (LORD_APT_MAP[draft.lord_specialty] || '优') + '</span>')
+    : (cat && apt ? '<span class="chip ' + aptCls(apt) + '">' + cat + '适性 ' + apt + '</span>' : '<span class="chip">未选兵种</span>');
   var specSel = '';
-  if (name === '主公') {
+  if (isLord) {
     specSel = '<div class="frow"><label class="fl grow">专长 <select onchange="setLordSpecialty(this.value)">' +
+      '<option value=""' + (lordNoSpec ? ' selected' : '') + '>— 请选择专长（10 选 1）—</option>' +
       lordSpecOptions().map(function (o) {
-        return '<option value="' + esc(o.name) + '"' + (o.name === draft.lord_specialty ? ' selected' : '') + '>' + esc(o.name) + (o.unlock ? '（' + esc(o.unlock) + '）' : '') + '</option>';
+        return '<option value="' + esc(o.name) + '"' + (o.name === draft.lord_specialty ? ' selected' : '') + '>' + esc(o.name) + '（' + (o.cost != null ? o.cost + '御' : '—') + '·' + (o.type || '') + (o.unlock ? '·' + esc(o.unlock) : '') + '）</option>';
       }).join('') + '</select></label></div>';
   }
   var troopBody;
@@ -1591,7 +1637,7 @@ function memberCardHtml(idx) {
   return '<div class="gcard glass">' +
     '<div class="ghead">' + avatar(name, 46) +
       '<div class="gname-wrap"><div class="gname">' + esc(name) + ' ' + (isMain ? '<span class="chip amber">主将</span>' : '') + '</div>' +
-      '<div class="gmeta">' + esc(factionShort(g.faction)) + ' · ' + effCostOf(name) + '御' + (effTagsOf(name).length ? ' · ' + esc(effTagsOf(name).join(' · ')) : '') + '</div></div>' +
+      '<div class="gmeta">' + esc(factionShort(g.faction)) + ' · ' + effCostText(name) + (effTagsOf(name).length ? ' · ' + esc(effTagsOf(name).join(' · ')) : (lordNoSpec ? ' · 标签随专长' : '')) + '</div></div>' +
     '</div>' +
     '<div class="frow gcard-actions">' +
       '<button class="btn-mini amber' + (isMain ? ' on' : '') + '" onclick="setMain(\'' + esc(name) + '\')">' + (isMain ? '主将 ✓' : '设为主将') + '</button>' +
@@ -1602,7 +1648,7 @@ function memberCardHtml(idx) {
     '<div class="apt-line">' + aptBadge + '<span class="sub">战法槽 3 / 3（5 级、20 级解锁）</span></div>' +
     '<div class="slots">' +
       '<div class="slot"><span class="slot-tag">兵种</span><div class="slot-body">' + pickBtnHtml(troopBody, 'openTroopPicker(' + idx + ')') + '</div></div>' +
-      '<div class="slot"><span class="slot-tag">自带</span><div class="slot-body"><b>' + esc(innateNameOf(name)) + '</b>' + (innateTypeOf(name) ? ' <span class="chip">' + esc(innateTypeOf(name)) + '</span>' : '') + '</div></div>' +
+      '<div class="slot"><span class="slot-tag">自带</span><div class="slot-body">' + (lordNoSpec ? '<b>专长未选</b> <span class="chip">10 个可选</span>' : '<b>' + esc(innateNameOf(name)) + '</b>' + (innateTypeOf(name) ? ' <span class="chip">' + esc(innateTypeOf(name)) + '</span>' : '')) + '</div></div>' +
       tacticSlotHtml(m, idx, 0) + tacticSlotHtml(m, idx, 1) +
     '</div>' +
     '<div class="slots eq-slots">' + [0, 1, 2].map(function (k) { return specialSlotHtml(m, idx, k); }).join('') + '</div>' +
@@ -1669,10 +1715,23 @@ function renderTeam() {
 
 /* ---------- generals view ---------- */
 function aptBadgesHtml(name) {
+  if (name === '主公') {
+    var opts = lordSpecOptions();
+    var liang = opts.filter(function (o) { return LORD_APT_MAP[o.name] === '良'; }).length;
+    var you = opts.length - liang;
+    return '<span class="apt-badge apt-you">四兵种优 ' + you + ' 个</span><span class="apt-badge apt-liang">良 ' + liang + ' 个</span><span class="apt-badge apt-fan">器械凡</span>';
+  }
   return ['枪', '骑', '盾', '弓', '器械'].map(function (k) {
     var a = aptOf(name, k);
     return '<span class="apt-badge ' + aptCls(a) + '">' + k + a + '</span>';
   }).join('');
+}
+function genCostText(g) {
+  if (g.name === '主公') {
+    var cs = lordSpecCosts();
+    return (cs.length ? cs.join('/') : '—') + '御';
+  }
+  return (g.cost != null ? g.cost : '—') + '御';
 }
 const GEN_STAT_KEYS = ['武力', '智力', '统率', '速度', '政治', '魅力'];
 function genStatLv50(st, k) {
@@ -1721,43 +1780,58 @@ function generalRadarSvg(stats) {
     '<polygon points="' + dataPoly + '" fill="rgba(var(--rgb-accent),.20)" stroke="rgb(var(--rgb-accent))" stroke-width="2" stroke-linejoin="round"/>' +
     dots + labels + '</svg>';
 }
+function lordSpecCardHtml(o) {
+  var metaParts = [];
+  if (o.cost != null || (o.tags && o.tags.length)) metaParts.push('将御值 ' + (o.cost != null ? o.cost : '—') + (o.tags && o.tags.length ? ' · 标签 ' + o.tags.join('/') : ''));
+  if (o.stats) {
+    var stTxt = GEN_STAT_KEYS.map(function (k) { return o.stats[k] ? k.charAt(0) + ' ' + o.stats[k][0] + '+' + o.stats[k][1] : ''; }).filter(Boolean).join(' · ');
+    if (stTxt) metaParts.push('1级面板 ' + stTxt);
+  }
+  if (o.effect_tag) metaParts.push('效果 ' + o.effect_tag);
+  if (o.rate != null) metaParts.push('发动率 ' + rateText(o.rate));
+  if (o.range != null) metaParts.push('射程 ' + o.range);
+  if (o.target) metaParts.push('目标 ' + o.target);
+  if (o.applicable_troops) metaParts.push('适用兵种 ' + o.applicable_troops);
+  return '<div class="lord-opt">' +
+    '<div class="lord-opt-hd"><b>' + esc(o.name) + '</b> ' +
+      (o.type ? '<span class="chip teal">' + esc(o.type) + '</span> ' : '') +
+      (o.effect_tag ? '<span class="chip ' + effCls(o.effect_tag) + '">' + esc(o.effect_tag) + '</span> ' : '') +
+      (o.unlock ? '<span class="chip amber">' + esc(o.unlock) + '</span>' : '<span class="chip teal">初始可选</span>') +
+      (o.from ? ' <span class="sub">来源：' + esc(o.from) + '</span>' : '') + '</div>' +
+    (metaParts.length ? '<div class="tac-meta">' + esc(metaParts.join(' · ')) + '</div>' : '') +
+    (o.effect_lv10
+      ? '<div class="tr-skills gskill-wrap"><div class="tr-skill"><b>Lv1</b> ' + linkTerms(o.effect || '') + '</div><div class="tr-skill"><b>Lv10</b> ' + linkTerms(o.effect_lv10) + '</div></div>'
+      : '<div class="lvtext">' + linkTerms(o.effect || '') + '</div>') +
+  '</div>';
+}
+function generalLordDetailHtml(g) {
+  var opts = (g.innate && g.innate.options) || [];
+  var cs = lordSpecCosts();
+  var costTxt = (cs.length ? cs.join('/') : '—') + '御';
+  var allTags = [];
+  opts.forEach(function (o) { (o.tags || []).forEach(function (t) { if (allTags.indexOf(t) < 0) allTags.push(t); }); });
+  return '<div class="gdetail">' +
+    '<div class="trm-hero gmod-head">' + avatar('主公', 108) +
+      '<div class="tmod-side">' +
+        '<div class="trm-title"><span class="trmod-name">主公</span> <span class="chip f-king">' + esc(factionShort(g.faction)) + '</span> <span class="chip">' + costTxt + '</span></div>' +
+        '<div class="tmeta">射程 ' + (g.range != null ? g.range : '—') + ' · 移动 ' + (g.move != null ? g.move : '—') + ' · 标签随专长（' + esc(allTags.join(' / ')) + '）</div>' +
+        '<div class="apt-badges">' + aptBadgesHtml('主公') + '</div>' +
+      '</div>' +
+    '</div>' +
+    '<div class="trm-note gm-max-note">主公不设默认专长面板：将御值（' + costTxt + '）、标签、适性（8 个专长四兵种全优 / 2 个全良，器械凡）、1 级面板与自带战法随所选专长变化；10 个专长战法全列如下，配将台选定专长后按所选评估。</div>' +
+    '<div class="trsec-t">专长战法（' + opts.length + ' 个）</div>' +
+    '<div class="lord-grid">' + opts.map(lordSpecCardHtml).join('') + '</div>' +
+    (g.notes ? '<div class="wnotes">' + linkTerms(g.notes) + '</div>' : '') +
+  '</div>';
+}
 function generalDetailHtml(g) {
-  var name = g.name;
+  if (g.name === '主公') return generalLordDetailHtml(g);  var name = g.name;
   var fac = factionShort(g.faction);
   var fcls = FACT_CLASS[fac] || 'f-other';
-  var aptHtml;
-  if (name === '主公') {
-    var opts = (g.innate && g.innate.options) || [];
-    aptHtml = '<div class="apt-note">' + linkTerms(g.aptitude['说明'] || '') + '</div>' +
-      '<details class="tac"><summary>专长 ' + opts.length + ' 个（当前所选：' + esc(draft.lord_specialty) + '，可在配将台主公卡切换）</summary>' +
-      opts.map(function (o) {
-        var metaParts = [];
-        if (o.cost != null || (o.tags && o.tags.length)) metaParts.push('将御值 ' + (o.cost != null ? o.cost : '—') + (o.tags && o.tags.length ? ' · 标签 ' + o.tags.join('/') : ''));
-        if (o.stats) {
-          var stTxt = GEN_STAT_KEYS.map(function (k) { return o.stats[k] ? k.charAt(0) + ' ' + o.stats[k][0] + '+' + o.stats[k][1] : ''; }).filter(Boolean).join(' · ');
-          if (stTxt) metaParts.push('1级面板 ' + stTxt);
-        }
-        if (o.effect_tag) metaParts.push('效果 ' + o.effect_tag);
-        if (o.rate != null) metaParts.push('发动率 ' + rateText(o.rate));
-        if (o.range != null) metaParts.push('射程 ' + o.range);
-        if (o.target) metaParts.push('目标 ' + o.target);
-        if (o.applicable_troops) metaParts.push('适用兵种 ' + o.applicable_troops);
-        return '<div class="lord-opt"><b>' + esc(o.name) + '</b> ' +
-          '<span class="chip">' + esc(o.type || '') + '</span> ' +
-          (o.unlock ? '<span class="chip amber">' + esc(o.unlock) + '</span>' : '<span class="chip teal">初始可选</span>') +
-          (o.from ? ' <span class="sub">来源：' + esc(o.from) + '</span>' : '') +
-          (metaParts.length ? '<div class="tac-meta">' + esc(metaParts.join(' · ')) + '</div>' : '') +
-          (o.effect_lv10
-            ? '<div class="tr-skills gskill-wrap"><div class="tr-skill"><b>Lv1</b> ' + linkTerms(o.effect || '') + '</div><div class="tr-skill"><b>Lv10</b> ' + linkTerms(o.effect_lv10) + '</div></div>'
-            : '<div class="lvtext">' + linkTerms(o.effect || '') + '</div>') +
-          '</div>';
-      }).join('') + '</details>';
-  } else {
-    aptHtml = '<div class="apt-badges">' + aptBadgesHtml(name) + '</div>';
-  }
-  var aptSide = name === '主公' ? '' : aptHtml;
-  var aptBelow = name === '主公' ? aptHtml : '';
-  var statsObj = name === '主公' ? effStatsOf(name) : (g.stats || {});
+  var aptHtml = '<div class="apt-badges">' + aptBadgesHtml(name) + '</div>';
+  var aptSide = aptHtml;
+  var aptBelow = '';
+  var statsObj = g.stats || {};
   var statBars = GEN_STAT_KEYS.map(function (k) {
     var st = statsObj[k];
     if (!st) return '';
@@ -1773,7 +1847,7 @@ function generalDetailHtml(g) {
   var maxNote = GEN_STAT_KEYS.map(function (k) { return k + ' ' + GEN_STAT_MAX[k].toFixed(1); }).join(' · ');
   var hasStats = statBars !== '';
   var innateHtml = '';
-  if (name !== '主公' && g.innate) {
+  if (g.innate) {
     var inn = g.innate;
     innateHtml = '<details class="tac"><summary>自带战法 · ' + esc(inn.name) + '（' + esc(inn.type || '') + '·' + esc(inn.effect_tag || '') + '）</summary>' +
       '<div class="tac-meta">发动率 ' + rateText(inn.rate) + ' · 射程 ' + (inn.range != null ? inn.range : '—') + ' · 目标 ' + esc(inn.target || '—') + '</div>' +
@@ -1799,7 +1873,6 @@ function generalDetailHtml(g) {
         '</div>' +
         '<div class="trm-note gm-max-note">图为 Lv50 推算（初始 + 成长 × 49，推断口径，待实测）；图与条按全武将最大值归一：' + maxNote + '</div>'
       : '<div class="trm-note gm-max-note">初始面板待确认，暂不显示 Lv50 推算（待补 1 级初始面板）。</div>') +
-    (name === '主公' ? '<div class="trm-note gm-max-note">主公面板 / 将御值 / 标签 / 适性随所选专长变化，不设默认专长面板：本页按当前所选专长「' + esc(draft.lord_specialty) + '」展示 1 级初始面板与 Lv50 推算；其余专长 1 级初始面板+成长见下方专长列表，可在配将台主公卡切换专长。</div>' : '') +
     aptBelow +
     innateHtml +
     (g.notes ? '<div class="wnotes">' + linkTerms(g.notes) + '</div>' : '') +
@@ -1809,16 +1882,21 @@ function generalBriefHtml(g) {
   var name = g.name;
   var fac = factionShort(g.faction);
   var fcls = FACT_CLASS[fac] || 'f-other';
-  var innType = innateTypeOf(name);
+  var isLord = name === '主公';
+  var innType = isLord ? '' : innateTypeOf(name);
   var innEff = generalInnateEff(g);
+  var tagsLine = isLord ? '标签随专长' : (g.tags || []).join(' · ');
+  var metaLine = '射程 ' + (g.range != null ? g.range : '—') + ' · 移动 ' + (g.move != null ? g.move : '—') + (tagsLine ? ' · ' + tagsLine : '');
   return '<div class="gmini glass" tabindex="0" role="button" onclick="openGeneral(\'' + name + '\')" onkeydown="gkey(event,\'' + name + '\')">' +
     '<div class="tmini-top">' + avatar(name, 96) +
-      '<div class="tmini-side"><div class="tmini-name">' + esc(name) + ' <span class="chip ' + fcls + '">' + esc(fac) + '</span> <span class="chip">' + effCostOf(name) + '御</span></div>' +
-        '<div class="tmini-meta">射程 ' + (g.range != null ? g.range : '—') + ' · 移动 ' + (g.move != null ? g.move : '—') + (effTagsOf(name).length ? ' · ' + esc(effTagsOf(name).join(' · ')) : '') + '</div>' +
+      '<div class="tmini-side"><div class="tmini-name">' + esc(name) + ' <span class="chip ' + fcls + '">' + esc(fac) + '</span> <span class="chip">' + genCostText(g) + '</span></div>' +
+        '<div class="tmini-meta">' + esc(metaLine) + '</div>' +
         '<div class="apt-badges">' + aptBadgesHtml(name) + '</div>' +
-        '<div class="tmini-sum gmini-innate"><b>' + esc(innateNameOf(name)) + '</b>' +
-          (innType ? '<span class="chip teal">' + esc(innType) + '</span>' : '') +
-          (innEff ? '<span class="chip ' + effCls(innEff) + '">' + esc(innEff) + '</span>' : '') +
+        '<div class="tmini-sum gmini-innate">' + (isLord
+          ? '<b>专长可选（师承）</b><span class="chip teal">10 个战法</span>'
+          : '<b>' + esc(innateNameOf(name)) + '</b>' +
+            (innType ? '<span class="chip teal">' + esc(innType) + '</span>' : '') +
+            (innEff ? '<span class="chip ' + effCls(innEff) + '">' + esc(innEff) + '</span>' : '')) +
         '</div>' +
       '</div>' +
     '</div>' +
@@ -1870,14 +1948,27 @@ function generalsFiltered() {
   return GEN_SORTED.filter(function (g) {
     var fac = factionShort(g.faction);
     if (gq.faction !== '全部' && fac !== gq.faction) return false;
-    if (gq.cost !== '全部' && String(effCostOf(g.name)) !== gq.cost) return false;
-    if (gq.tag !== '全部' && effTagsOf(g.name).indexOf(gq.tag) < 0) return false;
-    if (gq.apt !== '全部' && aptOf(g.name, gq.apt) !== '优') return false;
-    if (gq.itype !== '全部' && innateTypeOf(g.name) !== gq.itype) return false;
-    if (gq.ieff !== '全部' && generalInnateEff(g) !== gq.ieff) return false;
+    var isLord = g.name === '主公';
+    var opts = isLord ? ((g.innate && g.innate.options) || []) : [];
+    if (gq.cost !== '全部') {
+      if (isLord ? !opts.some(function (o) { return String(o.cost) === gq.cost; }) : String(g.cost) !== gq.cost) return false;
+    }
+    if (gq.tag !== '全部') {
+      if (isLord ? !opts.some(function (o) { return (o.tags || []).indexOf(gq.tag) >= 0; }) : (g.tags || []).indexOf(gq.tag) < 0) return false;
+    }
+    if (gq.apt !== '全部') {
+      var aptYou = isLord ? opts.some(function (o) { return (LORD_APT_MAP[o.name] || '优') === '优'; }) : ((g.aptitude || {})[gq.apt] === '优');
+      if (!aptYou) return false;
+    }
+    if (gq.itype !== '全部') {
+      if (isLord ? !opts.some(function (o) { return o.type === gq.itype; }) : (((g.innate && g.innate.type) || '') !== gq.itype)) return false;
+    }
+    if (gq.ieff !== '全部') {
+      if (isLord ? !opts.some(function (o) { return o.effect_tag === gq.ieff; }) : generalInnateEff(g) !== gq.ieff) return false;
+    }
     if (s) {
-      var optTxt = g.name === '主公' && g.innate && g.innate.options ? g.innate.options.map(function (o) { return [o.name, o.type, o.effect_tag, (o.tags || []).join(' '), o.effect, o.effect_lv10].join(' '); }).join(' ') : '';
-      var hay = [g.name, fac, effTagsOf(g.name).join(' '), innateNameOf(g.name), g.notes || '', optTxt].join(' ').toLowerCase();
+      var optTxt = isLord ? opts.map(function (o) { return [o.name, o.type, o.effect_tag, (o.tags || []).join(' '), o.effect, o.effect_lv10].join(' '); }).join(' ') : '';
+      var hay = [g.name, fac, (g.tags || []).join(' '), isLord ? '专长可选 师承 10 个战法' : innateNameOf(g.name), g.notes || '', optTxt].join(' ').toLowerCase();
       if (hay.indexOf(s) < 0) return false;
     }
     return true;
@@ -1960,15 +2051,17 @@ function tacticsFiltered() {
     if (tq.type !== '全部' && t.type !== tq.type) return false;
     if (tq.quality !== '全部' && t.quality !== tq.quality) return false;
     if (tq.effect !== '全部' && t.effect !== tq.effect) return false;
+    if (tq.role !== '全部' && (t.role || []).indexOf(tq.role) < 0) return false;
     if (s) {
-      var hay = (t.name + ' ' + (t.summary || '') + ' ' + (t.effect || '')).toLowerCase();
+      var hay = (t.name + ' ' + (t.summary || '') + ' ' + (t.effect || '') + ' ' + (t.role || []).join(' ')).toLowerCase();
       if (hay.indexOf(s) < 0) return false;
     }
     return true;
   });
 }
 function tacticChipsHtml(t) {
-  return '<span class="qchip ' + (QCLASS[t.quality] || '') + '">' + esc(t.quality || '') + '</span><span class="chip teal">' + esc(t.type || '') + '</span><span class="chip ' + effCls(t.effect) + '">' + esc(t.effect || '') + '</span>';
+  return '<span class="qchip ' + (QCLASS[t.quality] || '') + '">' + esc(t.quality || '') + '</span><span class="chip teal">' + esc(t.type || '') + '</span><span class="chip ' + effCls(t.effect) + '">' + esc(t.effect || '') + '</span>' +
+    (t.role || []).map(function (r) { return '<span class="chip role">' + esc(r) + '</span>'; }).join('');
 }
 function tacticMetaLine(t) {
   var meta = ['发动率 ' + rateText(t.rate), '射程 ' + (t.range != null ? t.range : '—'), '目标 ' + (t.target || '—')];
@@ -2032,7 +2125,7 @@ function tacticsListHtml() {
   });
   return out;
 }
-function tacHasFilter() { return !!(tq.s.trim() || tq.type !== '全部' || tq.quality !== '全部' || tq.effect !== '全部'); }
+function tacHasFilter() { return !!(tq.s.trim() || tq.type !== '全部' || tq.quality !== '全部' || tq.effect !== '全部' || tq.role !== '全部'); }
 function tacCountHtml() { return '显示 ' + tacticsFiltered().length + ' / ' + TACS.length; }
 function updateTacMeta() {
   var c = document.getElementById('tacCount');
@@ -2042,7 +2135,7 @@ function updateTacMeta() {
 }
 function renderTactics() {
   document.getElementById('view-tactics').innerHTML =
-    '<div class="panel glass"><h2>战法 <span class="sub">共 ' + TACS.length + ' 本（只记名品 / 上品）· 按名品 / 上品分组，组内按拼音排序 · 点击卡片查看 Lv1 / Lv10 全文</span></h2>' +
+    '<div class="panel glass"><h2>战法 <span class="sub">共 ' + TACS.length + ' 本（只记名品 / 上品）· 按名品 / 上品分组，组内按拼音排序 · 可按类型 / 品质 / 效果 / 定位筛选 · 点击卡片查看 Lv1 / Lv10 全文</span></h2>' +
       '<div class="tac-controls">' +
         '<div class="tac-row">' +
           '<div class="search-wrap"><span class="search-ico">🔍</span><input class="search" type="search" placeholder="搜战法名 / 摘要 / 效果…" value="' + esc(tq.s) + '" oninput="setTacSearch(this.value)"></div>' +
@@ -2063,6 +2156,12 @@ function renderTactics() {
               return '<button class="' + (tq.effect === x ? 'active' : '') + '" onclick="setTacFilter(\'effect\',\'' + x + '\')">' + x + '</button>';
             }).join('') + '</div>' +
         '</div>' +
+        '<div class="tac-row">' +
+          '<div class="seg"><span class="seg-label">定位</span>' +
+            ['全部'].concat(ROLES).map(function (x) {
+              return '<button class="' + (tq.role === x ? 'active' : '') + '" onclick="setTacFilter(\'role\',\'' + x + '\')">' + x + '</button>';
+            }).join('') + '</div>' +
+        '</div>' +
       '</div>' +
       '<div id="tacticsList">' + tacticsListHtml() + '</div>' +
     '</div>';
@@ -2074,7 +2173,7 @@ function setTacSearch(v) {
   updateTacMeta();
 }
 function setTacFilter(k, v) { tq[k] = v; renderTactics(); }
-function clearTacFilter() { tq = { s: '', type: '全部', quality: '全部', effect: '全部' }; renderTactics(); }
+function clearTacFilter() { tq = { s: '', type: '全部', quality: '全部', effect: '全部', role: '全部' }; renderTactics(); }
 
 /* ---------- troops view ---------- */
 const TR_QUALITIES = ['凡', '良', '优'];
