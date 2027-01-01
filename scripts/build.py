@@ -2,7 +2,7 @@
 """构建配将工作台单文件 HTML。
 
 用法: python scripts/build.py
-输入: data/*.json（通用库：generals / tactics / troops / glossary / mechanics / guides / equipment / fit / lineup_notes；不读取本地个人档 personal.json）
+输入: data/*.json（通用库：generals / tactics / troops / glossary / mechanics / guides / equipment / fit / lineup_notes / pvp_lineups；不读取本地个人档 personal/）
 输出: 配将工作台.html（仓库根目录，双击即开）
 """
 import datetime
@@ -110,6 +110,114 @@ def validate(gens, tacs, troops, fit, guides_obj, mechanics_rules, lineup_notes,
     return errs
 
 
+def validate_pvp(pvp, guides_obj):
+    errs = []
+    if not isinstance(pvp, dict):
+        return ['pvp_lineups 顶层须为对象']
+    if not pvp.get('updated_at'):
+        errs.append('pvp_lineups 缺少 updated_at')
+    if not pvp.get('note'):
+        errs.append('pvp_lineups 缺少 note')
+    guide_ids = {g.get('id') for g in (guides_obj.get('guides') or [])}
+    srcs = pvp.get('sources')
+    if not isinstance(srcs, list) or not srcs:
+        errs.append('pvp_lineups 缺少 sources')
+        srcs = []
+    src_ids = set()
+    for i, s in enumerate(srcs):
+        tag = 'pvp_lineups.sources[%d]' % i
+        if not isinstance(s, dict):
+            errs.append('%s 须为对象' % tag)
+            continue
+        for k in ('guide_id', 'short', 'title', 'author', 'date', 'url'):
+            if not isinstance(s.get(k), str) or not s.get(k).strip():
+                errs.append('%s 缺少字段: %s' % (tag, k))
+        gid = s.get('guide_id')
+        if gid:
+            if gid not in guide_ids:
+                errs.append('%s guide_id 不存在于 guides: %s' % (tag, gid))
+            if gid in src_ids:
+                errs.append('%s guide_id 重复: %s' % (tag, gid))
+            src_ids.add(gid)
+        if s.get('url') and not str(s.get('url')).startswith('https://'):
+            errs.append('%s url 不是 https: %s' % (tag, s.get('url')))
+    lineups = pvp.get('lineups')
+    if not isinstance(lineups, list) or not lineups:
+        errs.append('pvp_lineups 缺少 lineups')
+        lineups = []
+    seen = set()
+    for i, x in enumerate(lineups):
+        if not isinstance(x, dict):
+            errs.append('pvp_lineups.lineups[%d] 须为对象' % i)
+            continue
+        lid = x.get('id')
+        if not isinstance(lid, str) or not lid.strip():
+            errs.append('pvp_lineups.lineups[%d] 缺少 id' % i)
+            continue
+        tag = 'pvp_lineups %s' % lid
+        if lid in seen:
+            errs.append('pvp_lineups id 重复: %s' % lid)
+        seen.add(lid)
+        for k in ('name', 'style'):
+            if not isinstance(x.get(k), str) or not x.get(k).strip():
+                errs.append('%s 缺少字段: %s' % (tag, k))
+        if 'aliases' in x and (not isinstance(x['aliases'], list) or any(not isinstance(a, str) or not a.strip() for a in x['aliases'])):
+            errs.append('%s aliases 须为非空字符串数组' % tag)
+        members = x.get('members')
+        if not isinstance(members, list) or not (1 <= len(members) <= 3):
+            errs.append('%s members 须为 1–3 人数组' % tag)
+            members = []
+        if any(not isinstance(m, str) or not m.strip() for m in members):
+            errs.append('%s members 含空值或非字符串' % tag)
+        if len(set(members)) != len(members):
+            errs.append('%s members 有重复' % tag)
+        if len(members) < 3:
+            if x.get('incomplete') is not True:
+                errs.append('%s 成员不足 3 人须标 incomplete: true' % tag)
+        elif x.get('incomplete'):
+            errs.append('%s 三人齐全不应标 incomplete' % tag)
+        if x.get('main') is not None and x.get('main') not in members:
+            errs.append('%s main 须在 members 内' % tag)
+        for k, v in (x.get('tactics') or {}).items() if isinstance(x.get('tactics'), dict) else []:
+            if k not in members:
+                errs.append('%s tactics 的武将不在 members: %s' % (tag, k))
+            if not isinstance(v, list) or not v or any(not isinstance(t, str) or not t.strip() for t in v):
+                errs.append('%s tactics.%s 须为非空字符串数组' % (tag, k))
+        if 'tactics' in x and x['tactics'] is not None and not isinstance(x['tactics'], dict):
+            errs.append('%s tactics 须为对象或 null' % tag)
+        for opt in ('troops', 'points'):
+            v = x.get(opt)
+            if v is None:
+                continue
+            if not isinstance(v, dict):
+                errs.append('%s %s 须为对象或 null' % (tag, opt))
+                continue
+            for k, vv in v.items():
+                if k not in members:
+                    errs.append('%s %s 的武将不在 members: %s' % (tag, opt, k))
+                if not isinstance(vv, str) or not vv.strip():
+                    errs.append('%s %s.%s 须为非空字符串' % (tag, opt, k))
+        for opt in ('main_note', 'positions', 'counters', 'notes', 'troop_cat'):
+            if opt in x and x[opt] is not None and not isinstance(x[opt], str):
+                errs.append('%s %s 须为字符串或 null' % (tag, opt))
+        lsrc = x.get('sources')
+        if not isinstance(lsrc, list) or not lsrc:
+            errs.append('%s 缺少 sources' % tag)
+            continue
+        for s in lsrc:
+            if not isinstance(s, dict):
+                errs.append('%s sources 条目须为对象' % tag)
+                continue
+            if s.get('guide_id') not in src_ids:
+                errs.append('%s sources 引用未声明的 guide_id: %s' % (tag, s.get('guide_id')))
+            if not isinstance(s.get('original_name'), str) or not s.get('original_name').strip():
+                errs.append('%s sources 缺少 original_name' % tag)
+            r = s.get('rank')
+            if r is not None and (not isinstance(r, int) or r <= 0):
+                errs.append('%s sources rank 须为正整数或 null' % tag)
+    return errs
+
+
 def main():
     gens = load('generals.json')['generals']
     tacs = load('tactics.json')['tactics']
@@ -120,8 +228,10 @@ def main():
     fit = load('fit.json')
     guides = load('guides.json')
     lineup_notes = load('lineup_notes.json')
+    pvp_lineups = load('pvp_lineups.json')
 
     errs = validate(gens, tacs, troops, fit, guides, mechanics, lineup_notes, equipment)
+    errs += validate_pvp(pvp_lineups, guides)
     if errs:
         print('数据校验失败：')
         for e in errs:
@@ -140,6 +250,7 @@ def main():
         'equipment': equipment,
         'fit': fit,
         'lineup_notes': lineup_notes,
+        'pvp_lineups': pvp_lineups,
         'images': {},
     }
 
@@ -160,6 +271,10 @@ def main():
     print('  generals=%d tactics=%d troops=%d glossary=%d mechanics=%d guides=%d lineup_notes=%d specials=%d' % (
         len(gens), len(tacs), len(troops), len(glossary), len(mechanics), len(guides.get('guides', [])),
         len(lineup_notes.get('notes', [])), len(equipment.get('specials') or [])))
+    pvps = pvp_lineups.get('lineups', [])
+    print('  pvp_lineups=%d (complete=%d incomplete=%d) pvp_sources=%d' % (
+        len(pvps), sum(1 for x in pvps if not x.get('incomplete')), sum(1 for x in pvps if x.get('incomplete')),
+        len(pvp_lineups.get('sources', []))))
     print('  avatars / tactic images / troop images: 不内嵌（文字牌占位）')
     print('  size=%.1fKB' % (os.path.getsize(OUT) / 1024.0))
 

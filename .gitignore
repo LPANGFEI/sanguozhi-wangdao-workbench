@@ -14,4 +14,4 @@ __pycache__/
 *.log
 
 # 个人档（仅本地使用，不进公开仓库）
-data/personal.json
+personal/

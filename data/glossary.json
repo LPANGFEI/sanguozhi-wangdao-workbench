@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-29",
+  "updated_at": "2027-01-02",
   "note": "《三国志·王道天下》通用术语表（与具体武将无关）。来源：游戏内术语提示截图（verified=true）；TapTap 官方攻略表格（verified=false，待游戏内截图核实）；未核实先不写或标 verified=false。遇到新术语先补录或标注待核。category=术语面板筛选用归类，不改变释义口径。sources=外部攻略来源链接与收录总结（只存总结不存原文）。",
   "sources": [
     {
@@ -39,7 +39,7 @@
     { "term": "速度", "category": "属性", "meaning": "影响武将在战斗中的行动顺序", "verified": true, "source": "游戏内术语提示截图" },
     { "term": "燃烧", "category": "持续伤害", "meaning": "携带者在每回合行动时受到持续伤害", "verified": true, "source": "游戏内术语提示截图" },
     { "term": "混乱", "category": "控制与减益", "meaning": "攻击和战法不分敌我", "verified": true, "source": "游戏内术语提示截图" },
-    { "term": "士气", "category": "战斗机制", "meaning": "部队每移动1格降低1点士气，每停留2分钟恢复1点士气；部队进入战斗时，士气低于100将降低武将造成伤害；士气每少1点，武将造成伤害降低0.7%，最多降低70%", "verified": true, "source": "游戏内术语提示截图" },
+    { "term": "士气", "category": "战斗机制", "meaning": "部队每移动1格降低1点士气，每停留2分钟恢复1点士气；部队进入战斗时，士气低于100将降低武将造成伤害；士气每少1点，武将造成伤害降低0.7%，最多降低70%；士气不低于100时造成伤害不变（>100 无额外加成）", "verified": true, "source": "游戏内术语提示截图" },
     { "term": "劝降", "category": "防护与治疗", "meaning": "造成谋略伤害后获得治疗", "verified": true, "source": "游戏内术语提示截图（2026-12-26 确认对应关系）" },
     { "term": "主动战法", "category": "战法类型", "meaning": "战斗中每回合自身行动时判定的战法，受计穷、震慑状态时无法释放", "verified": true, "source": "游戏内术语提示截图" },
     { "term": "中毒", "category": "持续伤害", "meaning": "携带者在每回合行动时受到持续伤害", "verified": true, "source": "游戏内术语提示截图（无当飞军·毒箭）" },
@@ -67,7 +67,7 @@
     { "term": "急救", "category": "防护与治疗", "meaning": "受到伤害时有概率触发治疗", "verified": false, "source": "TapTap 官方《新手攻略之战斗机制入门指南》状态表（2026-11-01，终极测试期）", "source_url": "https://www.taptap.cn/moment/866042062162626345" },
     { "term": "恐慌", "category": "持续伤害", "meaning": "触发时对携带者造成兵刃伤害", "verified": false, "source": "TapTap 官方《新手攻略之战斗机制入门指南》状态表（2026-11-01，终极测试期）", "source_url": "https://www.taptap.cn/moment/866042062162626345" },
     { "term": "割裂", "category": "持续伤害", "meaning": "携带者行动或移动后受到伤害", "verified": false, "source": "TapTap 官方《新手攻略之战斗机制入门指南》状态表（2026-11-01，终极测试期）", "source_url": "https://www.taptap.cn/moment/866042062162626345" },
-    { "term": "内讧", "category": "持续伤害", "meaning": "携带者造成兵刃和谋略伤害后对友方造成自适应伤害", "verified": false, "source": "TapTap 官方《新手攻略之战斗机制入门指南》状态表（2026-11-01，终极测试期）", "source_url": "https://www.taptap.cn/moment/866042062162626345" },
+    { "term": "内讧", "category": "持续伤害", "meaning": "携带者造成兵刃和谋略伤害后对友方造成自适应伤害（驱虎吞狼 施加；战报实机对账确认：内讧自伤计入我方击杀与我方损失，不计敌方击杀/损失）", "verified": true, "source": "TapTap 官方《新手攻略之战斗机制入门指南》状态表（2026-11-01）+ 战报实机对账（2027-01-02）", "source_url": "https://www.taptap.cn/moment/866042062162626345" },
     { "term": "溃逃", "category": "持续伤害", "meaning": "触发时对携带者造成无视统率的兵刃伤害或无视智力的谋略伤害", "verified": false, "source": "TapTap 官方《新手攻略之战斗机制入门指南》状态表（2026-11-01，终极测试期）", "source_url": "https://www.taptap.cn/moment/866042062162626345" },
     { "term": "政治", "category": "属性", "meaning": "影响武将在军政中委任时的加成效果", "verified": false, "source": "TapTap《备战公测系列》战斗机制全解析 · 六属性表（2026-12-19）", "source_url": "https://www.taptap.cn/moment/883377240715300009" },
     { "term": "魅力", "category": "属性", "meaning": "影响武将在军政中委任时的加成效果", "verified": false, "source": "TapTap《备战公测系列》战斗机制全解析 · 六属性表（2026-12-19）", "source_url": "https://www.taptap.cn/moment/883377240715300009" },
@@ -77,6 +77,10 @@
     { "term": "指挥战法", "category": "战法类型", "meaning": "可在战斗回合前直接生效，也可能在战斗中满足条件后生效，或有概率触发效果", "verified": false, "source": "TapTap《备战公测系列》战斗机制全解析 · 战法类型表（2026-12-19）", "source_url": "https://www.taptap.cn/moment/883377240715300009" },
     { "term": "追击战法", "category": "战法类型", "meaning": "武将行动结束后，若攻击范围内存在敌人，则会先进行普通攻击，并有概率触发追击战法；若攻击范围内没有敌人，则无法进行普通攻击，也不会触发追击战法", "verified": false, "source": "TapTap《备战公测系列》战斗机制全解析 · 战法类型表（2026-12-19）", "source_url": "https://www.taptap.cn/moment/883377240715300009" },
     { "term": "弓兵专属", "category": "兵种", "meaning": "我军全体武将统领兵种均为弓兵时才可发动", "verified": true, "source": "游戏内战法详情截图" },
-    { "term": "骑专属", "category": "兵种", "meaning": "我军全体武将统领兵种均为骑兵时才可发动", "verified": true, "source": "游戏内战法详情截图" }
+    { "term": "骑专属", "category": "兵种", "meaning": "我军全体武将统领兵种均为骑兵时才可发动", "verified": true, "source": "游戏内战法详情截图" },
+    { "term": "缘分", "category": "战斗机制", "meaning": "特定武将组合在同一队伍时激活的缘分关系效果；按组别要求 2 人或 3 人同队即激活（已录 10 组：南中英豪/五子良将/大魏宗室/五虎上将/伏波后裔/五谋臣/江东都督/虎卫双雄/江东二乔/四世三公，成员与效果见 mechanics.json bonds）", "verified": true, "source": "游戏内截图（孟获等 10 组缘分面板 2026-12-31）" },
+    { "term": "冲阵", "category": "战斗机制", "meaning": "凤仪连环 战法文本：自身与随机敌军单体互相冲阵，并使自身受到来自该敌军的最终伤害降低（受智力影响）；游戏内术语浮层定义待补", "verified": false, "source": "战法详情文本（凤仪连环，2027-01-01）" },
+    { "term": "近身", "category": "战斗机制", "meaning": "人中吕布 战法文本：触发近身效果——普通攻击的射程固定为1；游戏内术语浮层定义待补", "verified": false, "source": "战法详情文本（人中吕布，2027-01-01）" },
+    { "term": "陷阵", "category": "战斗机制", "meaning": "陷阵无前 战法文本：获得陷阵效果——每回合移动阶段结束后，相邻单元格内每存在1个敌方目标，造成的最终伤害提升8%、受到的最终伤害降低8%（持续2回合）；游戏内术语浮层定义待补", "verified": false, "source": "战法详情文本（陷阵无前，2027-01-01）" }
   ]
 }

@@ -1,0 +1,610 @@
+{
+  "updated_at": "2027-01-02",
+  "note": "PVP 阵容图鉴：来自 6 篇 TapTap 玩家攻略的收录整理（玩家二手，非官方结论，非对局统计）。仅三人齐全条目按三人组合（排序后）去重、多来源并列，保留原文阵容名、梯度位次与主将写法；缺项标「原帖未列」，信息不全条目标 incomplete 且不计入收录口径汇总；兵种分类按原帖兵种记录或阵容名归类，未写明留空。",
+  "reliability": "玩家二手（非官方结论，以游戏内实测为准）",
+  "sources": [
+    {
+      "guide_id": "lineup-tier",
+      "short": "SLG小助手 梯度榜",
+      "title": "三王阵容梯度榜（附队伍克制表）",
+      "author": "SLG小助手",
+      "date": "2026-12-22",
+      "url": "https://www.taptap.cn/moment/884476507295057745"
+    },
+    {
+      "guide_id": "lineup-popular-1",
+      "short": "何安桥 热门一",
+      "title": "开服 S1 热门阵容推荐（第一波 4 套）",
+      "author": "何安桥",
+      "date": "2026-12-25",
+      "url": "https://www.taptap.cn/moment/885559145309146080"
+    },
+    {
+      "guide_id": "lineup-popular-2",
+      "short": "何安桥 热门二",
+      "title": "开服 S1 热门阵容推荐（第二波 7 套）",
+      "author": "何安桥",
+      "date": "2026-12-25",
+      "url": "https://www.taptap.cn/moment/885563449264835147"
+    },
+    {
+      "guide_id": "lineup-advanced-nine",
+      "short": "无能小点心 进阶九套",
+      "title": "【阵容推荐】全图鉴进阶党高价值阵容推荐与战法搭配",
+      "author": "无能小点心",
+      "date": "2026-12-30",
+      "url": "https://www.taptap.cn/moment/887428430075789662"
+    },
+    {
+      "guide_id": "lineup-battlefield-meta",
+      "short": "无能小点心 战场热门",
+      "title": "王道战场热门阵容推荐！排兵布阵，轻松破局",
+      "author": "无能小点心",
+      "date": "2026-12-30",
+      "url": "https://www.taptap.cn/moment/887429293846561077"
+    },
+    {
+      "guide_id": "pvp-shu-teams-3wang",
+      "short": "三王 蜀国篇",
+      "title": "三王PVP强队推荐 蜀国篇 第二期",
+      "author": "秃头老白（三王）",
+      "date": "2026-12-30",
+      "url": "https://www.taptap.cn/moment/887481233758490382"
+    }
+  ],
+  "lineups": [
+    {
+      "id": "zhangfei-fanji-qiang",
+      "name": "张飞反击枪",
+      "aliases": [],
+      "style": "反击流",
+      "members": ["刘备", "诸葛亮", "张飞"],
+      "main": null,
+      "main_note": null,
+      "tactics": null,
+      "troops": null,
+      "points": null,
+      "positions": null,
+      "counters": null,
+      "troop_cat": "枪",
+      "notes": "何安桥热门第一波：反击流；原帖仅列三人与流派。梯度榜第 1 位同为该三人。",
+      "sources": [
+        {"guide_id": "lineup-popular-1", "original_name": "张飞反击枪", "rank": null, "label": "热门第一波"},
+        {"guide_id": "lineup-tier", "original_name": "刘备·诸葛亮·张飞", "rank": 1, "label": "梯度榜第1"}
+      ]
+    },
+    {
+      "id": "zhaoyun-huanrao-qi",
+      "name": "赵云骑",
+      "aliases": [],
+      "style": "环绕流",
+      "members": ["赵云", "马云禄", "刘备"],
+      "main": null,
+      "main_note": null,
+      "tactics": null,
+      "troops": null,
+      "points": null,
+      "positions": null,
+      "counters": null,
+      "troop_cat": "骑",
+      "notes": "何安桥热门第一波：环绕流；原帖仅列三人与流派。",
+      "sources": [
+        {"guide_id": "lineup-popular-1", "original_name": "赵云骑", "rank": null, "label": "热门第一波"}
+      ]
+    },
+    {
+      "id": "taoyuan-qiang",
+      "name": "桃园枪",
+      "aliases": ["桃园蜀枪", "常规阵地队", "通用常规阵地队"],
+      "style": "主动流",
+      "members": ["关羽", "刘备", "张飞"],
+      "main": "关羽",
+      "main_note": "刘备也可主将（进阶九套）",
+      "tactics": {
+        "关羽": ["及锋而试", "龙战于野"],
+        "张飞": ["一夫当关", "威震三军"],
+        "刘备": ["合军聚众", "锋矢阵"]
+      },
+      "troops": null,
+      "points": {
+        "关羽": "全武",
+        "张飞": "全武",
+        "刘备": "速度比关羽快 1 点，其余全智"
+      },
+      "positions": null,
+      "counters": "怕谋略队（通用常规阵地队）",
+      "troop_cat": "枪",
+      "notes": "何安桥「桃园枪（主动流）」；梯度榜第 2 位「关羽·刘备·张飞」与第 3 位「刘备·关羽·张飞」同三人、仅顺序不同，原帖未写明主将差异；进阶九套「桃园蜀枪」主关羽、刘备也可主将，锋矢阵基本不可替；进阶九套／战场热门「常规阵地队／通用常规阵地队」以桃园三兄弟为核心（三前排＋双中距输出＋高续航，怕谋略队）。",
+      "sources": [
+        {"guide_id": "lineup-popular-1", "original_name": "桃园枪", "rank": null, "label": "热门第一波"},
+        {"guide_id": "lineup-tier", "original_name": "关羽·刘备·张飞", "rank": 2, "label": "梯度榜第2"},
+        {"guide_id": "lineup-tier", "original_name": "刘备·关羽·张飞", "rank": 3, "label": "梯度榜第3"},
+        {"guide_id": "lineup-advanced-nine", "original_name": "桃园蜀枪", "rank": null, "label": "进阶九套"},
+        {"guide_id": "lineup-battlefield-meta", "original_name": "通用常规阵地队", "rank": null, "label": "战场热门"},
+        {"guide_id": "lineup-advanced-nine", "original_name": "常规阵地队", "rank": null, "label": "进阶九套"}
+      ]
+    },
+    {
+      "id": "lijian-dun",
+      "name": "离间盾",
+      "aliases": ["惇魏盾", "魏国减益滚雪球队"],
+      "style": "反击流",
+      "members": ["曹操", "贾诩", "夏侯惇"],
+      "main": "曹操",
+      "main_note": null,
+      "tactics": null,
+      "troops": null,
+      "points": null,
+      "positions": "曹操主将居后（受保护）",
+      "counters": "克制兵刃队；遇高续航高爆发拼硬度",
+      "troop_cat": "盾",
+      "notes": "何安桥「离间盾（反击流）」；梯度榜第 5 位同三人；战场热门「魏国减益滚雪球队／惇魏盾」：均衡射程＋紧凑站位＋控制叠加，曹操降敌主将武智压制、贾诩断粮限回血、夏侯惇受兵刃伤害施加力竭；3 回合后强势，克制兵刃队，遇高续航高爆发拼硬度，夏侯惇升阶越高越硬。",
+      "sources": [
+        {"guide_id": "lineup-popular-1", "original_name": "离间盾", "rank": null, "label": "热门第一波"},
+        {"guide_id": "lineup-tier", "original_name": "曹操·贾诩·夏侯惇", "rank": 5, "label": "梯度榜第5"},
+        {"guide_id": "lineup-battlefield-meta", "original_name": "魏国减益滚雪球队 / 惇魏盾", "rank": null, "label": "战场热门"}
+      ]
+    },
+    {
+      "id": "weifa-dun",
+      "name": "魏法盾",
+      "aliases": ["离间魏盾"],
+      "style": "主动流",
+      "members": ["曹操", "贾诩", "荀彧"],
+      "main": "曹操",
+      "main_note": null,
+      "tactics": {
+        "曹操": ["方圆阵", "合军聚众"],
+        "贾诩": ["让锋避锐", "退避三舍"],
+        "荀彧": ["兵行诡道", "谋定后动"]
+      },
+      "troops": null,
+      "points": {
+        "曹操": "全智",
+        "贾诩": "全智",
+        "荀彧": "全智"
+      },
+      "positions": null,
+      "counters": null,
+      "troop_cat": "盾",
+      "notes": "何安桥「魏法盾（主动流）」；梯度榜第 4 位同三人；进阶九套「离间魏盾」主曹操：退避三舍基本不可替，谋定后动可用救死扶伤／合军聚众／紫规谏／扶危救困替换。",
+      "sources": [
+        {"guide_id": "lineup-popular-2", "original_name": "魏法盾", "rank": null, "label": "热门第二波"},
+        {"guide_id": "lineup-tier", "original_name": "曹操·贾诩·荀彧", "rank": 4, "label": "梯度榜第4"},
+        {"guide_id": "lineup-advanced-nine", "original_name": "离间魏盾", "rank": null, "label": "进阶九套"}
+      ]
+    },
+    {
+      "id": "wei-qi",
+      "name": "魏骑",
+      "aliases": [],
+      "style": "追击流",
+      "members": ["曹操", "夏侯渊", "张辽"],
+      "main": null,
+      "main_note": null,
+      "tactics": null,
+      "troops": null,
+      "points": null,
+      "positions": null,
+      "counters": null,
+      "troop_cat": "骑",
+      "notes": "何安桥热门第二波：追击流；原帖仅列三人与流派。",
+      "sources": [
+        {"guide_id": "lineup-popular-2", "original_name": "魏骑", "rank": null, "label": "热门第二波"}
+      ]
+    },
+    {
+      "id": "zhouyu-gong",
+      "name": "周瑜弓",
+      "aliases": ["控制吴弓", "吴国周瑜弓与大乔版"],
+      "style": "主动流",
+      "members": ["周瑜", "孙策", "大乔"],
+      "main": "周瑜",
+      "main_note": null,
+      "tactics": {
+        "周瑜": ["毒流四海", "烈火燎原"],
+        "孙策": ["百步穿杨", "龙战于野"],
+        "大乔": ["美人计", "钝兵挫锐"]
+      },
+      "troops": null,
+      "points": {
+        "周瑜": "全智",
+        "孙策": "全武",
+        "大乔": "全速"
+      },
+      "positions": null,
+      "counters": null,
+      "troop_cat": "弓",
+      "notes": "何安桥「周瑜弓（主动流）」；进阶九套「控制吴弓」主周瑜，烈火燎原可换紫烈火计但强度下降大；同篇「吴国周瑜弓与大乔版」为同三人：大乔预备回合控制并提高敌方受伤、孙策补控与伤害、周瑜结算爆发，前四回合控制链解决战斗。",
+      "sources": [
+        {"guide_id": "lineup-popular-2", "original_name": "周瑜弓", "rank": null, "label": "热门第二波"},
+        {"guide_id": "lineup-advanced-nine", "original_name": "控制吴弓", "rank": null, "label": "进阶九套"},
+        {"guide_id": "lineup-advanced-nine", "original_name": "吴国周瑜弓与大乔版", "rank": null, "label": "进阶九套"}
+      ]
+    },
+    {
+      "id": "sunquan-dui",
+      "name": "孙权队",
+      "aliases": ["吴国射程真伤队"],
+      "style": "指挥流",
+      "members": ["孙权", "吕蒙", "小乔"],
+      "main": null,
+      "main_note": null,
+      "tactics": null,
+      "troops": null,
+      "points": null,
+      "positions": null,
+      "counters": "被快攻克制",
+      "troop_cat": null,
+      "notes": "何安桥「孙权队（指挥流）」；梯度榜第 7 位同三人；战场热门「吴国射程真伤队」：吕蒙高频控制保护孙权小乔，孙权对受控目标全体真伤（无视智力统率防御），小乔减益增伤并高续航；被快攻克制（原帖对其余对局评价偏优，属玩家定性非统计）。",
+      "sources": [
+        {"guide_id": "lineup-popular-2", "original_name": "孙权队", "rank": null, "label": "热门第二波"},
+        {"guide_id": "lineup-tier", "original_name": "孙权·吕蒙·小乔", "rank": 7, "label": "梯度榜第7"},
+        {"guide_id": "lineup-battlefield-meta", "original_name": "吴国射程真伤队", "rank": null, "label": "战场热门"}
+      ]
+    },
+    {
+      "id": "lvbu-qi-gaoshun",
+      "name": "吕布骑",
+      "aliases": [],
+      "style": "追击流",
+      "members": ["吕布", "貂蝉", "高顺"],
+      "main": null,
+      "main_note": null,
+      "tactics": null,
+      "troops": null,
+      "points": null,
+      "positions": null,
+      "counters": null,
+      "troop_cat": "骑",
+      "notes": "何安桥热门第二波「吕布骑（追击流）」高顺版；梯度榜第 6 位同三人。进阶九套「吕布骑」为董卓版（可换高顺），另列一条。",
+      "sources": [
+        {"guide_id": "lineup-popular-2", "original_name": "吕布骑", "rank": null, "label": "热门第二波"},
+        {"guide_id": "lineup-tier", "original_name": "吕布·貂蝉·高顺", "rank": 6, "label": "梯度榜第6"}
+      ]
+    },
+    {
+      "id": "zhaohuan-dun",
+      "name": "召唤盾",
+      "aliases": [],
+      "style": "召唤流",
+      "members": ["左慈", "张角", "袁绍"],
+      "main": null,
+      "main_note": null,
+      "tactics": null,
+      "troops": null,
+      "points": null,
+      "positions": null,
+      "counters": null,
+      "troop_cat": "盾",
+      "notes": "何安桥热门第二波：召唤流；原帖仅列三人与流派。",
+      "sources": [
+        {"guide_id": "lineup-popular-2", "original_name": "召唤盾", "rank": null, "label": "热门第二波"}
+      ]
+    },
+    {
+      "id": "nanman-dun",
+      "name": "南蛮盾",
+      "aliases": [],
+      "style": "指挥流",
+      "members": ["祝融", "孟获", "兀突骨"],
+      "main": null,
+      "main_note": null,
+      "tactics": null,
+      "troops": null,
+      "points": null,
+      "positions": null,
+      "counters": null,
+      "troop_cat": "盾",
+      "notes": "何安桥热门第二波：指挥流；原帖仅列三人与流派。",
+      "sources": [
+        {"guide_id": "lineup-popular-2", "original_name": "南蛮盾", "rank": null, "label": "热门第二波"}
+      ]
+    },
+    {
+      "id": "xuchu-dianwei-guojia",
+      "name": "许褚·典韦·郭嘉",
+      "aliases": [],
+      "style": "未标流派",
+      "members": ["许褚", "典韦", "郭嘉"],
+      "main": null,
+      "main_note": null,
+      "tactics": null,
+      "troops": null,
+      "points": null,
+      "positions": null,
+      "counters": null,
+      "troop_cat": null,
+      "notes": "梯度榜第 8 位：原帖仅列三人（未命名、未标主将／流派／战法）。",
+      "sources": [
+        {"guide_id": "lineup-tier", "original_name": "许褚·典韦·郭嘉", "rank": 8, "label": "梯度榜第8"}
+      ]
+    },
+    {
+      "id": "machao-liubei-fazheng",
+      "name": "马超·刘备·法正",
+      "aliases": [],
+      "style": "未标流派",
+      "members": ["马超", "刘备", "法正"],
+      "main": null,
+      "main_note": null,
+      "tactics": null,
+      "troops": null,
+      "points": null,
+      "positions": null,
+      "counters": null,
+      "troop_cat": null,
+      "notes": "梯度榜第 9 位：原帖仅列三人（未命名、未标主将／流派／战法）。",
+      "sources": [
+        {"guide_id": "lineup-tier", "original_name": "马超·刘备·法正", "rank": 9, "label": "梯度榜第9"}
+      ]
+    },
+    {
+      "id": "huwei-dun",
+      "name": "虎卫盾",
+      "aliases": [],
+      "style": "未标流派",
+      "members": ["许褚", "曹操", "典韦"],
+      "main": "许褚",
+      "main_note": null,
+      "tactics": {
+        "许褚": ["及锋而试", "横刀跃马"],
+        "曹操": ["诱敌之策", "合军聚众"],
+        "典韦": ["鼓舞之书", "锋矢阵"]
+      },
+      "troops": null,
+      "points": {
+        "许褚": "全武",
+        "曹操": "全智（一速）",
+        "典韦": "全武"
+      },
+      "positions": null,
+      "counters": null,
+      "troop_cat": "盾",
+      "notes": "梯度榜第 10 位「许褚·曹操·典韦」同三人；进阶九套「虎卫盾」许褚主将，锋矢阵为单核核心难替。",
+      "sources": [
+        {"guide_id": "lineup-tier", "original_name": "许褚·曹操·典韦", "rank": 10, "label": "梯度榜第10"},
+        {"guide_id": "lineup-advanced-nine", "original_name": "虎卫盾", "rank": null, "label": "进阶九套"}
+      ]
+    },
+    {
+      "id": "sunquan-lusu",
+      "name": "吴国孙权队（鲁肃版）",
+      "aliases": ["孙权队（鲁肃版）"],
+      "style": "未标流派",
+      "members": ["孙权", "吕蒙", "鲁肃"],
+      "main": "孙权",
+      "main_note": null,
+      "tactics": {
+        "孙权": ["决水断堤", "兵行诡道"],
+        "吕蒙": ["锋矢阵", "兵不厌诈"],
+        "鲁肃": ["以逸待劳", "合军聚众"]
+      },
+      "troops": null,
+      "points": {
+        "孙权": "全智",
+        "吕蒙": "略快于孙权后全统",
+        "鲁肃": "一速后全智"
+      },
+      "positions": null,
+      "counters": null,
+      "troop_cat": null,
+      "notes": "进阶九套「吴国孙权队」主孙权；无鲁肃可用小乔／张昭／程普替换。与何安桥「孙权队」（小乔版）为不同三人组合，分列两条。",
+      "sources": [
+        {"guide_id": "lineup-advanced-nine", "original_name": "吴国孙权队", "rank": null, "label": "进阶九套"}
+      ]
+    },
+    {
+      "id": "lvbu-qi-dongzhuo",
+      "name": "吕布骑（董卓版）",
+      "aliases": [],
+      "style": "未标流派",
+      "members": ["吕布", "貂蝉", "董卓"],
+      "main": "吕布",
+      "main_note": null,
+      "tactics": {
+        "吕布": ["所向披靡", "以战养战"],
+        "貂蝉": ["诱敌之策", "美人计"],
+        "董卓": ["锋矢阵", "追击之书"]
+      },
+      "troops": null,
+      "points": {
+        "吕布": "全武",
+        "貂蝉": "全智",
+        "董卓": "全统（可适当加速度）"
+      },
+      "positions": null,
+      "counters": null,
+      "troop_cat": "骑",
+      "notes": "进阶九套「吕布骑」主吕布：董卓可换高顺；貂蝉带主动需比吕布快。与何安桥「吕布骑」（高顺版）分列两条。",
+      "sources": [
+        {"guide_id": "lineup-advanced-nine", "original_name": "吕布骑", "rank": null, "label": "进阶九套"}
+      ]
+    },
+    {
+      "id": "gaojie-moulue",
+      "name": "高阶谋略队（高达猪）",
+      "aliases": ["高阶谋略队", "高达猪"],
+      "style": "未标流派",
+      "members": ["诸葛亮", "主公", "法正"],
+      "main": "诸葛亮",
+      "main_note": null,
+      "tactics": {
+        "诸葛亮": ["知己知彼", "虚实彼己"],
+        "主公": ["激流之书", "方圆阵"],
+        "法正": ["风声鹤唳", "让锋避锐"]
+      },
+      "troops": {
+        "诸葛亮": "锦帆义卒",
+        "主公": "无当飞军",
+        "法正": "东州射手"
+      },
+      "points": {
+        "诸葛亮": "智力",
+        "主公": "智力",
+        "法正": "速度"
+      },
+      "positions": null,
+      "counters": "怕混乱",
+      "troop_cat": "弓",
+      "notes": "三王「高达猪」（15御·主将诸葛亮）给出战法／兵种／加点；进阶九套「高阶谋略队」版：主公批亢捣虚（主公专长）＋百步穿杨、诸葛亮知己知彼＋虚实彼己、法正出奇制胜＋合军聚众，怕混乱；战场热门「高阶谋略队」：主公借属性学批亢捣虚任核心输出，诸葛亮、法正双加持，怕混乱。两版战法并存，原帖未统一。",
+      "sources": [
+        {"guide_id": "lineup-advanced-nine", "original_name": "高阶谋略队", "rank": null, "label": "进阶九套"},
+        {"guide_id": "lineup-battlefield-meta", "original_name": "高阶谋略队", "rank": null, "label": "战场热门"},
+        {"guide_id": "pvp-shu-teams-3wang", "original_name": "高达猪", "rank": null, "label": "三王 蜀国篇"}
+      ]
+    },
+    {
+      "id": "shu-kawai-dandian",
+      "name": "蜀国卡位单点爆发",
+      "aliases": [],
+      "style": "未标流派",
+      "members": ["关羽", "诸葛亮", "法正"],
+      "main": null,
+      "main_note": null,
+      "tactics": null,
+      "troops": null,
+      "points": null,
+      "positions": null,
+      "counters": "被高兵刃减伤克制",
+      "troop_cat": null,
+      "notes": "战场热门：关羽极高会心，配锋矢阵与诸葛亮法正增益、强攻之书；被高兵刃减伤克制。原帖未逐将列战法。",
+      "sources": [
+        {"guide_id": "lineup-battlefield-meta", "original_name": "蜀国卡位单点爆发", "rank": null, "label": "战场热门"}
+      ]
+    },
+    {
+      "id": "shuzhi",
+      "name": "蜀智",
+      "aliases": [],
+      "style": "未标流派",
+      "members": ["诸葛亮", "徐庶", "法正"],
+      "main": "诸葛亮",
+      "main_note": null,
+      "tactics": {
+        "诸葛亮": ["知己知彼", "虚实彼己"],
+        "徐庶": ["出其不虞", "推波助澜"],
+        "法正": ["合军聚众", "让锋避锐"]
+      },
+      "troops": {
+        "诸葛亮": "踏弩手",
+        "徐庶": "无当飞军",
+        "法正": "东州射手"
+      },
+      "points": {
+        "诸葛亮": "智力",
+        "徐庶": "智力",
+        "法正": "智力"
+      },
+      "positions": null,
+      "counters": null,
+      "troop_cat": "弓",
+      "notes": "三王「蜀智」（18御·主将诸葛亮）：替换战法 诸葛亮 方圆阵／激流之书、法正 风声鹤唳／谋定后动；应对：诸葛亮扛不住可带「锦帆义卒＋（方圆阵／让锋避锐）＋激流之书」，方圆阵与让锋避锐二选一，思路变为诸葛亮主坦、徐庶主 C、法正副 C 兼控制。",
+      "sources": [
+        {"guide_id": "pvp-shu-teams-3wang", "original_name": "蜀智", "rank": null, "label": "三王 蜀国篇"}
+      ]
+    },
+    {
+      "id": "sanshi-ma",
+      "name": "三势马",
+      "aliases": [],
+      "style": "未标流派",
+      "members": ["马超", "马云禄", "诸葛亮"],
+      "main": "马超",
+      "main_note": null,
+      "tactics": {
+        "马超": ["及锋而试", "合围并击"],
+        "马云禄": ["骄兵奇策", "兵势之书"],
+        "诸葛亮": ["知己知彼", "诱敌之策"]
+      },
+      "troops": {
+        "马超": "校刀武卫",
+        "马云禄": "凉州铁骑",
+        "诸葛亮": "无当飞军"
+      },
+      "points": {
+        "马超": "武力",
+        "马云禄": "武力·速度",
+        "诸葛亮": "智力"
+      },
+      "positions": null,
+      "counters": null,
+      "troop_cat": "混编",
+      "notes": "三王「三势马」（19御·主将马超）：加点 武力／武力·速度／智力，装备同向。",
+      "sources": [
+        {"guide_id": "pvp-shu-teams-3wang", "original_name": "三势马", "rank": null, "label": "三王 蜀国篇"}
+      ]
+    },
+    {
+      "id": "huanrao-qi",
+      "name": "环绕骑",
+      "aliases": [],
+      "style": "未标流派",
+      "members": ["赵云", "马云禄", "公孙瓒"],
+      "main": "赵云",
+      "main_note": null,
+      "tactics": {
+        "赵云": ["纵横驰骤", "驱侵敌后"],
+        "马云禄": ["料敌在心", "美人计"],
+        "公孙瓒": ["急袭之书", "让锋避锐"]
+      },
+      "troops": {
+        "赵云": "白马义从",
+        "马云禄": "凉州铁骑",
+        "公孙瓒": "白马义从"
+      },
+      "points": {
+        "赵云": "全武",
+        "马云禄": "10 速余武",
+        "公孙瓒": "10 速余武"
+      },
+      "positions": null,
+      "counters": null,
+      "troop_cat": "骑",
+      "notes": "三王「环绕骑」（17御·主将赵云，蜀·群）：替换战法 赵云 兵贵神速、马云禄 骄兵奇策／钝兵挫锐。",
+      "sources": [
+        {"guide_id": "pvp-shu-teams-3wang", "original_name": "环绕骑", "rank": null, "label": "三王 蜀国篇"}
+      ]
+    },
+    {
+      "id": "shu-raohou",
+      "name": "蜀国绕后突击队",
+      "aliases": [],
+      "style": "未标流派",
+      "members": ["赵云"],
+      "incomplete": true,
+      "main": null,
+      "main_note": null,
+      "tactics": null,
+      "troops": null,
+      "points": null,
+      "positions": "单坦正面卡位，赵云等走侧翼六边形两回合绕后直击主将与远程",
+      "counters": "克制慢速阵地与风筝流；枪兵多不宜用骑兵",
+      "troop_cat": null,
+      "notes": "战场热门：单坦正面卡位，赵云等走侧翼六边形两回合绕后直击主将与远程；枪兵多不宜用骑兵；克制慢速阵地与风筝流。原帖仅写「赵云等」，另两名成员未列明。",
+      "sources": [
+        {"guide_id": "lineup-battlefield-meta", "original_name": "蜀国绕后突击队", "rank": null, "label": "战场热门"}
+      ]
+    },
+    {
+      "id": "qunxiong-kawai",
+      "name": "群雄卡位突击爆发队",
+      "aliases": [],
+      "style": "未标流派",
+      "members": ["吕布", "董卓"],
+      "incomplete": true,
+      "main": null,
+      "main_note": null,
+      "tactics": null,
+      "troops": null,
+      "points": null,
+      "positions": "吕布站中间核心格；董卓等双坦填满正面侧翼防贴脸",
+      "counters": null,
+      "troop_cat": null,
+      "notes": "战场热门：吕布站中间核心格全屏输出，董卓等双坦填满正面侧翼防贴脸；全程拉扯全屏追击，守城首选。原帖仅写「董卓等双坦」，另一名成员未列明。",
+      "sources": [
+        {"guide_id": "lineup-battlefield-meta", "original_name": "群雄卡位突击爆发队", "rank": null, "label": "战场热门"}
+      ]
+    }
+  ]
+}
