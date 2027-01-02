@@ -17,6 +17,7 @@ FILES = {
     "guides": ("guides.json", "guides", ("id", "title")),
     "lineup_notes": ("lineup_notes.json", "notes", ("id", "title", "category")),
     "pvp_lineups": ("pvp_lineups.json", "lineups", ("id", "name")),
+    "personal_sample": ("personal_sample.json", None, None),
     "fit": ("fit.json", None, None),
     "personal": ("personal.json", None, None),
 }
@@ -24,7 +25,7 @@ FILES = {
 USAGE = """用法: python scripts/look.py list
       python scripts/look.py <文件>[:筛选1,筛选2] [<文件>[:筛选1,筛选2] ...]
 
-文件: meta generals tactics troops glossary mechanics equipment guides lineup_notes pvp_lineups fit personal
+文件: meta generals tactics troops glossary mechanics equipment guides lineup_notes pvp_lineups personal_sample fit personal
 不给筛选时输出整份文件（personal 本地档只读）；给筛选时按名称/键精确匹配，未命中退化为子串匹配。
 personal 用点路径取子项，如 personal:teams personal:roster.赵云。
 示例: python scripts/look.py meta:data_convention,pending_user_screenshots generals:赵云,曹仁 fit:赵云
@@ -34,7 +35,7 @@ _MISSING = object()
 
 
 def _path(fn):
-    return os.path.join(PERSONAL if fn.startswith("personal") else DATA, fn)
+    return os.path.join(PERSONAL if fn == "personal.json" else DATA, fn)
 
 
 def load(fn):
@@ -152,12 +153,8 @@ def main(argv):
             found, missing = match_items(d.get(container, []), fields, queries)
             print(f"{hdr} · {len(found)} 条 ===")
             print(json.dumps(found, ensure_ascii=False, indent=1))
-        elif name == "fit" and queries:
-            out, missing = select_dict(d.get("generals", {}), queries)
-            print(f"{hdr} · 键 {', '.join(out) or '无'} ===")
-            print(json.dumps(out, ensure_ascii=False, indent=1))
-        elif name == "meta" and queries:
-            out, missing = select_dict(d, queries)
+        elif name in ("fit", "meta", "personal_sample") and queries:
+            out, missing = select_dict(d.get("generals", {}) if name == "fit" else d, queries)
             print(f"{hdr} · 键 {', '.join(out) or '无'} ===")
             print(json.dumps(out, ensure_ascii=False, indent=1))
         elif name == "personal" and queries:

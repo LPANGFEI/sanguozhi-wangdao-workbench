@@ -364,6 +364,13 @@
   .mm-name { font-size: var(--fs-lg); font-weight: 800; line-height: var(--lh-tight); }
   .mm-foot { display: flex; align-items: center; gap: 6px; margin-top: auto; padding-top: 6px; border-top: 1px dashed rgba(var(--rgb-line),.28); font-size: var(--fs-xs); line-height: var(--lh-tight); color: var(--muted); }
   .mm-foot-src { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  /* tianbang */
+  .tb-rank { display: inline-flex; align-items: center; justify-content: center; min-width: 28px; height: 21px; padding: 0 7px; border-radius: var(--r-pill); font-size: var(--fs-xs); font-weight: 700; line-height: 1; background: rgba(var(--rgb-accent),.14); border: 1px solid rgba(var(--rgb-accent),.35); color: var(--accent-d); white-space: nowrap; }
+  .tb-rank.top { background: rgba(var(--rgb-warn),.16); border-color: rgba(var(--rgb-warn),.45); color: var(--ink-warn); }
+  .tb-ps { font-size: var(--fs-xs); color: var(--accent-d); line-height: var(--lh); }
+  .tb-pager { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 10px; }
+  .tb-pager .tb-pg-info { font-size: var(--fs-xs); color: var(--muted); }
+  .tb-samples { margin-top: 8px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: var(--fs-xs); color: var(--muted); }
   .mm-tile { flex: none; width: 96px; height: 96px; border-radius: var(--r-md); display: flex; align-items: center; justify-content: center; }
   .mm-tile b { font-size: 26px; line-height: 1.1; font-weight: 800; letter-spacing: 1px; }
   .mm-tile-lg { width: 108px; height: 108px; border-radius: var(--r-xl); box-shadow: var(--shadow-ring); }
@@ -555,6 +562,7 @@
       <button data-view="mechanics" onclick="location.hash='mechanics'">机制</button>
       <button data-view="guides" onclick="location.hash='guides'">攻略</button>
       <button data-view="pvp" onclick="location.hash='pvp'">PVP</button>
+      <button data-view="tian" onclick="location.hash='tian'">天梯</button>
     </nav>
   </div>
 </header>
@@ -568,6 +576,7 @@
   <section id="view-mechanics" class="view"></section>
   <section id="view-guides" class="view"></section>
   <section id="view-pvp" class="view"></section>
+  <section id="view-tian" class="view"></section>
   <section id="view-equipment" class="view"></section>
 </main>
 
@@ -606,7 +615,7 @@ const EFF_CLS = { '兵刃': 'ef-bing', '谋略': 'ef-mou', '增益': 'ef-zeng', 
 function effCls(e) { return EFF_CLS[e] || ''; }
 const DRAFT_KEY = 'sgz_lineup_draft_v1';
 const COST_CAP = 20;
-const VIEWS = ['team', 'generals', 'tactics', 'troops', 'glossary', 'mechanics', 'guides', 'equipment', 'pvp'];
+const VIEWS = ['team', 'generals', 'tactics', 'troops', 'glossary', 'mechanics', 'guides', 'equipment', 'pvp', 'tian'];
 const TAC_SORTED = TACS.slice().sort(function (a, b) {
   var qr = { '名品': 0, '上品': 1, '良品': 2 };
   var tr = { '主动': 0, '被动': 1, '指挥': 2, '追击': 3, '兵书': 4, '阵法': 5 };
@@ -3355,8 +3364,8 @@ function renderPvp() {
   if (!el) return;
   var compN = PVP_LINEUPS.filter(function (x) { return !x.incomplete; }).length;
   el.innerHTML =
-    '<div class="panel glass"><h2>PVP 阵容图鉴 <span class="sub">' + PVP_LINEUPS.length + ' 套（信息完整 ' + compN + '） · 6 篇玩家攻略收录 · 三人组合去重 · 玩家二手非官方统计</span></h2>' +
-      '<div class="trm-note" style="margin:0 0 10px">口径：仅收录 6 篇 TapTap 玩家攻略写到的阵容（非官方结论，非对局统计）；同一三人组合多来源合并、保留原文阵容名与梯度位次；缺项标「原帖未列」，信息不全条目标「原帖未列全」。</div>' +
+    '<div class="panel glass"><h2>PVP 阵容图鉴 <span class="sub">' + PVP_LINEUPS.length + ' 套（信息完整 ' + compN + '） · ' + PVP_SOURCES.length + ' 篇玩家攻略收录 · 三人组合去重 · 玩家二手非官方统计</span></h2>' +
+      '<div class="trm-note" style="margin:0 0 10px">口径：仅收录 ' + PVP_SOURCES.length + ' 篇 TapTap 玩家攻略写到的阵容（非官方结论，非对局统计）；同一三人组合多来源合并、保留原文阵容名与梯度位次；缺项标「原帖未列」，信息不全条目标「原帖未列全」。</div>' +
       '<div class="tac-controls">' +
         '<div class="tac-row">' +
           '<div class="search-wrap"><span class="search-ico">🔍</span><input class="search" type="search" placeholder="搜阵容 / 武将 / 战法 / 流派 / 来源…" value="' + esc(pvq.s) + '" oninput="setPvpSearch(this.value)"></div>' +
@@ -3372,6 +3381,324 @@ function renderPvp() {
       '<div id="pvpList">' + pvListHtml() + '</div>' +
     '</div>' +
     pvStatsHtml();
+}
+
+/* ---------- tianbang ---------- */
+const PS = Object.assign({
+  battles: 0, record: { win: 0, lose: 0, draw: 0 },
+  my_lineups: [], my_generals: [], my_tactics: [],
+  opp_lineups: [], opp_generals: [], opp_tactics: []
+}, D.personal_sample || {});
+const TB_SIZE = 9;
+const TB_STATE = {}, TB_BLOCKS = {};
+const TB_PS_MY_LINEUP = {}, TB_PS_OPP_LINEUP = {}, TB_PS_MY_GEN = {}, TB_PS_OPP_GEN = {}, TB_PS_MY_TAC = {}, TB_PS_OPP_TAC = {};
+function tbKeyOf(list) { return (list || []).slice().sort().join('|'); }
+(PS.my_lineups || []).forEach(function (e) { TB_PS_MY_LINEUP[tbKeyOf(e.members)] = e; });
+(PS.opp_lineups || []).forEach(function (e) { TB_PS_OPP_LINEUP[tbKeyOf(e.members)] = e; });
+(PS.my_generals || []).forEach(function (e) { TB_PS_MY_GEN[e.name] = e; });
+(PS.opp_generals || []).forEach(function (e) { TB_PS_OPP_GEN[e.name] = e; });
+(PS.my_tactics || []).forEach(function (e) { TB_PS_MY_TAC[e.name] = e; });
+(PS.opp_tactics || []).forEach(function (e) { TB_PS_OPP_TAC[e.name] = e; });
+function tbRateTxt(e) { return e && e.n ? (e.w / e.n * 100).toFixed(1) + '%' : '—'; }
+function tbRate(e) { return e && e.n ? e.w / e.n * 100 : 0; }
+function tbRecTxt(e) { return e.w + '胜' + e.d + '平' + e.l + '负'; }
+function tbAvgVal(e) { return e.n ? ((e.damage || 0) + (e.heal || 0)) / e.n : 0; }
+function tbNum(n) { return Math.round(n).toLocaleString('en-US'); }
+function tbTitleOf(e) { return e.name || (e.members || []).join('·'); }
+function tbSortWinDesc(a, b) { return tbRate(b) - tbRate(a) || b.n - a.n || tbTitleOf(a).localeCompare(tbTitleOf(b)); }
+function tbSortWinAsc(a, b) { return tbRate(a) - tbRate(b) || b.n - a.n || tbTitleOf(a).localeCompare(tbTitleOf(b)); }
+function tbSortAvgDesc(a, b) { return tbAvgVal(b) - tbAvgVal(a) || b.n - a.n || tbTitleOf(a).localeCompare(tbTitleOf(b)); }
+
+const TB_GUIDE = (function () {
+  var comp = PVP_LINEUPS.filter(function (x) { return !x.incomplete; });
+  var first = {}, oi = 0, ranked = [], unranked = [], withTac = 0;
+  comp.forEach(function (x) {
+    if (!(x.id in first)) first[x.id] = oi++;
+    var gset = {};
+    (x.sources || []).forEach(function (s) { if (s.guide_id) gset[s.guide_id] = 1; });
+    var gn = Object.keys(gset).length;
+    var ranks = (x.sources || []).filter(function (s) { return s.rank != null; }).map(function (s) { return s.rank; });
+    ranks = ranks.filter(function (v, i, a) { return a.indexOf(v) === i; }).sort(function (a, b) { return a - b; });
+    var it = { x: x, gn: gn, ranks: ranks, minRank: ranks.length ? ranks[0] : null, idx: first[x.id] };
+    if (ranks.length) ranked.push(it); else unranked.push(it);
+    if (x.tactics && Object.keys(x.tactics).length) withTac++;
+  });
+  ranked.sort(function (a, b) { return a.minRank - b.minRank || b.gn - a.gn || a.idx - b.idx; });
+  unranked.sort(function (a, b) { return b.gn - a.gn || a.idx - b.idx; });
+  var gc = {}, gf = {}, gi = 0;
+  comp.forEach(function (x) { (x.members || []).forEach(function (m) { if (!(m in gc)) { gc[m] = 0; gf[m] = gi++; } gc[m]++; }); });
+  var gens = Object.keys(gc).map(function (n) { return { name: n, count: gc[n] }; });
+  gens.sort(function (a, b) { return b.count - a.count || gf[a.name] - gf[b.name]; });
+  var tc = {}, tf = {}, ti = 0;
+  comp.forEach(function (x) {
+    if (!x.tactics) return;
+    Object.keys(x.tactics).forEach(function (m) {
+      (x.tactics[m] || []).forEach(function (t) {
+        if (!(t in tc)) { tc[t] = 0; tf[t] = ti++; }
+        tc[t]++;
+      });
+    });
+  });
+  var tacs = Object.keys(tc).map(function (n) { return { name: n, count: tc[n] }; });
+  tacs.sort(function (a, b) { return b.count - a.count || tf[a.name] - tf[b.name]; });
+  return { comp: comp, ranked: ranked, unranked: unranked, gens: gens, tacs: tacs, withTac: withTac };
+})();
+const TB_GLINEUP = {}, TB_GGEN = {}, TB_GTAC = {};
+TB_GUIDE.comp.forEach(function (x) { TB_GLINEUP[tbKeyOf(x.members)] = 1; });
+TB_GUIDE.gens.forEach(function (g) { TB_GGEN[g.name] = 1; });
+TB_GUIDE.tacs.forEach(function (t) { TB_GTAC[t.name] = 1; });
+
+function tbOverlayLineup(members) {
+  var k = tbKeyOf(members), out = [];
+  var my = TB_PS_MY_LINEUP[k], op = TB_PS_OPP_LINEUP[k];
+  if (my && my.n >= 2) out.push('个人样本·我方出场 ' + my.n + ' 场 · 胜率 ' + tbRateTxt(my));
+  if (op && op.n >= 2) out.push('个人样本·遭遇 ' + op.n + ' 场 · 我方胜率 ' + tbRateTxt(op));
+  return out;
+}
+function tbOverlayNamed(myMap, oppMap, name) {
+  var out = [];
+  var my = myMap[name], op = oppMap[name];
+  if (my && my.n >= 2) out.push('个人样本·我方出场 ' + my.n + ' 场 · 胜率 ' + tbRateTxt(my));
+  if (op && op.n >= 2) out.push('个人样本·遭遇 ' + op.n + ' 场 · 我方胜率 ' + tbRateTxt(op));
+  return out;
+}
+function tbTile(kind, name) {
+  if (kind === 'gen') return avatar(name, 96);
+  if (kind === 'tac') return '<div class="mm-tile gd-c-zhanfa" aria-hidden="true"><b>战</b></div>';
+  return '<div class="mm-tile gd-c-peijiang" aria-hidden="true"><b>队</b></div>';
+}
+function tbCardHtml(o) {
+  var attrs = '';
+  if (o.open) {
+    attrs = ' tabindex="0" role="button" onclick="tbOpen(\'' + o.open[0] + '\',\'' + pvJsStr(o.open[1]) + '\')" onkeydown="tbKey(event,\'' + o.open[0] + '\',\'' + pvJsStr(o.open[1]) + '\')"';
+  }
+  var chips = (o.chips || []).filter(Boolean).map(function (c) {
+    return '<span class="chip' + (c.amber ? ' amber' : '') + '">' + esc(c.text) + '</span>';
+  }).join('');
+  var badge = o.rank != null ? '<span class="tb-rank' + (o.rank <= 3 ? ' top' : '') + '">#' + o.rank + '</span>' : '';
+  var lines = (o.lines || []).map(function (l) { return '<div class="tmini-sum">' + esc(l) + '</div>'; }).join('');
+  var ps = (o.ps || []).map(function (l) { return '<div class="tb-ps">' + esc(l) + '</div>'; }).join('');
+  return '<div class="tmini mmini glass gd-card"' + attrs + '>' +
+    '<div class="tmini-top">' + tbTile(o.kind, o.title) +
+      '<div class="tmini-side">' +
+        '<div class="mm-name-row gd-name-row">' + badge + '<span class="mm-name">' + esc(o.title) + '</span></div>' +
+        (chips ? '<div class="tmini-chips">' + chips + '</div>' : '') +
+        lines + ps +
+      '</div>' +
+    '</div>' +
+    (o.foot ? '<div class="mm-foot"><span class="mm-foot-src">' + esc(o.foot) + '</span></div>' : '') +
+  '</div>';
+}
+function tbOpen(kind, arg) {
+  if (kind === 'pvp') { openPvp(arg); return; }
+  if (kind === 'gen') { openGeneral(arg); return; }
+  if (kind === 'tac') { openTactic(arg); return; }
+}
+function tbKey(e, kind, arg) {
+  if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tbOpen(kind, arg); }
+}
+function tbRegister(id, cards) {
+  TB_BLOCKS[id] = cards;
+  TB_STATE[id] = 1;
+  return '<div id="tb-grid-' + id + '">' + tbGridInner(id) + '</div><div class="tb-pager" id="tb-pager-' + id + '">' + tbPagerInner(id) + '</div>';
+}
+function tbGridInner(id) {
+  var cards = TB_BLOCKS[id] || [], p = TB_STATE[id] || 1;
+  return '<div class="gdgrid">' + cards.slice((p - 1) * TB_SIZE, p * TB_SIZE).join('') + '</div>';
+}
+function tbPagerInner(id) {
+  var cards = TB_BLOCKS[id] || [];
+  var pages = Math.max(1, Math.ceil(cards.length / TB_SIZE));
+  var p = TB_STATE[id] || 1;
+  if (pages <= 1) return '';
+  return '<button class="btn-mini" onclick="tbPage(\'' + id + '\',' + (p - 1) + ')"' + (p <= 1 ? ' disabled' : '') + '>上一页</button>' +
+    '<span class="tb-pg-info">第 ' + p + ' / ' + pages + ' 页 · 共 ' + cards.length + ' 条</span>' +
+    '<button class="btn-mini" onclick="tbPage(\'' + id + '\',' + (p + 1) + ')"' + (p >= pages ? ' disabled' : '') + '>下一页</button>';
+}
+function tbPage(id, p) {
+  var cards = TB_BLOCKS[id] || [];
+  var pages = Math.max(1, Math.ceil(cards.length / TB_SIZE));
+  p = Math.max(1, Math.min(pages, p));
+  TB_STATE[id] = p;
+  var g = document.getElementById('tb-grid-' + id);
+  if (g) g.innerHTML = tbGridInner(id);
+  var pg = document.getElementById('tb-pager-' + id);
+  if (pg) pg.innerHTML = tbPagerInner(id);
+}
+function tbGuideLineupCard(it, rank) {
+  var x = it.x, chips = [];
+  if (it.ranks.length) chips.push({ text: '梯度榜第 ' + it.ranks.join('/') + ' 位', amber: true });
+  else chips.push({ text: '未入梯度榜', amber: true });
+  chips.push({ text: '收录 ' + it.gn + ' 篇' });
+  if (x.style) chips.push({ text: x.style });
+  if (x.troop_cat) chips.push({ text: x.troop_cat });
+  return tbCardHtml({
+    kind: 'pair', title: x.name, rank: rank, chips: chips,
+    lines: ['成员：' + (x.members || []).join(' · ')],
+    ps: tbOverlayLineup(x.members),
+    foot: '收录：' + pvSourceShorts(x),
+    open: ['pvp', x.id]
+  });
+}
+function tbGuideGenCard(g) {
+  var inLib = !!GMAP[g.name], chips = [{ text: '收录频次 × ' + g.count, amber: true }];
+  if (!inLib) chips.push({ text: '库中暂无', amber: true });
+  var lines = [];
+  if (inLib) lines.push('势力 ' + factionShort(GMAP[g.name].faction) + ' · ' + (GMAP[g.name].cost != null ? GMAP[g.name].cost + ' 御' : '御值随专长'));
+  lines.push('出现于 ' + g.count + ' 套完整阵容');
+  return tbCardHtml({
+    kind: 'gen', title: g.name, chips: chips, lines: lines,
+    ps: tbOverlayNamed(TB_PS_MY_GEN, TB_PS_OPP_GEN, g.name),
+    foot: '攻略收录频次 · 非强度榜',
+    open: inLib ? ['gen', g.name] : null
+  });
+}
+function tbGuideTacCard(t) {
+  var inLib = !!TMAP[t.name], chips = [{ text: '收录频次 × ' + t.count, amber: true }];
+  if (!inLib) chips.push({ text: '库中暂无', amber: true });
+  var lines = [];
+  if (inLib) lines.push('类型 ' + (TMAP[t.name].type || '—') + (TMAP[t.name].quality ? ' · ' + TMAP[t.name].quality : ''));
+  lines.push('装配于 ' + t.count + ' 个战法槽');
+  return tbCardHtml({
+    kind: 'tac', title: t.name, chips: chips, lines: lines,
+    ps: tbOverlayNamed(TB_PS_MY_TAC, TB_PS_OPP_TAC, t.name),
+    foot: '攻略收录频次 · 非强度榜',
+    open: inLib ? ['tac', t.name] : null
+  });
+}
+function tbRankable(arr, isHit, sortFn) {
+  var list = [], samples = [];
+  (arr || []).forEach(function (e) {
+    if (isHit(e)) return;
+    if (e.n >= 2) list.push(e); else samples.push(e);
+  });
+  list.sort(sortFn);
+  samples.sort(sortFn);
+  return { list: list, samples: samples };
+}
+function tbMyLineupCard(e, rank) {
+  return tbCardHtml({
+    kind: 'pair', title: (e.members || []).join(' · '), rank: rank,
+    chips: [{ text: '我方样本', amber: true }, { text: '主将 ' + (e.main || '—') }],
+    lines: ['出场 ' + e.n + ' 场 · ' + tbRecTxt(e) + ' · 胜率 ' + tbRateTxt(e)],
+    foot: '个人样本 · 我方配队（匿名聚合）'
+  });
+}
+function tbMyGenCard(e, rank) {
+  var inLib = !!GMAP[e.name], chips = [{ text: '出场 ' + e.n + ' 场' }];
+  if (!inLib) chips.push({ text: '库中暂无', amber: true });
+  return tbCardHtml({
+    kind: 'gen', title: e.name, rank: rank, chips: chips,
+    lines: [tbRecTxt(e) + ' · 胜率 ' + tbRateTxt(e)],
+    foot: '个人样本 · 我方武将（匿名聚合）',
+    open: inLib ? ['gen', e.name] : null
+  });
+}
+function tbMyTacCard(e, rank) {
+  var inLib = !!TMAP[e.name], chips = [{ text: '出场 ' + e.n + ' 场' }];
+  if (!inLib) chips.push({ text: '库中暂无', amber: true });
+  var total = (e.damage || 0) + (e.heal || 0);
+  return tbCardHtml({
+    kind: 'tac', title: e.name, rank: rank, chips: chips,
+    lines: ['场均贡献 ' + tbNum(tbAvgVal(e)) + '（合计 ' + tbNum(total) + '）', '我方胜率 ' + tbRateTxt(e) + '（' + tbRecTxt(e) + '）'],
+    foot: '个人样本 · 我方战法（场均贡献降序）',
+    open: inLib ? ['tac', e.name] : null
+  });
+}
+function tbOppLineupCard(e, rank) {
+  return tbCardHtml({
+    kind: 'pair', title: (e.members || []).join(' · '), rank: rank,
+    chips: [{ text: '遭遇样本', amber: true }, { text: '主将 ' + (e.main || '—') }],
+    lines: ['遭遇 ' + e.n + ' 场 · 我方 ' + tbRecTxt(e) + ' · 我方胜率 ' + tbRateTxt(e)],
+    foot: '个人样本 · 对手配队（我方胜率升序，越靠前越难打）'
+  });
+}
+function tbOppGenCard(e, rank) {
+  var inLib = !!GMAP[e.name], chips = [{ text: '遭遇 ' + e.n + ' 场' }];
+  if (!inLib) chips.push({ text: '库中暂无', amber: true });
+  return tbCardHtml({
+    kind: 'gen', title: e.name, rank: rank, chips: chips,
+    lines: ['我方 ' + tbRecTxt(e) + ' · 我方胜率 ' + tbRateTxt(e)],
+    foot: '个人样本 · 对手武将（我方胜率升序，越靠前越难打）',
+    open: inLib ? ['gen', e.name] : null
+  });
+}
+function tbOppTacCard(e, rank) {
+  var inLib = !!TMAP[e.name], chips = [{ text: '遭遇 ' + e.n + ' 场' }];
+  if (!inLib) chips.push({ text: '库中暂无', amber: true });
+  var total = (e.damage || 0) + (e.heal || 0);
+  return tbCardHtml({
+    kind: 'tac', title: e.name, rank: rank, chips: chips,
+    lines: ['场均威胁 ' + tbNum(tbAvgVal(e)) + '（合计 ' + tbNum(total) + '）', '我方胜率 ' + tbRateTxt(e) + '（' + tbRecTxt(e) + '）'],
+    foot: '个人样本 · 对手战法（场均威胁降序，伤害+治疗）',
+    open: inLib ? ['tac', e.name] : null
+  });
+}
+function tbSamplesHtml(list, opts) {
+  if (!list.length) return '';
+  opts = opts || {};
+  var items = list.map(function (e) {
+    var nm = e.name || (e.members || []).join('·');
+    var bits = ['1 场', tbRecTxt(e), (opts.opp ? '我方胜率 ' : '胜率 ') + tbRateTxt(e)];
+    if (opts.tactic) bits.push((opts.opp ? '场均威胁 ' : '场均贡献 ') + tbNum(tbAvgVal(e)));
+    return '<span class="chip">' + esc(nm) + ' · ' + esc(bits.join(' · ')) + '</span>';
+  }).join('');
+  return '<div class="tb-samples"><b>样本不足（1 场，不排名）：</b>' + items + '</div>';
+}
+function tbPersonalBlock(id, title, extra, pack, cardFn, sampleOpts) {
+  var cards = pack.list.map(function (e, i) { return cardFn(e, i + 1); });
+  var html = '<div class="trsec-t">' + esc(title) + ' <span class="sub">≥2 场进榜 ' + pack.list.length + ' 条 · 样本不足 ' + pack.samples.length + ' 条 · ' + esc(extra) + '</span></div>';
+  if (cards.length) html += tbRegister(id, cards);
+  else html += '<div class="sub">暂无未命中攻略榜且 ≥2 场的条目</div>';
+  html += tbSamplesHtml(pack.samples, sampleOpts);
+  return html;
+}
+function renderTian() {
+  var el = document.getElementById('view-tian');
+  if (!el) return;
+  var G = TB_GUIDE;
+  var rankedCards = G.ranked.map(function (it) { return tbGuideLineupCard(it, it.minRank); });
+  var unrankedCards = G.unranked.map(function (it) { return tbGuideLineupCard(it, null); });
+  var genCards = G.gens.map(function (g) { return tbGuideGenCard(g); });
+  var tacCards = G.tacs.map(function (t) { return tbGuideTacCard(t); });
+
+  var pMyLu = tbRankable(PS.my_lineups, function (e) { return TB_GLINEUP[tbKeyOf(e.members)]; }, tbSortWinDesc);
+  var pMyGen = tbRankable(PS.my_generals, function (e) { return TB_GGEN[e.name]; }, tbSortWinDesc);
+  var pMyTac = tbRankable(PS.my_tactics, function (e) { return TB_GTAC[e.name]; }, tbSortAvgDesc);
+  var pOpLu = tbRankable(PS.opp_lineups, function (e) { return TB_GLINEUP[tbKeyOf(e.members)]; }, tbSortWinAsc);
+  var pOpGen = tbRankable(PS.opp_generals, function (e) { return TB_GGEN[e.name]; }, tbSortWinAsc);
+  var pOpTac = tbRankable(PS.opp_tactics, function (e) { return TB_GTAC[e.name]; }, tbSortAvgDesc);
+  var rec = PS.record || { win: 0, lose: 0, draw: 0 };
+
+  el.innerHTML =
+    '<div class="panel glass">' +
+      '<h2>天梯榜 <span class="sub">攻略收录口径 · 非官方结论、非对局统计 · 个人样本匿名聚合</span></h2>' +
+      '<div class="trm-note" style="margin:0 0 10px">口径：配队排行按各攻略原文梯度名次（同三人多来源取最小；桃园枪含原榜第 2/3 位并为一套），其余完整阵容按攻略收录篇数（同一攻略去重）排、同篇数并列，仅代表攻略收录热度、不代表强度；武将/战法榜为收录频次榜，非强度榜。个人样本为维护者个人战报匿名聚合（' + (PS.battles || 0) + ' 场），只作参考展示、不参与攻略榜排序。</div>' +
+      '<div class="trsec-t">配队排行 <span class="sub">梯度榜有名次 ' + G.ranked.length + ' 套' + (G.unranked.length ? ' · 其余 ' + G.unranked.length + ' 套见下' : '') + '</span></div>' +
+      tbRegister('ranked', rankedCards) +
+      (unrankedCards.length ? '<div class="trsec-t">其余完整阵容 <span class="sub">按攻略收录篇数·非强度·同篇数并列（' + G.unranked.length + ' 套）</span></div>' + tbRegister('unranked', unrankedCards) : '') +
+      '<div class="trm-note">仅收三人齐全的完整阵容；收录篇数 = 收录该阵容的攻略篇数（同一攻略去重）；榜单以玩家整理为主，非官方结论。</div>' +
+    '</div>' +
+    '<div class="panel glass" style="margin-top:14px">' +
+      '<h2>武将收录频次榜 <span class="sub">' + G.comp.length + ' 套完整阵容 · ' + G.gens.length + ' 名武将 · 收录频次非强度榜</span></h2>' +
+      tbRegister('gens', genCards) +
+      '<div class="trm-note">按出现于完整阵容的次数降序；不代表对局强度。缺库武将标「库中暂无」不可点。</div>' +
+    '</div>' +
+    '<div class="panel glass" style="margin-top:14px">' +
+      '<h2>战法收录频次榜 <span class="sub">' + G.withTac + ' 套含推荐战法阵容 · ' + G.tacs.length + ' 本战法 · 收录频次非强度榜</span></h2>' +
+      tbRegister('tacs', tacCards) +
+      '<div class="trm-note">按攻略写明装配的战法槽次数降序（含阵法类战法）；不代表对局强度。缺库战法标「库中暂无」不可点。</div>' +
+    '</div>' +
+    '<div class="panel glass" style="margin-top:14px">' +
+      '<h2>个人样本 <span class="sub">匿名聚合 · ' + (PS.battles || 0) + ' 场（' + rec.win + '胜' + rec.lose + '负' + rec.draw + '平）· 不参与攻略榜排序</span></h2>' +
+      '<div class="trm-note" style="margin:0 0 10px">由维护者个人战报匿名聚合派生，含配队/武将/战法名称与场次/胜平负/伤害/治疗，updated_at 为数据更新日；不含昵称、同盟、部队名、坐标、对局日期、等级、红度。与攻略榜同名/同三人组合的条目（≥2 场）只在攻略榜卡上显示副指标，此处仅列未命中攻略榜的个人条目。口径沿用本地六榜：≥2 场进榜给名次，1 场单列「样本不足」不排名；我方按胜率（队伍/武将）或场均贡献（战法）降序，对手配队/武将按我方胜率升序（越靠前越难打），对手战法按场均威胁（伤害+治疗）降序。</div>' +
+      tbPersonalBlock('my-lu', '我方配队', '胜率降序', pMyLu, tbMyLineupCard) +
+      tbPersonalBlock('my-gen', '我方武将', '胜率降序', pMyGen, tbMyGenCard) +
+      tbPersonalBlock('my-tac', '我方战法', '场均贡献（伤害+治疗）降序', pMyTac, tbMyTacCard, { tactic: true }) +
+      tbPersonalBlock('opp-lu', '对手配队', '我方胜率升序·越靠前越难打', pOpLu, tbOppLineupCard, { opp: true }) +
+      tbPersonalBlock('opp-gen', '对手武将', '我方胜率升序·越靠前越难打', pOpGen, tbOppGenCard, { opp: true }) +
+      tbPersonalBlock('opp-tac', '对手战法', '场均威胁（伤害+治疗）降序', pOpTac, tbOppTacCard, { opp: true, tactic: true }) +
+    '</div>';
 }
 
 /* ---------- shell ---------- */
@@ -3395,6 +3722,7 @@ function renderAll() {
   renderGuides();
   renderEquipment();
   renderPvp();
+  renderTian();
   applyViewNav();
 }
 

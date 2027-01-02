@@ -1,6 +1,6 @@
 {
   "updated_at": "2027-01-02",
-  "note": "PVP 阵容图鉴：来自 6 篇 TapTap 玩家攻略的收录整理（玩家二手，非官方结论，非对局统计）。仅三人齐全条目按三人组合（排序后）去重、多来源并列，保留原文阵容名、梯度位次与主将写法；缺项标「原帖未列」，信息不全条目标 incomplete 且不计入收录口径汇总；兵种分类按原帖兵种记录或阵容名归类，未写明留空。",
+  "note": "PVP 阵容图鉴：来自 9 篇 TapTap 玩家攻略的收录整理（玩家二手，非官方结论，非对局统计）。仅三人齐全条目按三人组合（排序后）去重、多来源并列，保留原文阵容名、梯度位次与主将写法；缺项标「原帖未列」，信息不全条目标 incomplete 且不计入收录口径汇总；兵种分类按原帖兵种记录或阵容名归类，未写明留空。",
   "reliability": "玩家二手（非官方结论，以游戏内实测为准）",
   "sources": [
     {
@@ -50,6 +50,30 @@
       "author": "秃头老白（三王）",
       "date": "2026-12-30",
       "url": "https://www.taptap.cn/moment/887481233758490382"
+    },
+    {
+      "guide_id": "lineup-s1-strong-1",
+      "short": "秃头老白 强势一",
+      "title": "三王S1赛季初期 强势阵容推荐 第一期（蜀国篇 5 套）",
+      "author": "秃头老白（三王）",
+      "date": "2027-01-02",
+      "url": "https://www.taptap.cn/moment/888415492094560102"
+    },
+    {
+      "guide_id": "xiami-zhaoyun-zhenshi",
+      "short": "虾米 赵云甄氏",
+      "title": "没有刘备，赵云队怎么配：赵云、甄氏、公孙瓒",
+      "author": "虾米游戏",
+      "date": "2026-12-31",
+      "url": "https://www.taptap.cn/moment/887569989341545557"
+    },
+    {
+      "guide_id": "xiami-zhaoyun-liubei",
+      "short": "虾米 赵云刘备",
+      "title": "赵云、刘备、公孙瓒怎么配：战法、站位、真人战报",
+      "author": "虾米游戏",
+      "date": "2026-12-31",
+      "url": "https://www.taptap.cn/moment/887564535626468932"
     }
   ],
   "lineups": [
@@ -67,10 +91,11 @@
       "positions": null,
       "counters": null,
       "troop_cat": "枪",
-      "notes": "何安桥热门第一波：反击流；原帖仅列三人与流派。梯度榜第 1 位同为该三人。",
+      "notes": "何安桥热门第一波：反击流；原帖仅列三人与流派。梯度榜第 1 位与秃头老白 S1 强势推荐第一期「当阳枪」同为该三人。",
       "sources": [
         {"guide_id": "lineup-popular-1", "original_name": "张飞反击枪", "rank": null, "label": "热门第一波"},
-        {"guide_id": "lineup-tier", "original_name": "刘备·诸葛亮·张飞", "rank": 1, "label": "梯度榜第1"}
+        {"guide_id": "lineup-tier", "original_name": "刘备·诸葛亮·张飞", "rank": 1, "label": "梯度榜第1"},
+        {"guide_id": "lineup-s1-strong-1", "original_name": "当阳枪", "rank": null, "label": "S1强势推荐第一期·蜀01"}
       ]
     },
     {
@@ -78,7 +103,7 @@
       "name": "赵云骑",
       "aliases": [],
       "style": "环绕流",
-      "members": ["赵云", "马云禄", "刘备"],
+      "members": ["赵云", "马云騄", "刘备"],
       "main": null,
       "main_note": null,
       "tactics": null,
@@ -87,9 +112,10 @@
       "positions": null,
       "counters": null,
       "troop_cat": "骑",
-      "notes": "何安桥热门第一波：环绕流；原帖仅列三人与流派。",
+      "notes": "何安桥热门第一波：环绕流；原帖仅列三人与流派。秃头老白 S1 强势推荐第一期「龙胆骑」同三人（19御·主将赵云）。",
       "sources": [
-        {"guide_id": "lineup-popular-1", "original_name": "赵云骑", "rank": null, "label": "热门第一波"}
+        {"guide_id": "lineup-popular-1", "original_name": "赵云骑", "rank": null, "label": "热门第一波"},
+        {"guide_id": "lineup-s1-strong-1", "original_name": "龙胆骑", "rank": null, "label": "S1强势推荐第一期·蜀05"}
       ]
     },
     {
@@ -121,7 +147,8 @@
         {"guide_id": "lineup-tier", "original_name": "刘备·关羽·张飞", "rank": 3, "label": "梯度榜第3"},
         {"guide_id": "lineup-advanced-nine", "original_name": "桃园蜀枪", "rank": null, "label": "进阶九套"},
         {"guide_id": "lineup-battlefield-meta", "original_name": "通用常规阵地队", "rank": null, "label": "战场热门"},
-        {"guide_id": "lineup-advanced-nine", "original_name": "常规阵地队", "rank": null, "label": "进阶九套"}
+        {"guide_id": "lineup-advanced-nine", "original_name": "常规阵地队", "rank": null, "label": "进阶九套"},
+        {"guide_id": "lineup-s1-strong-1", "original_name": "桃园枪", "rank": null, "label": "S1强势推荐第一期·蜀02"}
       ]
     },
     {
@@ -509,30 +536,31 @@
       "name": "三势马",
       "aliases": [],
       "style": "未标流派",
-      "members": ["马超", "马云禄", "诸葛亮"],
+      "members": ["马超", "马云騄", "诸葛亮"],
       "main": "马超",
       "main_note": null,
       "tactics": {
         "马超": ["及锋而试", "合围并击"],
-        "马云禄": ["骄兵奇策", "兵势之书"],
+        "马云騄": ["骄兵奇策", "兵势之书"],
         "诸葛亮": ["知己知彼", "诱敌之策"]
       },
       "troops": {
         "马超": "校刀武卫",
-        "马云禄": "凉州铁骑",
+        "马云騄": "凉州铁骑",
         "诸葛亮": "无当飞军"
       },
       "points": {
         "马超": "武力",
-        "马云禄": "武力·速度",
+        "马云騄": "武力·速度",
         "诸葛亮": "智力"
       },
       "positions": null,
       "counters": null,
       "troop_cat": "混编",
-      "notes": "三王「三势马」（19御·主将马超）：加点 武力／武力·速度／智力，装备同向。",
+      "notes": "三王「三势马」（19御·主将马超）：加点 武力／武力·速度／智力，装备同向。秃头老白 S1 强势推荐第一期「三势马」同为马超·马云騄·诸葛亮（19御·骑弓）。",
       "sources": [
-        {"guide_id": "pvp-shu-teams-3wang", "original_name": "三势马", "rank": null, "label": "三王 蜀国篇"}
+        {"guide_id": "pvp-shu-teams-3wang", "original_name": "三势马", "rank": null, "label": "三王 蜀国篇"},
+        {"guide_id": "lineup-s1-strong-1", "original_name": "三势马", "rank": null, "label": "S1强势推荐第一期·蜀03"}
       ]
     },
     {
@@ -540,30 +568,31 @@
       "name": "环绕骑",
       "aliases": [],
       "style": "未标流派",
-      "members": ["赵云", "马云禄", "公孙瓒"],
+      "members": ["赵云", "马云騄", "公孙瓒"],
       "main": "赵云",
       "main_note": null,
       "tactics": {
         "赵云": ["纵横驰骤", "驱侵敌后"],
-        "马云禄": ["料敌在心", "美人计"],
+        "马云騄": ["料敌在心", "美人计"],
         "公孙瓒": ["急袭之书", "让锋避锐"]
       },
       "troops": {
         "赵云": "白马义从",
-        "马云禄": "凉州铁骑",
+        "马云騄": "凉州铁骑",
         "公孙瓒": "白马义从"
       },
       "points": {
         "赵云": "全武",
-        "马云禄": "10 速余武",
+        "马云騄": "10 速余武",
         "公孙瓒": "10 速余武"
       },
       "positions": null,
       "counters": null,
       "troop_cat": "骑",
-      "notes": "三王「环绕骑」（17御·主将赵云，蜀·群）：替换战法 赵云 兵贵神速、马云禄 骄兵奇策／钝兵挫锐。",
+      "notes": "三王「环绕骑」（17御·主将赵云，蜀·群）：替换战法 赵云 兵贵神速、马云騄 骄兵奇策／钝兵挫锐。秃头老白 S1 强势推荐第一期「白马环绕骑」同为赵云·马云騄·公孙瓒（17御·骑），给了另一套战法（锋矢阵/美人计、急袭之书/步步为营）。",
       "sources": [
-        {"guide_id": "pvp-shu-teams-3wang", "original_name": "环绕骑", "rank": null, "label": "三王 蜀国篇"}
+        {"guide_id": "pvp-shu-teams-3wang", "original_name": "环绕骑", "rank": null, "label": "三王 蜀国篇"},
+        {"guide_id": "lineup-s1-strong-1", "original_name": "白马环绕骑", "rank": null, "label": "S1强势推荐第一期·蜀04"}
       ]
     },
     {
@@ -604,6 +633,64 @@
       "notes": "战场热门：吕布站中间核心格全屏输出，董卓等双坦填满正面侧翼防贴脸；全程拉扯全屏追击，守城首选。原帖仅写「董卓等双坦」，另一名成员未列明。",
       "sources": [
         {"guide_id": "lineup-battlefield-meta", "original_name": "群雄卡位突击爆发队", "rank": null, "label": "战场热门"}
+      ]
+    },
+    {
+      "id": "zhaoyun-zhenshi-gongsunzan",
+      "name": "赵云·甄氏·公孙瓒",
+      "aliases": ["无刘备赵云队"],
+      "style": "环绕流",
+      "members": ["赵云", "甄氏", "公孙瓒"],
+      "main": "赵云",
+      "main_note": null,
+      "tactics": {
+        "赵云": ["驱侵敌后", "无坚不摧"],
+        "公孙瓒": ["追穷", "搴旗斩将"],
+        "甄氏": ["规谏", "挫其心志"]
+      },
+      "troops": {
+        "赵云": "白马义从",
+        "公孙瓒": "白马义从",
+        "甄氏": "飞熊军"
+      },
+      "points": {
+        "赵云": "武力",
+        "公孙瓒": "武力",
+        "甄氏": "智力"
+      },
+      "positions": "公孙瓒前排中间，赵云前排下面，甄氏后排上面（原帖）",
+      "counters": null,
+      "troop_cat": "骑",
+      "notes": "虾米游戏 2026-12-31：无刘备时用甄氏（14御）替刘备（18御），甄氏回兵+护盾；挫其心志可换让锋避锐，公孙瓒可换乐进（6/7/8级地均打赢过）；附守8级关真人战报（先等士气再驻守）。",
+      "sources": [
+        {"guide_id": "xiami-zhaoyun-zhenshi", "original_name": "赵云、甄氏、公孙瓒", "rank": null, "label": "无刘备赵云队（14御）"}
+      ]
+    },
+    {
+      "id": "zhaoyun-liubei-gongsunzan",
+      "name": "赵云·刘备·公孙瓒",
+      "aliases": ["环绕赵刘队"],
+      "style": "环绕流",
+      "members": ["赵云", "刘备", "公孙瓒"],
+      "main": "赵云",
+      "main_note": null,
+      "tactics": {
+        "赵云": ["驱侵敌后", "游击"],
+        "刘备": ["急袭之书", "合军聚众"],
+        "公孙瓒": ["落井下石", "钝兵挫锐"]
+      },
+      "troops": {
+        "赵云": "白马义从",
+        "刘备": "羽林骁骑",
+        "公孙瓒": "白马义从"
+      },
+      "points": null,
+      "positions": "三人全放前排：公孙瓒在上、刘备在中间、赵云在下（原帖）",
+      "counters": "骑克盾，可主动找盾兵队；枪克骑，遇枪兵队让一让",
+      "troop_cat": "骑",
+      "notes": "虾米游戏 2026-12-31：赵云/公孙瓒自带环绕输出+刘备回兵，18御；公孙瓒落井下石+钝兵挫锐需一起带；没有刘备换甄氏、没有公孙瓒试乐进（8级地）。原帖未列加点。",
+      "sources": [
+        {"guide_id": "xiami-zhaoyun-liubei", "original_name": "赵云、刘备、公孙瓒", "rank": null, "label": "环绕18御"}
       ]
     }
   ]

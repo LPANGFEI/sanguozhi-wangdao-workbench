@@ -2,7 +2,7 @@
 """构建配将工作台单文件 HTML。
 
 用法: python scripts/build.py
-输入: data/*.json（通用库：generals / tactics / troops / glossary / mechanics / guides / equipment / fit / lineup_notes / pvp_lineups；不读取本地个人档 personal/）
+输入: data/*.json（通用库：generals / tactics / troops / glossary / mechanics / guides / equipment / fit / lineup_notes / pvp_lineups / personal_sample（公开匿名聚合派生，不含明细）；不读取本地个人档 personal/）
 输出: 配将工作台.html（仓库根目录，双击即开）
 """
 import datetime
@@ -218,6 +218,88 @@ def validate_pvp(pvp, guides_obj):
     return errs
 
 
+def validate_personal_sample(ps):
+    errs = []
+    if not isinstance(ps, dict):
+        return ['personal_sample 顶层须为对象']
+    allowed_top = {'updated_at', 'note', 'battles', 'record', 'my_lineups', 'my_generals', 'my_tactics',
+                   'opp_lineups', 'opp_generals', 'opp_tactics'}
+    extra_top = set(ps) - allowed_top
+    if extra_top:
+        errs.append('personal_sample 含白名单外顶层字段: %s' % ','.join(sorted(extra_top)))
+    for k in ('updated_at', 'note', 'battles', 'record', 'my_lineups', 'my_generals', 'my_tactics',
+              'opp_lineups', 'opp_generals', 'opp_tactics'):
+        if k not in ps:
+            errs.append('personal_sample 缺少字段: %s' % k)
+    rec = ps.get('record')
+    if not isinstance(rec, dict) or set(rec) != {'win', 'lose', 'draw'} or any(not isinstance(rec.get(k), int) for k in ('win', 'lose', 'draw')):
+        errs.append('personal_sample.record 须为 {win,lose,draw} 整数对象')
+    if not isinstance(ps.get('updated_at'), str) or not re.match(r'^\d{4}-\d{2}-\d{2}$', ps.get('updated_at')):
+        errs.append('personal_sample.updated_at 须为 YYYY-MM-DD 日期字符串')
+
+    lineup_keys = {'members', 'main', 'n', 'w', 'd', 'l'}
+    gen_keys = {'name', 'n', 'w', 'd', 'l'}
+    tac_keys = {'name', 'n', 'w', 'd', 'l', 'damage', 'heal'}
+
+    def check_counts(tag, item, total):
+        for k in ('n', 'w', 'd', 'l'):
+            if not isinstance(item.get(k), int) or item[k] < 0:
+                errs.append('%s.%s 须为非负整数' % (tag, k))
+        if all(isinstance(item.get(k), int) for k in ('n', 'w', 'd', 'l')) and item['w'] + item['d'] + item['l'] != item['n']:
+            errs.append('%s 胜/平/负之和须等于 n' % tag)
+        if not isinstance(total, int) or total <= 0:
+            return
+        if isinstance(item.get('n'), int) and item['n'] > total:
+            errs.append('%s n 超过总场次 %d' % (tag, total))
+
+    total = ps.get('battles') if isinstance(ps.get('battles'), int) else -1
+    if total < 0:
+        errs.append('personal_sample.battles 须为非负整数')
+    elif isinstance(rec, dict) and all(isinstance(rec.get(k), int) for k in ('win', 'lose', 'draw')) and rec['win'] + rec['lose'] + rec['draw'] != total:
+        errs.append('personal_sample.record 胜/平/负之和须等于 battles')
+    for key in ('my_lineups', 'opp_lineups'):
+        arr = ps.get(key)
+        if not isinstance(arr, list):
+            errs.append('personal_sample.%s 须为数组' % key)
+            continue
+        for i, x in enumerate(arr):
+            tag = 'personal_sample.%s[%d]' % (key, i)
+            if not isinstance(x, dict):
+                errs.append(tag + ' 须为对象')
+                continue
+            if set(x) - lineup_keys:
+                errs.append('%s 含白名单外字段: %s' % (tag, ','.join(sorted(set(x) - lineup_keys))))
+            members = x.get('members')
+            if not isinstance(members, list) or not (1 <= len(members) <= 3) or any(not isinstance(m, str) or not m for m in members):
+                errs.append(tag + '.members 须为 1–3 个非空名字')
+                members = []
+            if 'main' not in x:
+                errs.append(tag + ' 缺少 main 字段（可为 null）')
+            elif x.get('main') is not None and x.get('main') not in members:
+                errs.append(tag + '.main 须在 members 内或 null')
+            check_counts(tag, x, total)
+    for key, keys in (('my_generals', gen_keys), ('opp_generals', gen_keys), ('my_tactics', tac_keys), ('opp_tactics', tac_keys)):
+        arr = ps.get(key)
+        if not isinstance(arr, list):
+            errs.append('personal_sample.%s 须为数组' % key)
+            continue
+        for i, x in enumerate(arr):
+            tag = 'personal_sample.%s[%d]' % (key, i)
+            if not isinstance(x, dict):
+                errs.append(tag + ' 须为对象')
+                continue
+            if set(x) - keys:
+                errs.append('%s 含白名单外字段: %s' % (tag, ','.join(sorted(set(x) - keys))))
+            if not isinstance(x.get('name'), str) or not x.get('name'):
+                errs.append(tag + '.name 须为非空字符串')
+            check_counts(tag, x, total)
+            if key.endswith('tactics'):
+                for k in ('damage', 'heal'):
+                    if not isinstance(x.get(k), int) or x[k] < 0:
+                        errs.append('%s.%s 须为非负整数' % (tag, k))
+    return errs
+
+
 def main():
     gens = load('generals.json')['generals']
     tacs = load('tactics.json')['tactics']
@@ -229,9 +311,11 @@ def main():
     guides = load('guides.json')
     lineup_notes = load('lineup_notes.json')
     pvp_lineups = load('pvp_lineups.json')
+    personal_sample = load('personal_sample.json')
 
     errs = validate(gens, tacs, troops, fit, guides, mechanics, lineup_notes, equipment)
     errs += validate_pvp(pvp_lineups, guides)
+    errs += validate_personal_sample(personal_sample)
     if errs:
         print('数据校验失败：')
         for e in errs:
@@ -251,6 +335,7 @@ def main():
         'fit': fit,
         'lineup_notes': lineup_notes,
         'pvp_lineups': pvp_lineups,
+        'personal_sample': personal_sample,
         'images': {},
     }
 
@@ -275,6 +360,10 @@ def main():
     print('  pvp_lineups=%d (complete=%d incomplete=%d) pvp_sources=%d' % (
         len(pvps), sum(1 for x in pvps if not x.get('incomplete')), sum(1 for x in pvps if x.get('incomplete')),
         len(pvp_lineups.get('sources', []))))
+    print('  personal_sample=%d 场 (my_lineups=%d my_generals=%d my_tactics=%d opp_lineups=%d opp_generals=%d opp_tactics=%d)' % (
+        personal_sample.get('battles', 0), len(personal_sample.get('my_lineups', [])), len(personal_sample.get('my_generals', [])),
+        len(personal_sample.get('my_tactics', [])), len(personal_sample.get('opp_lineups', [])),
+        len(personal_sample.get('opp_generals', [])), len(personal_sample.get('opp_tactics', []))))
     print('  avatars / tactic images / troop images: 不内嵌（文字牌占位）')
     print('  size=%.1fKB' % (os.path.getsize(OUT) / 1024.0))
 
